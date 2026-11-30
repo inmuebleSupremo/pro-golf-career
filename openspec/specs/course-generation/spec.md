@@ -187,19 +187,24 @@ manual acceptance.
 - **THEN** fairway, rough, boundary, green, recovery and hazards SHALL be backend-authored deterministic polygons
 - **AND THEN** legal pins, surface lookup and human/AI rules SHALL use those same polygons.
 
-### Requirement: Generator 8 is the default for new worlds and preserves historical provenance
+### Requirement: Generator 9 is the default for new worlds and preserves historical provenance
 
-Generator 8 SHALL retain the accepted principles-driven routing and composition implementation as a separate deterministic generator version. A newly created world SHALL select Version 8 without a player-facing version choice, development opt-in, GraphQL flag, or configuration override. Its course pool SHALL retain Version 8 as saved provenance. Restored worlds SHALL continue to use their persisted generator version; Generator 8 SHALL NOT reinterpret V1–V7 courses or saved careers.
+Generator 8 SHALL retain the accepted principles-driven routing and composition implementation as a separate deterministic generator version. Generator 9 SHALL retain that architecture with its established coastal Links generation as a distinct version. A newly created world SHALL select Version 9 without a player-facing version choice, development opt-in, GraphQL flag, or configuration override. Its course pool SHALL retain Version 9 as saved provenance. Restored worlds SHALL continue to use their persisted generator version, including Version 8; Generator 9 SHALL NOT reinterpret courses or saved careers pinned to earlier supported versions.
 
-#### Scenario: A new world selects Generator 8 by default
+#### Scenario: A new world selects Generator 9 by default
 
 - **WHEN** a newly created world uses the ordinary creation path
-- **THEN** its course pool SHALL be generated through Generator 8 and retain version 8 as its saved provenance
+- **THEN** its course pool SHALL be generated through Generator 9 and retain version 9 as its saved provenance
 
-#### Scenario: A historical world is restored after Generator 8 exists
+#### Scenario: A Generator 9 world is restored
 
-- **WHEN** a world pinned to any retained Generator 1–7 version is restored
-- **THEN** it SHALL regenerate through that retained version and SHALL NOT acquire Generator 8 routes, terrain, landing intent, or strategy data
+- **WHEN** a newly created Generator 9 world is restored from its snapshot with the same seed and configuration
+- **THEN** it SHALL retain Generator 9 provenance and regenerate the same course pool
+
+#### Scenario: A historical world is restored after Generator 9 exists
+
+- **WHEN** a world pinned to any earlier supported generator version, including Generator 8, is restored
+- **THEN** it SHALL regenerate through that retained version and SHALL NOT acquire Generator 9 course changes
 
 ### Requirement: Generator 8 strategic architecture remains canonical and deterministic
 
