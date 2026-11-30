@@ -12,6 +12,8 @@ export interface Hole2dProps {
   readonly aimPoint?: Point;
   readonly onAimPoint?: (point: Point) => void;
   readonly showAimMarker?: boolean;
+  /** The live stage presents wind in its persistent shot information instead of inside the course artwork. */
+  readonly showWind?: boolean;
   /** Normal play selects V2 for supported Parkland holes; development can compare all modes. */
   readonly presentation?: "baseline" | "polished" | "premium-v1" | "premium";
   /** Development preview's known panel ratio; live play measures its stage. */

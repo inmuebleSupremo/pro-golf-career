@@ -1,14 +1,14 @@
 "use client";
 
+import type { Ref } from "react";
 import { AnimatePresence } from "motion/react";
 import { Flame } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { humanize } from "@/lib/play/options";
-import { formatShotDistance } from "@/lib/play/distance";
 import { Hole2d } from "@/components/play/hole-2d";
 import { PhysicalPuttingGreen } from "@/components/play/physical-putting-green";
 import { PostHoleOverlay, PreHoleOverlay } from "@/components/play/hole-overlays";
+import { ShotInformationHud } from "@/components/play/shot-information-hud";
 import type { HoleGeom, ResolvedShot } from "@/lib/play/hole-geometry";
 import type { PostHoleSummary, SeqPhase } from "@/components/play/use-play-sequence";
 import type { Situation } from "@/components/play/play-shared";
@@ -43,6 +43,8 @@ export function StageHole({
   onTracePlaybackComplete,
   presentation = "polished",
   stageViewport,
+  hudTop,
+  hudRef,
 }: {
   displayHole: HoleGeom | null;
   situation: Situation;
@@ -61,8 +63,10 @@ export function StageHole({
   onTracePlaybackComplete?: () => void;
   presentation?: "polished" | "premium-v1" | "premium";
   stageViewport?: StageViewport;
+  hudTop?: number;
+  hudRef?: Ref<HTMLDivElement>;
 }) {
-  // Chrome (hole chip, pressure) rides with live play and the score beat, but yields to the intro overlay and
+  // Chrome (shot information, pressure) rides with live play and the score beat, but yields to the intro overlay and
   // hides through the wipe so nothing shows over the swap.
   const showChrome = phase === "play" || phase === "holeout" || phase === "score";
   const physicalPutting = displayHole?.puttingPolicy === "PHYSICAL_V1" && situation.lie === "GREEN"
@@ -82,7 +86,7 @@ export function StageHole({
               onTracePlaybackComplete={onTracePlaybackComplete} />
           ) : <Hole2d hole={displayHole} ball={playbackShot} className={cn("block max-h-full touch-manipulation", stageViewport ? "h-full w-full" : presentation === "premium" ? "h-full w-full max-sm:w-auto max-sm:max-w-none max-sm:shrink-0" : "w-auto", onAimPoint && "cursor-crosshair")}
             aimPoint={aimPoint} onAimPoint={onAimPoint} showAimMarker={showAimMarker}
-            presentation={presentation} stageViewport={stageViewport}
+            presentation={presentation} stageViewport={stageViewport} showWind={false}
             onPlaybackComplete={onTracePlaybackComplete} />}
         </div>
       ) : (
@@ -102,8 +106,12 @@ export function StageHole({
         aria-hidden={!showChrome}
         className={cn("transition-opacity duration-500", showChrome ? "opacity-100" : "opacity-0")}
       >
-        <StageChip situation={situation} top={stageViewport?.safeTop} />
-        {pressure && pressure > 0 ? <StagePressure pressure={pressure} top={stageViewport?.safeTop} /> : null}
+        <div ref={hudRef} style={hudTop === undefined ? undefined : { top: hudTop }}
+          className="pointer-events-none absolute top-4 right-4 left-4 z-10 flex flex-wrap items-start justify-between gap-2">
+          {displayHole?.geometry ? <ShotInformationHud situation={situation} wind={displayHole.effectiveWind}
+            geometry={displayHole.geometry} /> : null}
+          {pressure && pressure > 0 ? <StagePressure pressure={pressure} /> : null}
+        </div>
       </div>
     </>
   );
@@ -139,31 +147,15 @@ function WipePanel() {
   );
 }
 
-function StageChip({ situation, top }: { situation: Situation; top?: number }) {
-  return (
-    <div style={top === undefined ? undefined : { top }} className="border-border bg-background/75 pointer-events-none absolute top-4 left-4 z-10 rounded-xl border px-3.5 py-2.5 backdrop-blur">
-      <div className="flex items-baseline gap-2">
-        <span className="font-serif text-lg font-medium tracking-[-0.01em]">Hole {situation.holeNumber}</span>
-        <span className="text-muted-foreground text-sm">Par {situation.par}</span>
-      </div>
-      <p className="text-muted-foreground mt-1 text-xs tabular-nums">
-        Shot <span className="text-foreground font-mono">{situation.shotNumber}</span> ·{" "}
-        <span className="text-foreground font-mono">{formatShotDistance(situation.distanceToPin, situation.lie === "GREEN")}</span> to pin · {humanize(situation.lie)}
-      </p>
-    </div>
-  );
-}
-
-function StagePressure({ pressure, top }: { pressure: number; top?: number }) {
+function StagePressure({ pressure }: { pressure: number }) {
   const intense = pressure >= 0.6;
   const label = intense ? "Intense pressure" : pressure >= 0.3 ? "High pressure" : "Pressure building";
   return (
     <div
       className={cn(
-        "border-border bg-background/75 pointer-events-none absolute top-4 right-4 z-10 inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs backdrop-blur",
+        "border-border bg-background/75 pointer-events-none inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs backdrop-blur",
         intense ? "text-destructive" : "text-warning",
       )}
-      style={top === undefined ? undefined : { top }}
     >
       <Flame className="size-3.5" aria-hidden="true" />
       {label}

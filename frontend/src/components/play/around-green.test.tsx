@@ -8,8 +8,8 @@ import { aimWithinEnvelope, buildBallStrikeIntent } from "@/lib/play/intent";
 import { pointerWorldTarget } from "@/lib/play/canonical-geometry";
 import { puttingPolygonPath } from "@/lib/play/premium-putting";
 import { stagePlaybackState } from "@/lib/play/stage-playback-state";
-import { scenicFrame } from "@/lib/play/stage-viewport";
-import { cupDirectedLine, physicalTrajectoryPoint, visibleSlopeSamples } from "@/lib/play/physical-putting";
+import { scenicFrame, shotHudReservedTop } from "@/lib/play/stage-viewport";
+import { PHYSICAL_PUTTING_PRESENTATION, cupDirectedLine, physicalTrajectoryPoint, visibleSlopeSamples } from "@/lib/play/physical-putting";
 import { StageHole } from "./hole-transition";
 import { PhysicalPuttingGreen } from "./physical-putting-green";
 import { ShotMotionFrame } from "./shot-motion-overlay";
@@ -65,10 +65,53 @@ function stageHtml(h: HoleGeom, lie: string, playbackShot: ResolvedShot | null =
     playbackShot={playbackShot} phase="play" postHole={null} aimPoint={target} onAimPoint={() => {}}
     physicalAimDirection={{ x: 0, y: 1 }} onPhysicalAimDirection={() => {}} showGreenReading={read}
     onPhysicalPlaybackComplete={() => {}} onTracePlaybackComplete={() => {}} presentation="premium"
-    stageViewport={stageViewport} fringePutting={fringePutting} />);
+    stageViewport={stageViewport} hudTop={stageViewport ? 82 : undefined} fringePutting={fringePutting} />);
+}
+
+function stageViewBox(markup: string): number[] {
+  const match = markup.match(/<svg[^>]*viewBox="([^"]+)"/);
+  if (!match) throw new Error("Stage SVG viewBox missing");
+  return match[1].split(" ").map(Number);
 }
 
 describe("around the green in the existing tournament stage", () => {
+  it("retains the pre-HUD full-hole, short-game and putting frame at desktop size", () => {
+    const viewport = { width: 1362, height: 624, safeTop: shotHudReservedTop(42, 124, false), safeBottom: 151 };
+    const available = viewport.height - viewport.safeTop - viewport.safeBottom;
+    const fullHole = hole({ x: 0, y: -100 }, "FAIRWAY");
+    const fullIntrinsicHeight = stageViewBox(stageHtml(fullHole, "FAIRWAY"))[3];
+    expect(stageViewBox(stageHtml(fullHole, "FAIRWAY", null, viewport))[3])
+      .toBeCloseTo(fullIntrinsicHeight * viewport.height / available);
+    for (const [view, lie] of [[hole(), "FIRST_CUT"], [hole({ x: 0, y: -5 }, "GREEN"), "GREEN"]] as const) {
+      const [, y, , height] = stageViewBox(stageHtml(view, lie, null, viewport));
+      expect(y).toBeCloseTo(-viewport.safeTop * PHYSICAL_PUTTING_PRESENTATION.height / available);
+      expect(height).toBeCloseTo(viewport.height * PHYSICAL_PUTTING_PRESENTATION.height / available);
+    }
+  });
+
+  it("keeps one legible, backend-authored wind indicator in the shot chrome across full-hole and short-game views", () => {
+    const breezy = { ...hole(), effectiveWind: { x: 5, y: 0, magnitude: 5, unit: "EFFECTIVE_YARDS" } };
+    const fullHole = { ...breezy, ball: { position: { x: 0, y: -100 }, lie: "FAIRWAY" } };
+    const putting = { ...breezy, ball: { position: { x: 0, y: -5 }, lie: "GREEN" } };
+    const heathland = { ...fullHole, courseType: "HEATHLAND", courseFamily: "HEATHLAND", canonicalBiome: "HEATHLAND" };
+    const links = { ...fullHole, courseType: "LINKS", courseFamily: "LINKS", canonicalBiome: "LINKS" };
+    const desert = { ...fullHole, courseType: "DESERT", courseFamily: "DESERT", canonicalBiome: "DESERT" };
+    for (const [view, lie, width] of [[fullHole, "FAIRWAY", 320], [heathland, "FAIRWAY", 320],
+      [links, "FAIRWAY", 1200], [desert, "FAIRWAY", 1200], [breezy, "FIRST_CUT", 320],
+      [putting, "GREEN", 320]] as const) {
+      const markup = stageHtml(view, lie, null, { width, height: 600, safeTop: 155, safeBottom: 120 });
+      expect(markup.match(/data-wind-stem="true"/g)).toHaveLength(1);
+      expect(markup.match(/data-wind-compass="true"/g)).toHaveLength(1);
+      expect(markup).toContain("Wind toward");
+      expect(markup).toContain("5.0 effective yd");
+      expect(markup).toContain('aria-label="Shot and wind information"');
+      expect(markup).toContain("border-border bg-background/80 rounded-xl border shadow-lg backdrop-blur-md");
+      expect(markup).toContain("Shot 3");
+      expect(markup).toContain("to pin");
+      expect(markup).toContain('style="top:82px"');
+    }
+  });
+
   it("uses boundary distance for first cut and primary rough even when the pin is 35–37 yards away", () => {
     const firstCut = hole();
     const rough = hole({ x: 24, y: -28 }, "PRIMARY_ROUGH");
