@@ -20,7 +20,7 @@ import { acceptCourseAim, aimWithinEnvelope, currentAimPoint } from "@/lib/play/
 import { currentPhysicalPuttControls, cupDirectedLine, physicalPuttControlSource, validPaceFeet } from "@/lib/play/physical-putting";
 import { shotSubmissionFeedback } from "@/lib/play/shot-feedback";
 import { formatShotDistance } from "@/lib/play/distance";
-import type { StageViewport } from "@/lib/play/stage-viewport";
+import { shotHudOverlapsCourseCentre, shotHudReservedTop, stackedShotHudPadding, type StageViewport } from "@/lib/play/stage-viewport";
 import { shotAimMarkerVisible, stagePlaybackState } from "@/lib/play/stage-playback-state";
 import { aroundGreenEligible } from "@/lib/play/around-green";
 import { golfAudio } from "@/lib/play/golf-audio";
@@ -111,6 +111,8 @@ export function PlayMode({
   const rootRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
   const dockRef = useRef<HTMLDivElement>(null);
+  const hudRef = useRef<HTMLDivElement>(null);
+  const [hudLayout, setHudLayout] = useState({ top: 16, height: 0, overlapsCourseCentre: false });
   const [stageViewport, setStageViewport] = useState<StageViewport>();
   // null records a shot begun before measurement; undefined means no shot has captured a viewport yet.
   const [shotViewport, setShotViewport] = useState<StageViewport | null>();
@@ -127,13 +129,22 @@ export function PlayMode({
     const root = rootRef.current;
     const header = headerRef.current;
     const dock = dockRef.current;
-    if (!root || !header || !dock) return;
+    const hud = hudRef.current;
+    if (!root || !header || !dock || !hud) return;
     const update = () => {
       const bounds = root.getBoundingClientRect();
       const headerBounds = header.getBoundingClientRect();
       const dockBounds = dock.getBoundingClientRect();
+      const hudTop = headerBounds.bottom - bounds.top + 8;
+      const hudHeight = hud.getBoundingClientRect().height;
+      const card = hud.querySelector<HTMLElement>('[data-shot-information-hud="true"]');
+      const cardRight = card ? card.getBoundingClientRect().right - bounds.left : 0;
+      const overlapsCourseCentre = shotHudOverlapsCourseCentre(cardRight, bounds.width);
+      setHudLayout((current) => current.top === hudTop && current.height === hudHeight
+        && current.overlapsCourseCentre === overlapsCourseCentre
+        ? current : { top: hudTop, height: hudHeight, overlapsCourseCentre });
       const next = { width: bounds.width, height: bounds.height,
-        safeTop: headerBounds.bottom - bounds.top + 16,
+        safeTop: shotHudReservedTop(headerBounds.bottom - bounds.top, hudHeight, overlapsCourseCentre),
         safeBottom: bounds.bottom - dockBounds.top + 16 };
       setStageViewport((current) => current?.width === next.width && current.height === next.height
         && current.safeTop === next.safeTop && current.safeBottom === next.safeBottom ? current : next);
@@ -143,6 +154,7 @@ export function PlayMode({
     observer.observe(root);
     observer.observe(header);
     observer.observe(dock);
+    observer.observe(hud);
     return () => observer.disconnect();
   }, []);
 
@@ -200,7 +212,9 @@ export function PlayMode({
       /></div>
 
       <div className={cn("relative flex min-h-0 flex-1 overflow-hidden", fullBleed && "absolute inset-0 z-0")}>
-        <section className={cn("relative flex min-w-0 flex-1 items-center justify-center overflow-hidden", !fullBleed && "p-4")}>
+        <section className={cn("relative flex min-w-0 flex-1 items-center justify-center overflow-hidden", !fullBleed && "p-4")}
+          style={!fullBleed && hudLayout.height > 0
+            ? { paddingTop: stackedShotHudPadding(hudLayout.height, hudLayout.overlapsCourseCentre) } : undefined}>
           <StageHole
             displayHole={seq.displayHole}
             situation={seq.displaySituation}
@@ -219,6 +233,8 @@ export function PlayMode({
             onTracePlaybackComplete={seq.onTracePlaybackComplete}
             presentation={selectedPresentation}
             stageViewport={fullBleed ? displayViewport : undefined}
+            hudTop={fullBleed ? hudLayout.top : 16}
+            hudRef={hudRef}
           />
           {showParklandPrototype && !(hole?.puttingPolicy === "PHYSICAL_V1" && situation.lie === "GREEN") ? (
             <div className="border-border bg-background/90 absolute right-4 bottom-4 z-10 flex items-center gap-1 rounded-md border p-1 shadow-lg" aria-label="Development Parkland presentation comparison">

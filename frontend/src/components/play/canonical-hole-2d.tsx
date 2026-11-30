@@ -85,7 +85,7 @@ const fills = (surface: string, kit: (typeof BIOME_KITS)[keyof typeof BIOME_KITS
 
 /** Canonical renderer: terrain and every visible shot point come from backend yard-space facts. */
 export function CanonicalHole2d({ hole, ball, className, aimPoint, onAimPoint, presentation = "polished", previewAspect,
-  unlitAudit = false, stageViewport, onPlaybackComplete, showAimMarker = true }: Hole2dProps) {
+  unlitAudit = false, stageViewport, onPlaybackComplete, showAimMarker = true, showWind = true }: Hole2dProps) {
   const geometry = hole.geometry!;
   const kit = BIOME_KITS[resolveBiome(hole.courseType)];
   const premiumParkland = isParklandFamily(hole)
@@ -388,7 +388,7 @@ export function CanonicalHole2d({ hole, ball, className, aimPoint, onAimPoint, p
     <rect x={tee.x - 7} y={tee.y - 3} width="14" height="6" rx="2" fill={kit.tee}
       stroke={polishedParkland || premiumParkland ? PARKLAND_MATERIAL.markerOutline : undefined} strokeWidth={polishedParkland || premiumParkland ? ".7" : undefined} />
     <circle cx={cup.x} cy={cup.y} r="2" fill="#111" /><path d={`M${cup.x} ${cup.y} v-13 l7 2.5 -7 2.5z`} fill="#e23b3b" />
-    <WindDisplay wind={hole.effectiveWind} model={model} tee={geometry.tee} />
+    {showWind ? <WindDisplay wind={hole.effectiveWind} model={model} tee={geometry.tee} /> : null}
 
     {planningTarget ? <path d={`M${finalPoint.x} ${finalPoint.y} L${planningTarget.x} ${planningTarget.y}`}
       stroke="var(--accent)" strokeWidth="1" strokeDasharray="3 3" opacity=".8" pointerEvents="none" /> : null}

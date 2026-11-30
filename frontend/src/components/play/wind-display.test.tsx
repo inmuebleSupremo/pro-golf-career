@@ -44,6 +44,22 @@ describe("WindDisplay", () => {
     expect(markup).toContain("5.0 effective yd");
   });
 
+  it.each([
+    ["+X", { x: 5, y: 0 }, "x", 1],
+    ["-X", { x: -5, y: 0 }, "x", -1],
+    ["+Y", { x: 0, y: 5 }, "y", -1],
+    ["-Y", { x: 0, y: -5 }, "y", 1],
+  ] as const)("points the circular compass toward canonical %s", (_name, flow, axis, sign) => {
+    const markup = renderToStaticMarkup(<svg><WindDisplay wind={{ ...flow, magnitude: 5, unit: "EFFECTIVE_YARDS" }}
+      model={model} tee={geometry.tee} variant="compass" /></svg>);
+    const tip = markup.match(/data-wind-arrowhead="true" d="M([^ ]+) ([^ ]+)/);
+    expect(tip).not.toBeNull();
+    expect(Math.sign(Number(tip![axis === "x" ? 1 : 2]) - 32)).toBe(sign);
+    expect(markup).toContain('data-wind-compass="true"');
+    expect(markup).toContain('stroke="var(--primary)"');
+    expect(markup).not.toContain('var(--accent)');
+  });
+
   it("keeps the development preview isolated from production and gameplay state", () => {
     const previewMarkup = renderToStaticMarkup(<WindDisplayPreview />);
     expect(previewMarkup.match(/data-wind-stem="true"/g)).toHaveLength(4);
