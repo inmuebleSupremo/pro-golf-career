@@ -129,6 +129,11 @@ least 32 characters.
   automated verification. Do not perform Docker or Git operations unless the owner explicitly delegates them.
   `develop` is the main branch; feature branches are `feat/<slug>` and commit messages are conventional
   (`feat(scope): …`, `docs(scope): …`).
+- **Scope and regression protection.** Preserve established functionality, layout, scale, positioning, and behaviour
+  outside the explicitly authorized task. Do not silently introduce unrelated behavioural or visual changes. Focused
+  verification must cover preservation of existing behaviour as well as the new or corrected behaviour. Compare any
+  shared layout or viewport calculation with its pre-task baseline. Passing automated checks does not replace the
+  owner's visual acceptance.
 - **Backend**: keep `sim.*` pure; put Spring/I/O in `app.*`. Prefer records + immutability in the engine. Tests
   are first-class — there is heavy coverage and calibration/regression harnesses for realism (scoring, attribute
   balance, world success). If you touch the engine, run relevant focused tests and `ArchitecturePurityTest`.

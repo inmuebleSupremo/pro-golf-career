@@ -44,6 +44,15 @@ The player-facing UI. Read the root [`AGENTS.md`](../AGENTS.md) first.
 - `design-tokens.md` — the token vocabulary; never hardcode colour/spacing/type/shadow/radius.
 - `references.md` — visual references.
 
+## Visual and layout changes
+- Existing design tokens and the styling of nearby application controls are authoritative unless the owner explicitly
+  approves a broader redesign. Reuse their colours, borders, radii, typography, and surface treatments; avoid an
+  isolated component-specific visual language.
+- Implement explicitly owner-approved visual references faithfully within the authorized scope. Do not creatively
+  reinterpret them or change unrelated controls. Preserve established desktop and mobile usability and playable
+  screen space; when shared layout or viewport math changes, compare framing and interaction with the pre-task
+  baseline and include preservation checks. Automated checks do not constitute owner browser acceptance.
+
 ## Commands
 ```bash
 pnpm install

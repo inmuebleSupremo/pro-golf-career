@@ -4,7 +4,9 @@
 
 These define the visual and experiential direction of the frontend.
 
-They are references for principles — not templates to copy. Learn from them; do not imitate them.
+These general references express principles rather than templates to copy. An explicitly owner-approved visual
+reference for a specific task is an implementation constraint: follow its approved composition and details while
+reusing the application's existing design tokens and component styling.
 
 > **History:** an earlier version of this file pointed at an Augusta/Masters "golf magazine"
 > direction — editorial, calm, timeless, spacious, photography-first, and explicitly *not*
