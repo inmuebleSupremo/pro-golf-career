@@ -1,6 +1,6 @@
 # Project status and observation backlog
 
-**Status updated: 27 November 2026.** This is the current handover and observation backlog, not a replacement for the [product requirements](backend/explore.md), [player decision surface](backend/player-experience.md), or applicable [OpenSpec specifications](../openspec/specs/). Update this page after each accepted workstream. Git and code remain the evidence for implementation; observations below are not all approved changes.
+**Status updated: 30 November 2026.** This is the current handover and observation backlog, not a replacement for the [product requirements](backend/explore.md), [player decision surface](backend/player-experience.md), or applicable [OpenSpec specifications](../openspec/specs/). Update this page after each accepted workstream. Git and code remain the evidence for implementation; observations below are not all approved changes.
 
 ## Current phase and next task
 
@@ -126,7 +126,25 @@ Forty-five focused shot-resolution, ground-response, strategic-activation, playa
 | `WorldEventScoringTest#strongerProFieldCanWinUnderParWhileWetDevelopmentEventRemainsCompetitive` | Pro winner `-24` to `-5` | `-2` |
 | `TournamentScoringConsistencyTest#fixedSeedRoundRetainsHistoricalScoreCalibrationAnchor` | Round `-1` | `+4` |
 
-The previously observed `StrategicHoleRoutingTest` corpus-count failure has since been resolved as described above. No full backend suite or broad recalibration was run. Wider scoring recalibration is deferred: do not alter deliberate spin-aware physics or replace historical assertions merely to recover earlier fixed-seed values without stronger gameplay and calibration evidence. The five assertions remain visible for a separately scoped decision.
+The previously observed `StrategicHoleRoutingTest` corpus-count failure has since been resolved as described above. No full backend suite or broad recalibration was run during that scoring workstream. Wider scoring recalibration is deferred: do not alter deliberate spin-aware physics or replace historical assertions merely to recover earlier fixed-seed values without stronger gameplay and calibration evidence. The five assertions remain visible for a separately scoped decision.
+
+#### Complete backend suite and snapshot/authentication closeout
+
+On 30 November 2026, the complete Java 21 Maven backend suite finished across all 233 test classes with isolated temporary user and save directories: **964 tests, 954 passed, nine assertion failures, one error, none skipped, in 1 hour 38 minutes 55 seconds**. Maven's failure-ignore option allowed later tests and long multi-season simulations to finish; its resulting `BUILD SUCCESS` was not a green test result. All five deferred scoring and strategy assertions above reproduced their previously measured values, and the separated automatic/interactive parity test passed. No assertion was excluded or weakened.
+
+The additional error was environmental: `AuthErrorStatusTest#duplicateRegistrationReturns409ThroughTheContainer` could not start embedded Tomcat because the test sandbox denied a local loopback connection (`SocketException: Permission denied: connect`). A focused rerun with authorized loopback access and fresh isolated user/save directories passed: the first registration returned `201`, and the duplicate returned `409`. No authentication application or test change was needed.
+
+The owner accepted and merged the `WorldSnapshotRoundTripTest` correction into `develop`. Its old new-world assertion pinned Generator 4, although the implementation now selects the current Generator 9 for new worlds and restores the generator version persisted in each snapshot. The corrected test checks current-generator provenance in the world and snapshot and equality of every regenerated course after restoration. A separate explicit Generator 4 case checks the retained version pin, snapshot equality and regenerated course equality. Four focused snapshot, course-pool and retained V4 generator tests passed; no generator behaviour, save format or application code changed. The former snapshot assertion failure is resolved.
+
+The five deferred calibration/balance assertions listed above plus the following three newly observed assertions leave **eight known assertion failures**. The three new failures have not been attributed or corrected:
+
+| Additional outstanding assertion | Expected | Observed in the complete run |
+| --- | --- | --- |
+| `WorldHallOfFameTest#electionsAreBiennialAndInductAtMostOneCandidatePerCycle` | At least one induction over 34 seasons | No inductions |
+| `WorldPlayerSuccessTest#aDevelopedCareerReachesTheTopTourAndWins` | Best tour `PRO` | `DEVELOPMENT` |
+| `WorldScoringRealismTest#fourRoundWinningScoresAreRealisticAcrossTheTours` | Development-tour mean winning score less than `-5` | `-0.425` |
+
+The canonical [course-generation specification](../openspec/specs/course-generation/spec.md) still names Generator 8 as the new-world default, while the implemented default and current V9 course evidence identify Generator 9. No archived V9 OpenSpec development change was found to establish a canonical replacement for that requirement, so this documentation closeout leaves the V8/V9 requirement discrepancy open. All retained-generator and saved-provenance requirements remain unchanged. The focused verification was not a second full-suite run.
 
 The career-navigation source investigation and owner-led browser review are closed without implementation. The owner identified no need for a navigation redesign. Season Review is acceptable for now. These decisions supersede the earlier navigation and Season Review recommendations below without erasing their historical observations.
 
@@ -158,7 +176,7 @@ Some OpenSpec change directories remain unarchived with checked tasks, including
 | P2 · candidate | Saved careers | Make careers easier to identify by golfer name where useful. Review exit availability in immersive Play and Practice. |
 | P2 · accepted deferral | Career count | The earlier design question asked whether a maximum number of named careers is desirable. No limit has been approved; this is deferred. |
 | P2 · accepted for now | Season Review | The earlier observation concerned duplicated Continue actions and the bottom panel covering review content. The owner reviewed Season Review and accepts it for now; no correction is currently scoped. |
-| P1 · confirmed limitation | Backend automated test baseline | Twelve originally observed failures reproduced on the pre-correction `develop` baseline. All known non-calibration failures from that set are resolved, including penalty relief, course generation, the World boundary and playable training API; scoring parity passes after separating its still-failing historical score anchor. Five scoring/strategy calibration assertions remain deliberately deferred. Restore a reliable suite before claiming backend-wide release readiness. See the evidence above. |
+| P1 · confirmed limitation | Backend automated test baseline | The complete 964-test run finished with nine assertion failures and one environmental error. The outdated snapshot assertion was subsequently corrected and the authentication HTTP test passed with loopback access. Eight known assertions remain: five deferred scoring/strategy calibration checks and three newly observed Hall of Fame, player-career and scoring-realism checks. The backend-wide suite is not yet a green release gate; see the evidence above. |
 | P1 · confirmed limitation | Season simulation | Advancing a season can exceed the GraphQL proxy's response-header timeout. Duplicate-operation protection and safe reconciliation are merged; performance or transport optimization is still open. |
 | P2 · known limitation | Finish Event response | The Finish Event UI handles a received `COMPLETED_UNSAVED` error, but an entirely lost completion response has no event-operation query for reconciliation. The outcome must be checked from current career state before any retry; this is a recovery/clarity gap, not evidence that an event was recorded twice. |
 | P2 · known limitation | Legacy autosave | An ambiguous legacy recovery autosave remains readable and protected; replacing it with another career requires explicit owner deletion after reviewing the recovery data. Deletion resets the slot's stored lineage-generation history. |
