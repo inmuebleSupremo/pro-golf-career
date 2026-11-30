@@ -38,14 +38,35 @@ class WorldSnapshotRoundTripTest {
     }
 
     @Test
-    void newWorldAndItsSnapshotPinV4ForDeterministicRegeneration() {
-        World original = World.create(303L, small());
-        assertThat(original.courseGeneratorVersion()).isEqualTo(CourseGenConstants.V4_GENERATOR_VERSION);
-        assertThat(original.snapshot().courseGeneratorVersion()).isEqualTo(CourseGenConstants.V4_GENERATOR_VERSION);
+    void newWorldAndItsSnapshotPinCurrentGeneratorForDeterministicRegeneration() {
+        WorldConfig config = small();
+        World original = World.create(303L, config);
+        assertThat(original.courseGeneratorVersion()).isEqualTo(CourseGenConstants.CURRENT_GENERATOR_VERSION);
+        WorldSnapshot snapshot = original.snapshot();
+        assertThat(snapshot.courseGeneratorVersion()).isEqualTo(CourseGenConstants.CURRENT_GENERATOR_VERSION);
 
-        World restored = World.restore(303L, small(), original.snapshot());
+        World restored = World.restore(303L, config, snapshot);
+        assertThat(restored.courseGeneratorVersion()).isEqualTo(CourseGenConstants.CURRENT_GENERATOR_VERSION);
+        assertThat(restored.snapshot()).isEqualTo(snapshot);
+        for (int i = 0; i < config.coursePoolSize(); i++) {
+            assertThat(restored.courseAt(i)).as("regenerated current course %d", i).isEqualTo(original.courseAt(i));
+        }
+    }
+
+    @Test
+    void historicalV4SnapshotRetainsItsGeneratorAndRegeneratedCourses() {
+        WorldConfig config = small();
+        World original = World.create(303L, config, CourseGenConstants.V4_GENERATOR_VERSION);
+        WorldSnapshot snapshot = original.snapshot();
+        assertThat(snapshot.courseGeneratorVersion()).isEqualTo(CourseGenConstants.V4_GENERATOR_VERSION);
+
+        World restored = World.restore(303L, config, snapshot);
         assertThat(restored.courseGeneratorVersion()).isEqualTo(CourseGenConstants.V4_GENERATOR_VERSION);
-        assertThat(restored.snapshot()).isEqualTo(original.snapshot());
+        assertThat(restored.snapshot()).isEqualTo(snapshot);
+        for (int i = 0; i < config.coursePoolSize(); i++) {
+            assertThat(restored.courseAt(i).generatorVersion()).isEqualTo(CourseGenConstants.V4_GENERATOR_VERSION);
+            assertThat(restored.courseAt(i)).as("regenerated V4 course %d", i).isEqualTo(original.courseAt(i));
+        }
     }
 
     @Test
