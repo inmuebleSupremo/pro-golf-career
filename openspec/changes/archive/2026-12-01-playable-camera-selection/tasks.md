@@ -8,4 +8,4 @@
 
 - [x] Cover eligibility, boundary, precedence, geometry, transitions, viewport consistency, and presentation preservation with focused frontend tests.
 - [x] Run focused frontend tests, TypeScript, focused lint, and strict OpenSpec validation.
-- [ ] Owner accepts desktop and mobile tournament visuals in the browser.
+- [x] Owner accepts desktop and mobile tournament visuals in the browser; the owner reports no related issues during manual gameplay and confirms the implementation was merged into `develop`.
