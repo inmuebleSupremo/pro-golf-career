@@ -46,6 +46,9 @@ class WorldSafeCareerSaveTest {
 
         SaveMetadata saved = service.saveCareer(OWNER, id);
         assertThat(saved.saveId()).isEqualTo("career-original");
+        assertThat(saved.playerName()).isEqualTo("Safe Saver");
+        assertThat(saved.currentTour()).isEqualTo("DEVELOPMENT");
+        assertThat(saved.careerLineageId()).isEqualTo(service.get(OWNER, id).careerLineageId());
         assertThat(service.get(OWNER, id).originRevision()).isNotEqualTo(initialRevision);
         assertThat(service.listSaves(OWNER)).extracting(SaveMetadata::saveId).containsExactly("career-original");
         assertThat(service.load(OWNER, "career-original").world().snapshot())
@@ -79,6 +82,8 @@ class WorldSafeCareerSaveTest {
         WorldSession recovered = service.load(OWNER, WorldService.AUTOSAVE_ID);
         SaveMetadata autosaveBefore = service.listSaves(OWNER).stream()
                 .filter(save -> save.saveId().equals(WorldService.AUTOSAVE_ID)).findFirst().orElseThrow();
+        assertThat(autosaveBefore.playerName()).isEqualTo("Safe Saver");
+        assertThat(autosaveBefore.careerLineageId()).isEqualTo(service.get(OWNER, original).careerLineageId());
 
         SaveMetadata first = service.saveCareer(OWNER, recovered.id());
         assertThat(first.saveId()).startsWith("career-").isNotEqualTo("career-original");

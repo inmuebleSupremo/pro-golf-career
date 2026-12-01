@@ -10,7 +10,7 @@ export default function StandardLayout({ children }: { children: React.ReactNode
   return (
     <div className="command-centre flex min-h-dvh flex-1 flex-col">
       <AppHeader />
-      <main className="mx-auto w-full max-w-[var(--container-page)] flex-1 px-6 py-10">
+      <main className="standard-main mx-auto w-full max-w-[var(--container-page)] flex-1 px-6 py-10">
         {children}
       </main>
     </div>

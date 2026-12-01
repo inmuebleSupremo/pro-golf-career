@@ -288,8 +288,15 @@ public class WorldService {
         World world = session.world();
         var snapshot = SeasonProfile.time(SeasonProfile.Metric.SNAPSHOT, world::snapshot);
         // The snapshot retains the existing pending-event restriction.
+        String playerId = world.playerGolferId().orElse(null);
+        String playerName = playerId == null ? null : snapshot.golfers().stream()
+                .filter(golfer -> playerId.equals(golfer.player().id()))
+                .map(golfer -> golfer.player().identity().fullName())
+                .findFirst().orElse(null);
+        var tour = playerId == null ? null : snapshot.tours().membership().get(playerId);
+        String currentTour = tour == null ? null : tour.name();
         SaveMetadata metadata = new SaveMetadata(saveId, Instant.now(), world.currentSeason(), world.currentWeek(),
-                world.playerGolferId().orElse(null));
+                playerId, playerName, currentTour, session.careerLineageId());
         return new SaveGame(session.seed(), world.config(), snapshot, metadata,
                 scheduleReviewAcknowledgements.get(session.id()), staffReviewAcknowledgements.get(session.id()),
                 session.careerLineageId(), session.autosaveGeneration(), null);

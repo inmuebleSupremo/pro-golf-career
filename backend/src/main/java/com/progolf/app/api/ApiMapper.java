@@ -298,7 +298,8 @@ public final class ApiMapper {
     }
 
     public static SaveDto save(SaveMetadata m) {
-        return new SaveDto(m.saveId(), m.savedAt().toString(), m.season(), m.week(), m.playerGolferId());
+        return new SaveDto(m.saveId(), m.savedAt().toString(), m.season(), m.week(), m.playerGolferId(),
+                m.playerName(), m.currentTour(), m.careerLineageId());
     }
 
     public static ShotOutcomeDto shotOutcome(ShotOutcome o) {

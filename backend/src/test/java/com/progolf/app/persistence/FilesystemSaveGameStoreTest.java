@@ -66,6 +66,37 @@ class FilesystemSaveGameStoreTest {
     }
 
     @Test
+    void historicalMetadataWithoutDisplayFieldsRemainsListableAndReadable() throws Exception {
+        World world = World.create(130L, SMALL);
+        SaveGame historical = gameFrom(world, 130L, "historical-name");
+        store.save(OWNER, "historical-name", historical);
+
+        // Model a supported pre-display-metadata payload rather than a new payload containing null fields.
+        Path file = dir.resolve(OWNER).resolve("historical-name.json");
+        SaveEnvelope envelope = mapper.readValue(Files.readString(file), SaveEnvelope.class);
+        ObjectNode payload = (ObjectNode) mapper.readTree(envelope.payload());
+        ObjectNode metadata = (ObjectNode) payload.get("metadata");
+        metadata.remove("playerName");
+        metadata.remove("currentTour");
+        metadata.remove("careerLineageId");
+        String legacyPayload = mapper.writeValueAsString(payload);
+        Files.writeString(file, mapper.writeValueAsString(
+                new SaveEnvelope(envelope.formatVersion(), sha256(legacyPayload), legacyPayload)));
+
+        SaveMetadata listed = store.list(OWNER).getFirst();
+        assertThat(listed.saveId()).isEqualTo("historical-name");
+        assertThat(listed.playerName()).isNull();
+        assertThat(listed.currentTour()).isNull();
+        assertThat(listed.careerLineageId()).isNull();
+        SaveMetadata loaded = store.load(OWNER, "historical-name").metadata();
+        assertThat(loaded.saveId()).isEqualTo(listed.saveId());
+        assertThat(loaded.savedAt().toEpochMilli()).isEqualTo(listed.savedAt().toEpochMilli());
+        assertThat(loaded.playerName()).isNull();
+        assertThat(loaded.currentTour()).isNull();
+        assertThat(loaded.careerLineageId()).isNull();
+    }
+
+    @Test
     void v4EnvelopeRetainsLineageAndExistingSaveProvenanceFields() throws Exception {
         World world = World.create(124L, SMALL);
         SaveGame base = gameFrom(world, 124L, "lineage");
