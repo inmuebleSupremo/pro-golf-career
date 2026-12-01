@@ -1,19 +1,29 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 
 import { Button } from "@/components/ui/button";
 import { SpokeEmpty, useSpokeGate } from "@/components/career/spoke";
 import { SeasonCalendar, type CalendarEntry } from "@/components/calendar/season-calendar";
 import { SimSeasonControl } from "@/components/command/identity-strip";
-import { useCareerOverview, usePinPlacementStatus, usePlayerCalendar, usePlayerFitness } from "@/lib/api/queries";
-import { useAcknowledgeScheduleReview, useAdoptV5PinPlacement, useSetResting } from "@/lib/api/manage";
+import {
+  useCareerOverview,
+  usePinPlacementStatus,
+  usePlayerCalendar,
+  usePlayerFitness,
+} from "@/lib/api/queries";
+import {
+  useAcknowledgeScheduleReview,
+  useAdoptV5PinPlacement,
+  useSetResting,
+} from "@/lib/api/manage";
 
 export function CalendarView({ id }: { id: string }) {
   const query = usePlayerCalendar(id);
   const world = useCareerOverview(id).data?.world ?? null;
   const { mutate: acknowledgeScheduleReview } = useAcknowledgeScheduleReview(id);
   const leaveTimer = useRef<number | null>(null);
+  const pageRef = useRef<HTMLDivElement>(null);
 
   // A short delay cancels React Strict Mode's development-only setup/cleanup probe. The real route unmount
   // then records that the player had the chance to review the authoritative Schedule screen.
@@ -29,39 +39,64 @@ export function CalendarView({ id }: { id: string }) {
   }, [acknowledgeScheduleReview, query.isSuccess]);
 
   const gate = useSpokeGate(query);
-  const simulation = (
-    <div className="border-border bg-surface flex flex-wrap items-center justify-between gap-3 rounded-lg border px-5 py-3">
-      <div>
-        <h2 className="font-medium">Season simulation</h2>
-        <p className="text-muted-foreground text-sm">Play out the remaining scheduled events and open Season Review.</p>
-      </div>
-      <SimSeasonControl id={id} />
-    </div>
-  );
-  if (gate) return <div className="flex flex-col gap-4">{simulation}{gate}</div>;
-
   const entries = [...((query.data?.playerCalendar as CalendarEntry[]) ?? [])].sort(
     (a, b) => a.week - b.week,
   );
   const playedCount = entries.filter((e) => e.played).length;
+  const hasCalendar = !gate && entries.length > 0;
+
+  // Measure the real space below the persistent identity strip and the shell's bottom padding.
+  // On narrow screens the page keeps its natural height and may scroll vertically.
+  useLayoutEffect(() => {
+    const page = pageRef.current;
+    if (!page) return;
+    const update = () => {
+      if (!hasCalendar || !window.matchMedia("(min-width: 64rem)").matches) {
+        page.style.removeProperty("height");
+        return;
+      }
+      const bottomPadding =
+        Number.parseFloat(window.getComputedStyle(page.parentElement!).paddingBottom) || 0;
+      page.style.height = `${Math.max(0, window.innerHeight - page.getBoundingClientRect().top - bottomPadding)}px`;
+    };
+    update();
+    window.addEventListener("resize", update);
+    window.visualViewport?.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("resize", update);
+      window.visualViewport?.removeEventListener("resize", update);
+      page.style.removeProperty("height");
+    };
+  }, [hasCalendar]);
 
   return (
-    <div className="flex flex-col gap-4">
-      {simulation}
-      <AvailabilityBar id={id} resting={query.data?.playerResting ?? null} />
-      <PinPlacementBar id={id} />
+    <div ref={pageRef} className="flex flex-col gap-3">
+      <SeasonControlBar id={id} resting={query.data?.playerResting ?? null} />
+      {gate ??
+        (entries.length === 0 ? (
+          <SpokeEmpty>No events on the calendar yet.</SpokeEmpty>
+        ) : (
+          <SeasonCalendar
+            id={id}
+            entries={entries}
+            currentWeek={world?.week ?? 1}
+            season={world?.season ?? null}
+            playedCount={playedCount}
+          />
+        ))}
+    </div>
+  );
+}
 
-      {entries.length === 0 ? (
-        <SpokeEmpty>No events on the calendar yet.</SpokeEmpty>
-      ) : (
-        <SeasonCalendar
-          id={id}
-          entries={entries}
-          currentWeek={world?.week ?? 1}
-          season={world?.season ?? null}
-          playedCount={playedCount}
-        />
-      )}
+function SeasonControlBar({ id, resting }: { id: string; resting: boolean | null }) {
+  return (
+    <div className="border-border bg-surface flex shrink-0 flex-col gap-2 rounded-lg border px-4 py-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between lg:gap-x-4">
+      <AvailabilityBar id={id} resting={resting} />
+      <PinPlacementBar id={id} />
+      <div className="flex flex-wrap items-center gap-2">
+        <RestSeasonButton id={id} resting={resting} />
+        <SimSeasonControl id={id} buttonVariant="primary" />
+      </div>
     </div>
   );
 }
@@ -73,26 +108,20 @@ function PinPlacementBar({ id }: { id: string }) {
   if (!status.data) return null;
   const policy = status.data.pinPlacementStatus;
   const legacy = policy.defaultVersion === "LEGACY_V1";
+  if (!legacy) return null;
   return (
-    <div className="border-border bg-surface flex flex-wrap items-center justify-between gap-4 rounded-lg border px-5 py-4">
-      <div className="flex flex-col gap-0.5">
-        <span className="font-medium">{legacy ? "Historical flag placement" : "Corrected flag placement"}</span>
-        <span className="text-muted-foreground text-sm">
-          {legacy
-            ? `${policy.legacyScheduledEvents} future event${policy.legacyScheduledEvents === 1 ? "" : "s"} still use historical pins.`
-            : "Future events use effective-green flag placement; completed events remain unchanged."}
-        </span>
-      </div>
-      {legacy ? (
-        <Button
-          variant="secondary"
-          size="sm"
-          onClick={() => adopt.mutate()}
-          disabled={!policy.canAdoptV5 || adopt.isPending}
-        >
-          {policy.canAdoptV5 ? "Adopt corrected pins" : "Finish current event first"}
-        </Button>
-      ) : null}
+    <div className="text-muted-foreground flex min-w-0 flex-wrap items-center gap-2 text-xs">
+      <span className="text-foreground font-medium">
+        Historical pins · {policy.legacyScheduledEvents} future event{policy.legacyScheduledEvents === 1 ? "" : "s"}
+      </span>
+      <Button
+        variant="secondary"
+        size="sm"
+        onClick={() => adopt.mutate()}
+        disabled={!policy.canAdoptV5 || adopt.isPending}
+      >
+        {policy.canAdoptV5 ? "Adopt corrected pins" : "Finish current event first"}
+      </Button>
     </div>
   );
 }
@@ -110,34 +139,35 @@ const AVAILABILITY_TONE: Record<string, { label: string; dot: string }> = {
 function AvailabilityBar({ id, resting }: { id: string; resting: boolean | null }) {
   const availability = usePlayerFitness(id).data?.playerFitness?.availability ?? null;
   const tone = availability ? AVAILABILITY_TONE[availability] : null;
-
-  const setRestingMutation = useSetResting(id);
-
-  function choose(next: boolean) {
-    if (resting === null || setRestingMutation.isPending) return;
-    setRestingMutation.mutate(next);
-  }
-
   return (
-    <div className="border-border bg-surface flex flex-wrap items-center justify-between gap-4 rounded-lg border px-5 py-4">
-      <div className="flex flex-col gap-0.5">
-        <span className="flex items-center gap-2 font-medium">
-          {tone ? <span className={`size-2 rounded-full ${tone.dot}`} aria-hidden="true" /> : null}
-          {tone ? tone.label : "Availability"}
-        </span>
-        <span className="text-muted-foreground text-sm">
-          {resting === null ? "Season decision unavailable." : resting
-            ? "Resting — sitting out every event this season." : "Playing your schedule."}
-        </span>
-      </div>
-      <Button
-        variant="secondary"
-        size="sm"
-        onClick={() => choose(!resting)}
-        disabled={resting === null || setRestingMutation.isPending}
-      >
-        {resting ? "Resume playing" : "Rest this season"}
-      </Button>
+    <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5">
+      <span className="flex items-center gap-2 font-medium">
+        {tone ? <span className={`size-2 rounded-full ${tone.dot}`} aria-hidden="true" /> : null}
+        {tone ? tone.label : "Availability"}
+      </span>
+      <span className="text-muted-foreground text-sm">
+        {resting === null
+          ? "Season decision unavailable."
+          : resting
+            ? "Resting — sitting out every event this season."
+            : "Playing your schedule."}
+      </span>
     </div>
+  );
+}
+
+function RestSeasonButton({ id, resting }: { id: string; resting: boolean | null }) {
+  const setRestingMutation = useSetResting(id);
+  return (
+    <Button
+      variant="secondary"
+      size="sm"
+      disabled={resting === null || setRestingMutation.isPending}
+      onClick={() => {
+        if (resting !== null && !setRestingMutation.isPending) setRestingMutation.mutate(!resting);
+      }}
+    >
+      {resting ? "Resume playing" : "Rest this season"}
+    </Button>
   );
 }

@@ -1,0 +1,164 @@
+// @vitest-environment happy-dom
+import { act } from "react";
+import { createRoot } from "react-dom/client";
+import { afterEach, expect, it, vi } from "vitest";
+
+import { SeasonCalendar, monthGridRows, type CalendarEntry } from "./season-calendar";
+
+const enter = vi.hoisted(() => vi.fn());
+const skip = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/api/manage", () => ({
+  useEnterEvent: () => ({ mutate: enter, isPending: false }),
+  useSkipEvent: () => ({ mutate: skip, isPending: false }),
+}));
+
+const entry = (week: number, overrides: Partial<CalendarEntry> = {}): CalendarEntry => ({
+  tournamentId: `event-${week}`,
+  week,
+  tier: "TOUR",
+  prestige: "STANDARD",
+  entered: false,
+  name: `Event ${week}`,
+  location: "Texas",
+  hostName: null,
+  hostRegion: null,
+  puttingPolicy: "STANDARD",
+  played: false,
+  result: null,
+  ...overrides,
+});
+
+afterEach(() => {
+  enter.mockClear();
+  skip.mockClear();
+  document.body.replaceChildren();
+});
+
+it("calculates four, five and six week rows from each month rather than forcing six", () => {
+  expect(monthGridRows(2021, 1)).toBe(4);
+  expect(monthGridRows(2025, 3)).toBe(5);
+  expect(monthGridRows(2025, 5)).toBe(6);
+});
+
+it("keeps event placement, entry actions, results and classifications in the compact calendar", () => {
+  (
+    globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }
+  ).IS_REACT_ACT_ENVIRONMENT = true;
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  const entries = [
+    entry(1, {
+      entered: true,
+      played: true,
+      prestige: "MAJOR",
+      result: {
+        winner: null,
+        topThree: [],
+        playerFinish: { position: 1, name: "Player", score: -12, madeCut: true, earnings: 100 },
+      },
+    }),
+    entry(2, { played: true }),
+    entry(3, { entered: true }),
+    entry(4),
+  ];
+  act(() =>
+    root.render(
+      <SeasonCalendar id="career" entries={entries} currentWeek={3} season={4} playedCount={2} />,
+    ),
+  );
+  expect(host.querySelector('[data-calendar-rows="5"]')).not.toBeNull();
+  expect(host.textContent).toContain("Season 4 · 2/4 played");
+  expect(host.textContent).toContain("Major");
+  expect(host.textContent).toContain("1st");
+  expect(host.textContent).toContain("Skipped");
+  const enterButton = host.querySelector<HTMLButtonElement>('button[aria-label="Enter Event 4"]');
+  const skipButton = host.querySelector<HTMLButtonElement>('button[aria-label="Skip Event 3"]');
+  expect(enterButton).not.toBeNull();
+  expect(skipButton).not.toBeNull();
+  act(() => enterButton?.click());
+  act(() => skipButton?.click());
+  expect(enter).toHaveBeenCalledWith("event-4");
+  expect(skip).toHaveBeenCalledWith("event-3");
+  act(() => root.unmount());
+});
+
+it("renders a six-row month in both desktop grid and mobile agenda", () => {
+  (
+    globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }
+  ).IS_REACT_ACT_ENVIRONMENT = true;
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  act(() =>
+    root.render(
+      <SeasonCalendar
+        id="career"
+        entries={[entry(10)]}
+        currentWeek={10}
+        season={1}
+        playedCount={0}
+      />,
+    ),
+  );
+  expect(host.querySelectorAll('[data-calendar-rows="6"]')).toHaveLength(2);
+  expect(host.textContent).toContain("June");
+  act(() => root.unmount());
+});
+
+it("lets mobile cards grow for long names while retaining the compact desktop cards", () => {
+  (
+    globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }
+  ).IS_REACT_ACT_ENVIRONMENT = true;
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  const longName = "The International Championship of the Southern Coastal Region";
+  const entries = [
+    entry(10, {
+      name: longName,
+      entered: true,
+      played: true,
+      result: {
+        winner: null,
+        topThree: [],
+        playerFinish: { position: 2, name: "Player", score: -8, madeCut: true, earnings: 50 },
+      },
+    }),
+    entry(11, { name: `${longName} Invitational`, entered: true }),
+  ];
+  act(() =>
+    root.render(
+      <SeasonCalendar id="career" entries={entries} currentWeek={11} season={1} playedCount={1} />,
+    ),
+  );
+  const [desktop, agenda] = host.querySelectorAll('[data-calendar-rows="6"]');
+  const desktopAction = desktop.querySelector<HTMLButtonElement>('button[aria-label^="Skip"]');
+  const mobileAction = agenda.querySelector<HTMLButtonElement>('button[aria-label^="Skip"]');
+  expect(desktopAction?.className).toContain("h-full");
+  expect(desktopAction?.className).toContain("py-1");
+  expect(mobileAction?.className).not.toContain("h-full");
+  expect(mobileAction?.className).toContain("py-2");
+  expect(mobileAction?.parentElement?.className).not.toContain("h-14");
+
+  const name = Array.from(agenda.querySelectorAll("span")).find(
+    (node) => node.textContent === longName && node.className.includes("font-semibold"),
+  );
+  const desktopName = Array.from(desktop.querySelectorAll("span")).find(
+    (node) => node.textContent === longName && node.className.includes("font-semibold"),
+  );
+  expect(name?.className).toContain("whitespace-normal");
+  expect(name?.className).toContain("break-words");
+  expect(name?.className).not.toContain("truncate");
+  expect(desktopName?.className).toContain("truncate");
+  const mobileDetail = Array.from(agenda.querySelectorAll("span")).find(
+    (node) =>
+      node.textContent?.includes("Texas · STANDARD") && node.className.includes("leading-snug"),
+  );
+  expect(mobileDetail?.className).toContain("text-muted-foreground");
+  expect(mobileDetail?.className).toContain("text-sm");
+  expect(agenda.textContent).toContain("2nd");
+  act(() => mobileAction?.click());
+  expect(skip).toHaveBeenCalledWith("event-11");
+  act(() => root.unmount());
+});
