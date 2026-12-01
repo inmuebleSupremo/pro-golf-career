@@ -5,4 +5,4 @@
 - [x] Make the desktop calendar consume the measured remaining viewport space with dynamic month rows and a mobile agenda.
 - [x] Preserve event placement, classifications, entry actions, results, month navigation, and season progress.
 - [x] Complete focused regression, type, lint, responsive viewport, and strict OpenSpec verification.
-- [ ] Owner browser acceptance.
+- [x] Owner browser-accepted four-, five-, and six-week desktop calendars and the final mobile agenda; the owner reports no related regressions and confirms merge into `develop` and push.
