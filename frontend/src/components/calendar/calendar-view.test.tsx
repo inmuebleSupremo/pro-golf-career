@@ -6,11 +6,12 @@ import { expect, it, vi } from "vitest";
 import { CalendarView } from "./calendar-view";
 
 const acknowledge = vi.hoisted(() => vi.fn());
-const state = vi.hoisted(() => ({ calendarUnavailable: false, resting: false }));
+const state = vi.hoisted(() => ({ calendarUnavailable: false, resting: false, legacyPins: false }));
 const setResting = vi.hoisted(() => vi.fn());
+const adoptPins = vi.hoisted(() => vi.fn());
 
 vi.mock("@/components/career/spoke", () => ({
-  useSpokeGate: () => state.calendarUnavailable ? <p>Calendar unavailable</p> : null,
+  useSpokeGate: () => (state.calendarUnavailable ? <p>Calendar unavailable</p> : null),
   SpokeEmpty: ({ children }: { children: React.ReactNode }) => <p>{children}</p>,
 }));
 vi.mock("@/components/calendar/season-calendar", () => ({
@@ -20,26 +21,43 @@ vi.mock("@/components/command/identity-strip", () => ({
   SimSeasonControl: ({ id }: { id: string }) => <button data-session={id}>Sim season</button>,
 }));
 vi.mock("@/lib/api/queries", () => ({
-  usePlayerCalendar: () => ({ isSuccess: true, data: { playerCalendar: [], playerResting: state.resting } }),
+  usePlayerCalendar: () => ({
+    isSuccess: true,
+    data: { playerCalendar: [], playerResting: state.resting },
+  }),
   useCareerOverview: () => ({ data: { world: { season: 1, week: 4 } } }),
-  usePinPlacementStatus: () => ({ data: null }),
+  usePinPlacementStatus: () => ({
+    data: {
+      pinPlacementStatus: {
+        defaultVersion: state.legacyPins ? "LEGACY_V1" : "V5",
+        legacyScheduledEvents: 2,
+        canAdoptV5: true,
+      },
+    },
+  }),
   usePlayerFitness: () => ({ data: null }),
 }));
 vi.mock("@/lib/api/manage", () => ({
   useAcknowledgeScheduleReview: () => ({ mutate: acknowledge }),
-  useAdoptV5PinPlacement: () => ({ mutate: vi.fn(), isPending: false }),
+  useAdoptV5PinPlacement: () => ({ mutate: adoptPins, isPending: false }),
   useSetResting: () => ({ mutate: setResting, isPending: false }),
 }));
 
 it("places the existing Sim Season action on Schedule", () => {
-  (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+  (
+    globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }
+  ).IS_REACT_ACT_ENVIRONMENT = true;
   const host = document.createElement("div");
   document.body.append(host);
   const root = createRoot(host);
   state.calendarUnavailable = false;
   act(() => root.render(<CalendarView id="career-session" />));
-  expect(host.querySelector('button[data-session="career-session"]')?.textContent).toBe("Sim season");
-  expect(host.textContent).toContain("Season simulation");
+  expect(host.querySelector('button[data-session="career-session"]')?.textContent).toBe(
+    "Sim season",
+  );
+  expect(host.textContent).toContain("Playing your schedule.");
+  expect(host.textContent).toContain("Rest this season");
+  expect(host.textContent).not.toContain("Corrected flag placement");
   state.calendarUnavailable = true;
   act(() => root.render(<CalendarView id="career-session" />));
   expect(host.textContent).toContain("Calendar unavailable");
@@ -49,7 +67,9 @@ it("places the existing Sim Season action on Schedule", () => {
 });
 
 it("shows the authoritative rest decision after Schedule remounts", () => {
-  (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+  (
+    globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }
+  ).IS_REACT_ACT_ENVIRONMENT = true;
   state.calendarUnavailable = false;
   state.resting = false;
   setResting.mockClear();
@@ -57,7 +77,9 @@ it("shows the authoritative rest decision after Schedule remounts", () => {
   document.body.append(host);
   const first = createRoot(host);
   act(() => first.render(<CalendarView id="rested-career" />));
-  const restButton = Array.from(host.querySelectorAll("button")).find((node) => node.textContent === "Rest this season");
+  const restButton = Array.from(host.querySelectorAll("button")).find(
+    (node) => node.textContent === "Rest this season",
+  );
   act(() => restButton?.click());
   expect(setResting).toHaveBeenCalledWith(true);
   expect(host.textContent).toContain("Playing your schedule.");
@@ -68,10 +90,36 @@ it("shows the authoritative rest decision after Schedule remounts", () => {
   act(() => reopened.render(<CalendarView id="rested-career" />));
   expect(host.textContent).toContain("Resting — sitting out every event this season.");
   expect(host.textContent).toContain("Resume playing");
-  const button = Array.from(host.querySelectorAll("button")).find((node) => node.textContent === "Resume playing");
+  const button = Array.from(host.querySelectorAll("button")).find(
+    (node) => node.textContent === "Resume playing",
+  );
   act(() => button?.click());
   expect(setResting).toHaveBeenCalledWith(false);
   act(() => reopened.unmount());
   host.remove();
   state.resting = false;
+});
+
+it("keeps the historical-pin adoption action only for relevant legacy careers", () => {
+  (
+    globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }
+  ).IS_REACT_ACT_ENVIRONMENT = true;
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  state.legacyPins = false;
+  act(() => root.render(<CalendarView id="career-session" />));
+  expect(host.textContent).not.toContain("Corrected flag placement");
+  expect(host.textContent).not.toContain("Adopt corrected pins");
+  state.legacyPins = true;
+  act(() => root.render(<CalendarView id="career-session" />));
+  expect(host.textContent).toContain("Historical pins · 2 future events");
+  const adopt = Array.from(host.querySelectorAll("button")).find(
+    (button) => button.textContent === "Adopt corrected pins",
+  );
+  act(() => adopt?.click());
+  expect(adoptPins).toHaveBeenCalled();
+  act(() => root.unmount());
+  host.remove();
+  state.legacyPins = false;
 });
