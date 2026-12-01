@@ -94,3 +94,25 @@ and quality over ornament. Premium comes from quality, not decoration. The idiom
 discipline did not.
 
 See `design-tokens.md` for the concrete palette, type, spacing, and motion tokens.
+
+---
+
+## Accepted My Careers presentation
+
+The owner accepted the photographic desktop and mobile My Careers composition, including the final mobile
+width correction and historical-save fallback. It uses the existing command-centre colours, typography,
+surfaces, borders, radii, controls and interaction states. The page-wide header reuses the project parkland
+photograph; the featured recovery card uses the approved golf-locker photograph; seven approved square
+photographs serve as decorative save thumbnails. Runtime copies are compressed WebP assets under
+`frontend/public/scenes/my-careers/`. The mockups and superseded flagstick image are not runtime UI assets.
+
+The golfer's saved name is the primary card identity when recorded. A historical save without that name uses
+its recorded Season and Week once as the title and omits unavailable tour information. Save type, saved time
+and available custom name remain visible or inspectable. Thumbnail assignment uses recorded career lineage
+when present, otherwise the stable save slot; the photographs do not claim to depict the golfer, owned
+equipment or current course.
+
+Card capacity follows the available viewport width and height, and pagination keeps every named save
+accessible without a save-count limit. Ordinary supported desktop and mobile viewports fit without page
+scrolling; exceptionally short viewports and enlarged accessibility text may scroll vertically to keep text
+and actions usable. The mobile action row wraps when necessary so it cannot force horizontal overflow.

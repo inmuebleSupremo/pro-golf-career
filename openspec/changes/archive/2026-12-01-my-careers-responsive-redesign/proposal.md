@@ -12,3 +12,7 @@ The saved-career screen identifies careers primarily by season and week, and its
 
 - My Careers frontend only, plus additive application-layer save metadata and GraphQL fields.
 - Existing save envelopes, ownership, loading, deletion, recovery protection, and career mechanics remain governed by their current requirements.
+
+## Acceptance status
+
+The owner accepted the desktop and mobile design, including the mobile width correction and historical-save fallback, and confirms that manual checks of newly written metadata and save/recovery interactions passed. The owner also confirms the implementation was merged and pushed to `develop`; no commit identifier was supplied. Focused frontend/backend and integrated-shell browser checks are recorded in `docs/project-status.md`. Canonical requirements were synchronized before archive.

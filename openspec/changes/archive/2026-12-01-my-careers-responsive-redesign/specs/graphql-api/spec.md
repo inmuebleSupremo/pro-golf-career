@@ -7,4 +7,4 @@ The API SHALL list the stored saved games as DTOs, newest first, each carrying t
 #### Scenario: Saves are listed
 
 - **WHEN** a client queries the list of saves
-- **THEN** the API SHALL return each stored save's metadata as a DTO, including available golfer identity and tour fields
+- **THEN** the API SHALL return each stored save's metadata as a DTO, including available golfer identity, tour, and lineage fields

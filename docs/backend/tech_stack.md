@@ -100,6 +100,15 @@ The consumer hook prevents duplicate submissions for enrolled actions; tracking 
   snapshot and application save provenance. Jackson uses `SimSnapshotModule` for engine values; loading creates
   a new `WorldSession`.
 
+Newly written save metadata also captures the assigned golfer's saved display name, current tour tier when
+available, and existing career lineage ID. The owner-scoped GraphQL save listing exposes these as optional
+fields alongside save ID, timestamp, season and week. Supported historical saves keep null display fields
+without being rewritten; My Careers uses their recorded season and week as a truthful fallback. The listing
+still reads and parses each save envelope's payload to extract metadata, with no additional payload read for
+the display fields. This is not a new index or persistence architecture. Existing save revisions, named-save
+conflicts, autosave recovery generations, legacy-autosave protection, deletion and owner isolation remain in
+effect.
+
 **Planned:** PostgreSQL 17 as a store adapter behind the existing `UserStore` / `SaveGameStore` interfaces —
 for persistent world state, accounts, saves, and historical data. Not yet wired in.
 

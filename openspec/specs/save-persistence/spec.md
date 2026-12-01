@@ -55,6 +55,25 @@ The store SHALL hold multiple independent saves, each addressable by its own id 
 - **WHEN** two owners each save a world, possibly under the same id
 - **THEN** each owner SHALL list and load only their own save, and neither SHALL be able to load or delete the other's
 
+### Requirement: Saved Career Display Metadata
+
+Newly written saves SHALL capture the assigned golfer's actual saved name, current tour tier when available, and existing career lineage identifier as optional listing metadata. Supported older saves lacking those fields SHALL remain listable and loadable without being rewritten for presentation. Save listing SHALL NOT add per-save payload reads. Missing identity, tour, or lineage SHALL remain absent rather than being inferred from name, seed, or progress. Existing ownership, recovery, overwrite, and conflict protections SHALL remain in force.
+
+#### Scenario: New player save
+
+- **WHEN** a player career is saved
+- **THEN** its listing metadata SHALL carry that golfer's saved name, current tour when available, season, week, timestamp, save ID, and existing lineage ID
+
+#### Scenario: Historical save
+
+- **WHEN** a supported save has no display metadata
+- **THEN** it SHALL remain readable and listable with absent optional values, without a presentation-only rewrite or additional listing payload read
+
+#### Scenario: Recovery provenance
+
+- **WHEN** recovery and named saves belong to the same recorded lineage
+- **THEN** they SHALL retain that lineage for presentation without changing autosave overwrite or conflict rules
+
 ### Requirement: Autosave At Checkpoints
 
 The application SHALL attempt to autosave to one reserved slot per owner at natural checkpoints — after each season advance and after a player event completes. A successful autosave SHALL be an ordinary, loadable save with the same format and integrity guarantees. A rejected or failed checkpoint SHALL NOT be reported as durably saved. One owner's autosave SHALL NOT affect another's.
