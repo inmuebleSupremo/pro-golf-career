@@ -15,6 +15,9 @@ export const ListSavesDocument = graphql(`
       season
       week
       playerGolferId
+      playerName
+      currentTour
+      careerLineageId
     }
   }
 `);

@@ -792,14 +792,17 @@ class WorldGraphQlApiTest {
 
     @Test
     void listSavesReturnsMetadata() {
-        // advanceSeason autosaves; after it the reserved autosave should be listable.
         String id = worldService.create(OWNER, 505L, SMALL).id();
-        worldService.advanceSeason(OWNER, id);
+        worldService.createPlayer(OWNER, id, "API", "Golfer", Nationality.USA, 18, Archetype.ALL_ROUNDER);
+        worldService.save(OWNER, id, "api-metadata");
 
-        graphQlTester.document("query { listSaves { saveId season week } }")
-                .execute()
-                .path("listSaves").entityList(Object.class).satisfies(saves ->
-                        org.assertj.core.api.Assertions.assertThat(saves).isNotEmpty());
+        var response = graphQlTester.document("query { listSaves { saveId season week playerName currentTour careerLineageId } }")
+                .execute();
+        response.path("listSaves").entityList(Object.class).satisfies(saves ->
+                org.assertj.core.api.Assertions.assertThat(saves).isNotEmpty());
+        response.path("listSaves[0].playerName").entity(String.class).isEqualTo("API Golfer");
+        response.path("listSaves[0].careerLineageId").entity(String.class).satisfies(value ->
+                        org.assertj.core.api.Assertions.assertThat(value).isNotBlank());
     }
 
     // --- Off-event safety ---

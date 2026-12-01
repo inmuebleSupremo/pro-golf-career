@@ -1009,6 +1009,12 @@ type Save {
     season: Int!
     week: Int!
     playerGolferId: ID
+    "The golfer's saved display name; absent in historical saves without display metadata."
+    playerName: String
+    "The saved tour tier (PRO or DEVELOPMENT); absent when unavailable."
+    currentTour: String
+    "Stable save lineage when recorded; absent in historical saves."
+    careerLineageId: ID
 }
 
 type ShotOutcome {

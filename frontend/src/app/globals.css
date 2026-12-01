@@ -400,6 +400,34 @@ body {
 }
 
 /* Practice owns the viewport; the command shell resumes as soon as this page unmounts. */
+.command-centre:has(.my-careers) > .standard-main {
+  max-width: none;
+  height: calc(100dvh - 4rem - 1px);
+  min-height: 0;
+  flex: none;
+  overflow: hidden;
+  padding: 0;
+}
+
+.command-centre:has(.my-careers) > header > div,
+.my-careers {
+  max-width: calc(var(--container-page) + 8rem);
+}
+
+/* Leave normal scrolling available when readable controls cannot fit. */
+@media (max-height: 600px), (max-width: 350px) {
+  .command-centre:has(.my-careers) > .standard-main {
+    height: auto;
+    min-height: calc(100dvh - 4rem - 1px);
+    overflow: visible;
+  }
+  .my-careers { min-height: calc(100dvh - 4rem - 1px); }
+  .my-careers .career-list-space { height: 9rem; flex: none; overflow: visible; }
+}
+@media (max-height: 600px) and (min-width: 800px) {
+  .my-careers .career-list-space { height: 10rem; }
+}
+
 .command-centre:has(.practice-facility-page) > header,
 .command-centre:has(.practice-facility-page) > div > aside {
   display: none;
