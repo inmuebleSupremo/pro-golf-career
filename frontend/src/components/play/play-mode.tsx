@@ -265,7 +265,8 @@ export function PlayMode({
         onNonPuttSubmissionStart={() => setNonPuttSubmitting(true)}
         onNonPuttSubmissionEnd={() => setNonPuttSubmitting(false)}
         physicalAimDirection={physicalAimDirection}
-        aroundGreen={aroundGreenEligible(dockHole, dockSituation.lie, selectedPresentation)}
+        aroundGreen={aroundGreenEligible(dockHole, dockHole?.ball?.lie ?? dockSituation.lie)}
+        physicalFringeEligible={physicalFringeOptionAvailable(dockHole, dockSituation.lie, selectedPresentation)}
         onFringePuttSelection={(selected) => setFringePuttSelection({ revision: dockSituation.shotRevision, selected })}
         showGreenReading={showGreenReading}
         onToggleGreenReading={() => setShowGreenReading((current) => !current)}
@@ -285,6 +286,13 @@ function cupDirection(hole: HoleGeom | null): { x: number; y: number } {
   const cup = hole?.geometry?.cup;
   if (!ball || !cup) return { x: 0, y: 1 };
   return cupDirectedLine(ball, cup);
+}
+
+/** Preserve the established fringe-putt option independently of the camera's wider eligibility. */
+export function physicalFringeOptionAvailable(hole: HoleGeom | null, lie: string,
+                                              presentation: PlayPresentation): boolean {
+  return hole?.puttingPolicy === "PHYSICAL_V1" && lie === "FRINGE" && presentation === "premium"
+    && aroundGreenEligible(hole, lie);
 }
 
 function PlayHud({
@@ -371,6 +379,7 @@ function ActionDock({
   onNonPuttSubmissionEnd,
   physicalAimDirection,
   aroundGreen,
+  physicalFringeEligible,
   onFringePuttSelection,
   showGreenReading,
   onToggleGreenReading,
@@ -391,6 +400,7 @@ function ActionDock({
   onNonPuttSubmissionEnd: () => void;
   physicalAimDirection: { x: number; y: number };
   aroundGreen: boolean;
+  physicalFringeEligible: boolean;
   onFringePuttSelection: (selected: boolean) => void;
   showGreenReading: boolean;
   onToggleGreenReading: () => void;
@@ -404,7 +414,7 @@ function ActionDock({
   const [formError, setFormError] = useState<string | null>(null);
   const clubs = situation.guidance?.clubs ?? [];
   // Re-derive on every server situation so a stale browser selection is never submitted.
-  const physicalFringe = hole?.puttingPolicy === "PHYSICAL_V1" && situation.lie === "FRINGE" && aroundGreen;
+  const physicalFringe = physicalFringeEligible;
   const legacyFringe = hole?.puttingPolicy !== "PHYSICAL_V1" && situation.lie === "FRINGE";
   const allowFringePutt = physicalFringe || legacyFringe;
   const selection = validShotSelection(situation, requestedSelection, allowFringePutt);

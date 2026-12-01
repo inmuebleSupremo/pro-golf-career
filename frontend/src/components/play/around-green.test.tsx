@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import type { HoleGeom, Point, ResolvedShot } from "@/lib/play/hole-geometry";
 import type { Situation } from "./play-shared";
-import { AROUND_GREEN_BOUNDARY_YARDS, aroundGreenEligible, aroundGreenProjector } from "@/lib/play/around-green";
+import { AROUND_GREEN_BOUNDARY_YARDS, aroundGreenEligible, aroundGreenProjector, selectPlayableView } from "@/lib/play/around-green";
 import { aimWithinEnvelope, buildBallStrikeIntent } from "@/lib/play/intent";
 import { pointerWorldTarget } from "@/lib/play/canonical-geometry";
 import { puttingPolygonPath } from "@/lib/play/premium-putting";
@@ -14,7 +14,7 @@ import { StageHole } from "./hole-transition";
 import { PhysicalPuttingGreen } from "./physical-putting-green";
 import { ShotMotionFrame } from "./shot-motion-overlay";
 import { BallStrikeDock } from "./ball-strike-dock";
-import { ReadGreenButton, aroundGreenSlopeReview } from "./play-mode";
+import { ReadGreenButton, aroundGreenSlopeReview, physicalFringeOptionAvailable } from "./play-mode";
 
 const polygon = (left: number, bottom: number, right: number, top: number): Point[] => [
   { x: left, y: bottom }, { x: right, y: bottom }, { x: right, y: top }, { x: left, y: top },
@@ -60,11 +60,12 @@ const target = { x: 0, y: -6 };
 
 function stageHtml(h: HoleGeom, lie: string, playbackShot: ResolvedShot | null = null,
                    stageViewport?: { width: number; height: number; safeTop: number; safeBottom: number }, read = false,
-                   fringePutting = false) {
-  return renderToStaticMarkup(<StageHole displayHole={h} situation={situation(lie, h.ball!.position)} pressure={null}
+                   fringePutting = false, presentation: "polished" | "premium" = "premium",
+                   shotSituation?: Situation) {
+  return renderToStaticMarkup(<StageHole displayHole={h} situation={shotSituation ?? situation(lie, h.ball!.position)} pressure={null}
     playbackShot={playbackShot} phase="play" postHole={null} aimPoint={target} onAimPoint={() => {}}
     physicalAimDirection={{ x: 0, y: 1 }} onPhysicalAimDirection={() => {}} showGreenReading={read}
-    onPhysicalPlaybackComplete={() => {}} onTracePlaybackComplete={() => {}} presentation="premium"
+    onPhysicalPlaybackComplete={() => {}} onTracePlaybackComplete={() => {}} presentation={presentation}
     stageViewport={stageViewport} hudTop={stageViewport ? 82 : undefined} fringePutting={fringePutting} />);
 }
 
@@ -117,41 +118,159 @@ describe("around the green in the existing tournament stage", () => {
     const rough = hole({ x: 24, y: -28 }, "PRIMARY_ROUGH");
     expect(situation("FIRST_CUT", firstCut.ball!.position).distanceToPin).toBeGreaterThan(35);
     expect(situation("PRIMARY_ROUGH", rough.ball!.position).distanceToPin).toBeGreaterThan(36);
-    expect(aroundGreenEligible(firstCut, "FIRST_CUT", "premium")).toBe(true);
-    expect(aroundGreenEligible(rough, "PRIMARY_ROUGH", "premium")).toBe(true);
+    expect(aroundGreenEligible(firstCut, "FIRST_CUT")).toBe(true);
+    expect(aroundGreenEligible(rough, "PRIMARY_ROUGH")).toBe(true);
     expect(AROUND_GREEN_BOUNDARY_YARDS).toBe(40);
     for (const boundaryDistance of [15, 30, 40]) {
       expect(aroundGreenEligible(hole({ x: 0, y: -25 - boundaryDistance }, "FIRST_CUT"),
-        "FIRST_CUT", "premium")).toBe(true);
+        "FIRST_CUT")).toBe(true);
     }
     expect(situation("FIRST_CUT", { x: 0, y: -51 }).distanceToPin).toBe(51);
-    expect(aroundGreenEligible(hole({ x: 0, y: -51 }, "FIRST_CUT"), "FIRST_CUT", "premium")).toBe(true);
+    expect(aroundGreenEligible(hole({ x: 0, y: -51 }, "FIRST_CUT"), "FIRST_CUT")).toBe(true);
     for (const [position, lie] of [[{ x: 0, y: -27 }, "FRINGE"], [{ x: 0, y: -35 }, "FAIRWAY"],
       [{ x: 19, y: 0 }, "BUNKER"]] as const) {
-      expect(aroundGreenEligible(hole(position, lie), lie, "premium")).toBe(true);
+      expect(aroundGreenEligible(hole(position, lie), lie)).toBe(true);
     }
   });
 
   it("returns to full hole beyond 40 yards or without valid premium geometry, while green takes precedence", () => {
     const far = hole({ x: 0, y: -65.1 }, "FIRST_CUT"); // 40.1 yards beyond the green edge
-    expect(aroundGreenEligible(far, "FIRST_CUT", "premium")).toBe(false);
+    expect(aroundGreenEligible(far, "FIRST_CUT")).toBe(false);
     expect(stageHtml(far, "FIRST_CUT")).toContain("canonical terrain");
     const greenBall = hole({ x: 0, y: -5 }, "GREEN");
-    expect(aroundGreenEligible(greenBall, "GREEN", "premium")).toBe(false);
+    expect(aroundGreenEligible(greenBall, "GREEN")).toBe(false);
     expect(stageHtml(greenBall, "GREEN")).toContain("Physical putting green: choose a starting line");
-    expect(aroundGreenEligible(hole(), "FIRST_CUT", "polished")).toBe(false);
-    expect(aroundGreenEligible({ ...hole(), physicalGreen: null }, "FIRST_CUT", "premium")).toBe(false);
+    expect(aroundGreenEligible(hole(), "FIRST_CUT")).toBe(true);
+    expect(aroundGreenEligible({ ...hole(), physicalGreen: null }, "FIRST_CUT")).toBe(false);
     const invalid = hole();
     const missingFringe = { ...invalid, geometry: { ...invalid.geometry!,
       regions: invalid.geometry!.regions.filter((region) => region.surface !== "FRINGE") } };
-    expect(aroundGreenEligible(missingFringe, "FIRST_CUT", "premium")).toBe(false);
+    expect(aroundGreenEligible(missingFringe, "FIRST_CUT")).toBe(false);
     expect(stageHtml(missingFringe, "FIRST_CUT")).toContain("canonical terrain");
     expect(aroundGreenEligible({ ...invalid, geometry: { ...invalid.geometry!, playableBoundary: [] } },
-      "FIRST_CUT", "premium")).toBe(false);
+      "FIRST_CUT")).toBe(false);
     expect(aroundGreenEligible({ ...invalid, geometry: { ...invalid.geometry!, regions: invalid.geometry!.regions.map(
       (region) => region.surface === "GREEN" ? { ...region, boundary: [] } : region) } },
-    "FIRST_CUT", "premium")).toBe(false);
-    expect(aroundGreenEligible(hole({ x: Number.NaN, y: -33 }), "FIRST_CUT", "premium")).toBe(false);
+    "FIRST_CUT")).toBe(false);
+    expect(aroundGreenEligible(hole({ x: Number.NaN, y: -33 }), "FIRST_CUT")).toBe(false);
+  });
+
+  it("includes every playable off-green lie and excludes the tee box", () => {
+    for (const lie of ["FAIRWAY", "FRINGE", "FIRST_CUT", "PRIMARY_ROUGH", "DEEP_ROUGH",
+      "BUNKER", "WASTE_AREA", "RECOVERY_AREA", "TREES"]) {
+      expect(selectPlayableView(hole({ x: 0, y: -33 }, lie), lie)).toEqual({ view: "around-green", reason: null });
+    }
+    expect(selectPlayableView(hole({ x: 0, y: -33 }, "TEE_BOX"), "TEE_BOX"))
+      .toEqual({ view: "full-hole", reason: "tee-box" });
+  });
+
+  it("uses the inclusive green-edge threshold independently of green size and cup placement", () => {
+    for (const [bottom, cupY] of [[-25, 0], [-10, 4], [-40, -20]] as const) {
+      const base = hole();
+      const geometry = { ...base.geometry!, cup: { x: 0, y: cupY },
+        regions: base.geometry!.regions.map((region) => region.surface === "GREEN"
+          ? { ...region, boundary: polygon(-12, bottom, 12, 15) } : region) };
+      for (const [edgeDistance, expected] of [[39.999, "around-green"], [40, "around-green"],
+        [40.001, "full-hole"]] as const) {
+        const ball = { position: { x: 0, y: bottom - edgeDistance }, lie: "FAIRWAY" };
+        expect(selectPlayableView({ ...base, geometry, ball }, ball.lie).view).toBe(expected);
+      }
+    }
+  });
+
+  it("selects a supported 23-yard fairway state from its settled ball and shows matching shot information", () => {
+    const base = hole({ x: 0, y: -23 }, "FAIRWAY");
+    const h = { ...base, geometry: { ...base.geometry!,
+      regions: base.geometry!.regions.map((region) => region.surface === "GREEN"
+        ? { ...region, boundary: polygon(-12, -10, 12, 10) }
+        : region.surface === "FRINGE" ? { ...region, boundary: polygon(-15, -12, 15, 12) } : region) } };
+    expect(selectPlayableView(h, h.ball!.lie)).toEqual({ view: "around-green", reason: null });
+    const markup = stageHtml(h, "GREEN", null, undefined, false, false, "premium",
+      { ...situation("GREEN", { x: 0, y: -100 }), distanceToPin: 100 }); // Deliberately stale query data.
+    expect(markup).toContain("Around the green: click or tap to aim a short-game shot");
+    expect(markup).toContain('data-playable-view="around-green"');
+    expect(markup).toContain("23 yd");
+    expect(markup).toContain("Fairway");
+  });
+
+  it("uses supported short-game geometry even when full-hole art is Current", () => {
+    const current = { ...hole(), courseGeneratorVersion: 7, canonicalGeometrySource: "GENERATOR_7" };
+    expect(selectPlayableView(current, "FIRST_CUT").view).toBe("around-green");
+    expect(stageHtml(current, "FIRST_CUT", null, undefined, false, false, "polished"))
+      .toContain("Premium parkland putting terrain");
+    const fringe = hole({ x: 0, y: -27 }, "FRINGE");
+    expect(selectPlayableView(fringe, "FRINGE").view).toBe("around-green");
+    expect(physicalFringeOptionAvailable(fringe, "FRINGE", "polished")).toBe(false);
+    expect(physicalFringeOptionAvailable(fringe, "FRINGE", "premium")).toBe(true);
+  });
+
+  it("identifies safe fallbacks for unsupported geometry and inconsistent ball state", () => {
+    const base = hole();
+    expect(selectPlayableView({ ...base, courseFamily: "MOUNTAIN" }, "FIRST_CUT").reason)
+      .toBe("unsupported-geometry");
+    expect(stageHtml({ ...base, courseFamily: "MOUNTAIN" }, "FIRST_CUT"))
+      .toContain('data-camera-fallback="unsupported-geometry"');
+    expect(selectPlayableView({ ...base, geometry: { ...base.geometry!, playableBoundary: [] } }, "FIRST_CUT").reason)
+      .toBe("invalid-playable-boundary");
+    expect(selectPlayableView(hole({ x: 0, y: -5 }, "FAIRWAY"), "FAIRWAY").reason)
+      .toBe("ball-inside-green");
+    expect(selectPlayableView({ ...base, physicalGreen: null }, "GREEN").reason)
+      .toBe("putting-unavailable");
+  });
+
+  it("keeps long putts in putting and selects each result camera only after playback", () => {
+    const base = hole({ x: 0, y: -100 }, "FAIRWAY");
+    const near = hole({ x: 0, y: -33 }, "FIRST_CUT");
+    const green = hole({ x: 0, y: -5 }, "GREEN");
+    const offGreen = hole({ x: 0, y: -33 }, "RECOVERY_AREA");
+    for (const [before, after, beforeView, afterView] of [
+      [base, near, "full-hole", "around-green"],
+      [base, green, "full-hole", "putting"],
+      [near, green, "around-green", "putting"],
+      [near, base, "around-green", "full-hole"],
+      [green, offGreen, "putting", "around-green"],
+      [green, base, "putting", "full-hole"],
+    ] as const) {
+      expect(selectPlayableView(before, before.ball!.lie).view).toBe(beforeView);
+      expect(selectPlayableView(after, after.ball!.lie).view).toBe(afterView);
+    }
+    const longGreen = hole({ x: 0, y: -24 }, "GREEN");
+    expect(selectPlayableView(longGreen, "GREEN").view).toBe("putting");
+    const relief = hole({ x: 0, y: -33 }, "RECOVERY_AREA");
+    expect(selectPlayableView(relief, relief.ball!.lie).view).toBe("around-green");
+    expect(selectPlayableView(base, base.ball!.lie).view).toBe("full-hole");
+  });
+
+  it("keeps the originating Full Hole camera during a resolved trace, then hands off to the settled view", () => {
+    const before = hole({ x: 0, y: -100 }, "FAIRWAY");
+    const after = hole({ x: 0, y: -33 }, "FIRST_CUT");
+    const flight: ResolvedShot = { finalSurface: "FIRST_CUT", carry: 67, lateral: 0,
+      distanceRemaining: 33, physicalPutt: null };
+    const held = stagePlaybackState({ playbackShot: flight, displayHole: before,
+      displaySituation: situation("FAIRWAY", before.ball!.position), liveHole: after,
+      liveSituation: situation("FIRST_CUT", after.ball!.position), liveAimPoint: target });
+    expect(selectPlayableView(held.dockHole, held.dockSituation.lie).view).toBe("full-hole");
+    const settled = stagePlaybackState({ playbackShot: null, displayHole: before,
+      displaySituation: situation("FAIRWAY", before.ball!.position), liveHole: after,
+      liveSituation: situation("FIRST_CUT", after.ball!.position), liveAimPoint: target });
+    expect(selectPlayableView(settled.dockHole, settled.dockSituation.lie).view).toBe("around-green");
+  });
+
+  it("selects the same camera at desktop and mobile widths without changing the existing framing", () => {
+    const h = hole({ x: 0, y: -33 }, "DEEP_ROUGH");
+    const views = [
+      { width: 1362, height: 624, safeTop: shotHudReservedTop(42, 124, false), safeBottom: 151 },
+      { width: 390, height: 844, safeTop: 140, safeBottom: 170 },
+    ];
+    for (const viewport of views) {
+      const markup = stageHtml(h, "DEEP_ROUGH", null, viewport);
+      expect(selectPlayableView(h, h.ball!.lie).view).toBe("around-green");
+      expect(markup).toContain("Around the green: click or tap to aim a short-game shot");
+      const [, y, , height] = stageViewBox(markup);
+      const available = viewport.height - viewport.safeTop - viewport.safeBottom;
+      expect(y).toBeCloseTo(-viewport.safeTop * PHYSICAL_PUTTING_PRESENTATION.height / available);
+      expect(height).toBeCloseTo(viewport.height * PHYSICAL_PUTTING_PRESENTATION.height / available);
+    }
   });
 
   it("fits actual ball, green, hazards and target with invertible desktop and narrow cameras", () => {
@@ -187,7 +306,7 @@ describe("around the green in the existing tournament stage", () => {
         { x: -16, y: -20 }, { x: -8, y: -29 }, { x: 10, y: -25 },
         { x: 17, y: -4 }, { x: 8, y: 18 }, { x: -14, y: 11 },
       ] } : region) } };
-    expect(aroundGreenEligible(irregular, "FIRST_CUT", "premium")).toBe(true);
+    expect(aroundGreenEligible(irregular, "FIRST_CUT")).toBe(true);
     const camera = aroundGreenProjector(irregular, narrow, target);
     for (const point of irregular.geometry.regions.find((region) => region.surface === "GREEN")!.boundary) {
       expect(camera.project(point).x).toBeGreaterThan(narrow.x + 17);
@@ -350,7 +469,7 @@ describe("around the green in the existing tournament stage", () => {
     const held = stagePlaybackState({ playbackShot: shot, displaySituation: situation("FIRST_CUT", before.ball!.position),
       displayHole: before, liveSituation: situation("GREEN", after.ball!.position), liveHole: after,
       liveAimPoint: target, shotAimPoint: target });
-    expect(aroundGreenEligible(held.dockHole, held.dockSituation.lie, "premium")).toBe(true);
+    expect(aroundGreenEligible(held.dockHole, held.dockSituation.lie)).toBe(true);
     const settled = stagePlaybackState({ ...held, playbackShot: null, displaySituation: held.dockSituation,
       displayHole: held.dockHole, liveSituation: situation("GREEN", after.ball!.position), liveHole: after,
       liveAimPoint: target });

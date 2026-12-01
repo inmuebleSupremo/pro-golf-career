@@ -62,7 +62,7 @@ export function GreensideTraining({ id, training }: { id: string; training: Trai
   const visibleAttempt = visibleTrainingAttempt(recordedAttempt, !!playback);
   const settledHole = hole && visibleAttempt ? { ...hole, ball: { position: visibleAttempt.finalPosition,
     lie: shot?.rangeOutcome?.finalSurface ?? hole.ball?.lie ?? "FIRST_CUT" } } : hole;
-  const stageReady = !!hole && aroundGreenEligible(hole, situation.lie, "premium");
+  const stageReady = !!hole && aroundGreenEligible(hole, situation.lie);
   const locked = !stageReady || query.isPending || query.isError || mutation.isPending || !!playback
     || !!recordedAttempt || !hasAimed || !!training.briefingActive || training.challengePlayable === false;
   const ambience = hole?.courseFamily === "LINKS" ? "links" : hole?.courseFamily === "DESERT" ? "desert" : "parkland";
