@@ -4,16 +4,37 @@ import type { PhysicalPuttingProjector } from "./physical-putting";
 
 export const AROUND_GREEN_BOUNDARY_YARDS = 40;
 
-const SHORT_GAME_LIES = new Set(["FRINGE", "FIRST_CUT", "PRIMARY_ROUGH", "FAIRWAY", "BUNKER"]);
+const SHORT_GAME_LIES = new Set(["FAIRWAY", "FRINGE", "FIRST_CUT", "PRIMARY_ROUGH", "DEEP_ROUGH",
+  "BUNKER", "WASTE_AREA", "RECOVERY_AREA", "TREES"]);
+
+export type PlayableView = "full-hole" | "around-green" | "putting";
+export type ViewFallbackReason = "tee-box" | "unsupported-lie" | "missing-hole" | "unsupported-geometry"
+  | "invalid-playable-boundary" | "ball-inside-green" | "beyond-green-boundary" | "putting-unavailable";
+
+/** A reason is retained for fallbacks without changing the player's shot options or view chrome. */
+export function selectPlayableView(hole: HoleGeom | null, lie: string): {
+  view: PlayableView; reason: ViewFallbackReason | null;
+} {
+  if (!hole) return { view: "full-hole", reason: "missing-hole" };
+  if (lie === "GREEN") return hole.puttingPolicy === "PHYSICAL_V1" && hole.physicalGreen != null
+    ? { view: "putting", reason: null } : { view: "full-hole", reason: "putting-unavailable" };
+  if (lie === "TEE_BOX") return { view: "full-hole", reason: "tee-box" };
+  if (!SHORT_GAME_LIES.has(lie)) return { view: "full-hole", reason: "unsupported-lie" };
+  // The Around the Green terrain can use supported canonical geometry even when the full-hole art is Current.
+  if (!premiumPuttingFamily(hole, "premium")) return { view: "full-hole", reason: "unsupported-geometry" };
+  if (!validPolygon(hole.geometry!.playableBoundary))
+    return { view: "full-hole", reason: "invalid-playable-boundary" };
+  const green = hole.geometry!.regions.find((region) => region.surface === "GREEN")!.boundary;
+  const ball = hole.ball!.position;
+  if (pointInPolygon(ball, green)) return { view: "full-hole", reason: "ball-inside-green" };
+  return distanceToPolygon(ball, green) <= AROUND_GREEN_BOUNDARY_YARDS
+    ? { view: "around-green", reason: null }
+    : { view: "full-hole", reason: "beyond-green-boundary" };
+}
 
 /** The ball-to-green edge determines the view, regardless of its distance to the cup. */
-export function aroundGreenEligible(hole: HoleGeom | null, lie: string, presentation: string): boolean {
-  if (!hole || lie === "GREEN" || !SHORT_GAME_LIES.has(lie) || !premiumPuttingFamily(hole, presentation)) return false;
-  const geometry = hole.geometry!;
-  const green = geometry.regions.find((region) => region.surface === "GREEN")!.boundary;
-  return validPolygon(geometry.playableBoundary) && validPoint(hole.ball?.position)
-    && !pointInPolygon(hole.ball.position, green)
-    && distanceToPolygon(hole.ball.position, green) <= AROUND_GREEN_BOUNDARY_YARDS;
+export function aroundGreenEligible(hole: HoleGeom | null, lie: string): boolean {
+  return selectPlayableView(hole, lie).view === "around-green";
 }
 
 /** Uniform yard-space camera for the existing putting SVG, fitted to the live ball and complete green. */

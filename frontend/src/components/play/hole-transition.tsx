@@ -13,7 +13,8 @@ import type { HoleGeom, ResolvedShot } from "@/lib/play/hole-geometry";
 import type { PostHoleSummary, SeqPhase } from "@/components/play/use-play-sequence";
 import type { Situation } from "@/components/play/play-shared";
 import type { StageViewport } from "@/lib/play/stage-viewport";
-import { aroundGreenEligible } from "@/lib/play/around-green";
+import { selectPlayableView } from "@/lib/play/around-green";
+import { validPoint } from "@/lib/play/premium-putting";
 
 // Between-hole transition timing (spec: web-hole-visualization). The wipe hides the hole swap; its CSS sweep
 // duration is kept in step with the sequence's `wipe` phase length.
@@ -69,18 +70,27 @@ export function StageHole({
   // Chrome (shot information, pressure) rides with live play and the score beat, but yields to the intro overlay and
   // hides through the wipe so nothing shows over the swap.
   const showChrome = phase === "play" || phase === "holeout" || phase === "score";
-  const physicalPutting = displayHole?.puttingPolicy === "PHYSICAL_V1" && situation.lie === "GREEN"
-    && displayHole.physicalGreen != null;
-  const aroundGreen = aroundGreenEligible(displayHole, situation.lie, presentation);
+  const displayLie = displayHole?.ball?.lie ?? situation.lie;
+  const viewSelection = selectPlayableView(displayHole, displayLie);
+  const view = viewSelection.view;
+  const physicalPutting = view === "putting";
+  const aroundGreen = view === "around-green";
+  const displayBall = displayHole?.ball?.position;
+  const displayCup = displayHole?.geometry?.cup;
+  const displayedSituation = validPoint(displayBall) && validPoint(displayCup)
+    ? { ...situation, lie: displayLie, distanceToPin: Math.hypot(
+      displayBall.x - displayCup.x, displayBall.y - displayCup.y) }
+    : { ...situation, lie: displayLie };
 
   return (
     <>
       {displayHole ? (
-        <div className={cn("relative flex h-full w-full items-center justify-center", presentation === "premium" && "max-sm:overflow-hidden")}>
+        <div data-playable-view={view} data-camera-fallback={viewSelection.reason ?? undefined}
+          className={cn("relative flex h-full w-full items-center justify-center", presentation === "premium" && "max-sm:overflow-hidden")}>
           {physicalPutting || aroundGreen ? (
             <PhysicalPuttingGreen hole={displayHole} ball={playbackShot} aimDirection={physicalAimDirection}
               onAimDirection={onPhysicalAimDirection} showReading={showGreenReading}
-              onPlaybackComplete={onPhysicalPlaybackComplete} presentation={presentation} stageViewport={stageViewport}
+              onPlaybackComplete={onPhysicalPlaybackComplete} presentation={aroundGreen ? "premium" : presentation} stageViewport={stageViewport}
               aroundGreen={aroundGreen} aimPoint={aimPoint} onAimPoint={onAimPoint} showAimMarker={showAimMarker}
               fringePutting={fringePutting}
               onTracePlaybackComplete={onTracePlaybackComplete} />
@@ -108,7 +118,7 @@ export function StageHole({
       >
         <div ref={hudRef} style={hudTop === undefined ? undefined : { top: hudTop }}
           className="pointer-events-none absolute top-4 right-4 left-4 z-10 flex flex-wrap items-start justify-between gap-2">
-          {displayHole?.geometry ? <ShotInformationHud situation={situation} wind={displayHole.effectiveWind}
+          {displayHole?.geometry ? <ShotInformationHud situation={displayedSituation} wind={displayHole.effectiveWind}
             geometry={displayHole.geometry} /> : null}
           {pressure && pressure > 0 ? <StagePressure pressure={pressure} /> : null}
         </div>
