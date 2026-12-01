@@ -14,6 +14,12 @@ For physical putting, the existing yard-space projector remains the single autho
 
 The SVG receives aiming events directly. Hole information and pressure chips have no pointer capture. Header, dock, and drawer have their own pointer surfaces above the SVG, so control clicks cannot aim through them. Closed drawer contents are inert. The drawer backdrop and panel remain above the header and dock.
 
+## Full Hole peripheral focus
+
+Premium Full Hole scenes share a symmetric horizontal side fade across Parkland/Woodland, Links, Heathland and Desert. The owner-accepted treatment removes the earlier visible vertical transitions by sampling a smoothly eased opacity curve. The central **42%–58%** of the stage is fully clear. Opacity increases strictly toward each outer edge, reaching **0.93**; a small additional contribution is eased into the outer third of each fade, while the inner two-thirds retain the established curve. Four-decimal stop opacity avoids repeated outer stops. The physical Putting view keeps its separate fade.
+
+This treatment changes only the peripheral overlay. Canonical geometry, course framing, scale and zoom, underlying terrain materials, vegetation and lighting, camera selection, the wind HUD, shot command dock, shot behavior, short-game and Putting presentation, Free Practice and career training, and responsive layout remain unchanged. The owner accepted the final appearance in browser. The earlier [fixed-geometry comparison captures](../evidence/full-hole-fade/README.md) document an initial iteration, not the final 0.93 treatment.
+
 ## Evidence and review
 
 [Full-bleed evidence](../evidence/full-bleed-gameplay/README.md) contains production component captures at 1600 × 900 and 390 × 844. The development-only fixture route uses backend-generated Generator 8 holes and physical putting states; it is unavailable in production. The `layout=before` query keeps the prior stacked composition for same-state comparison without changing the production renderers.
