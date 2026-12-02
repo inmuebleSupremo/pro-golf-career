@@ -7,3 +7,8 @@
 
 - [x] 2.1 Run focused tests for normal success, explicit unsaved completion, ambiguous outcomes, fresh reads and invalidation, season boundary, inconclusive/failed checks, in-flight blocking and manual retry.
 - [x] 2.2 Run frontend typecheck, focused lint and strict OpenSpec validation.
+
+## 3. Acceptance
+
+- [x] 3.1 Owner browser-accepted normal event completion, Career Hub transition, saving and continuing the career.
+- [x] 3.2 Owner reports the accepted implementation merged into `develop` and pushed. Exceptional lost-response scenarios were covered by focused automated tests, not reproduced in the browser.

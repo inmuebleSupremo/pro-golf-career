@@ -4,10 +4,10 @@
 
 The system SHALL let the player complete a finished event so its result counts and the week resumes, returning them to the Career Hub or, on a season boundary, Season Review. If the complete-event response is ambiguous, both Finish Event controls SHALL offer a manual check against a fresh authoritative career read without automatically resubmitting completion. The client SHALL confirm live completion only for the same session when the original event is no longer pending and the calendar has advanced beyond its pre-submit season and week. Live completion SHALL NOT be described as a confirmed autosave. The client SHALL refresh affected session-scoped career reads and keep the autosave uncertainty visible through the destination handoff. An inconclusive or failed check SHALL remain retryable without asserting that completion failed. A fresh read showing the original finished event still pending MAY offer an explicit manual Finish Event retry under the existing backend guard.
 
-#### Scenario: Finish the event normally
+#### Scenario: Finish the event
 
-- **WHEN** the event completes and its mutation response is received
-- **THEN** the existing result, cache refresh and Hub or Season Review transition SHALL remain unchanged
+- **WHEN** the event's play is finished and the player completes it with a received mutation response
+- **THEN** the result is committed, the paused week resumes, affected reads refresh, and the player is returned to the Career Hub or, on a season boundary, Season Review
 
 #### Scenario: Lost response after live completion
 
