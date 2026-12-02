@@ -29,6 +29,7 @@ import com.progolf.app.api.dto.RecordDto;
 import com.progolf.app.api.dto.SeasonReviewDto;
 import com.progolf.app.api.dto.SeasonStatDto;
 import com.progolf.app.api.dto.WorldStatusDto;
+import com.progolf.app.api.dto.RoundReviewDto;
 import com.progolf.app.api.dto.PinPlacementStatusDto;
 import com.progolf.app.persistence.SaveConflictException;
 import com.progolf.app.persistence.SaveNotFoundException;
@@ -130,6 +131,9 @@ public class WorldService {
     public static final String AUTOSAVE_ID = "autosave";
 
     private final ConcurrentMap<String, WorldSession> sessions = new ConcurrentHashMap<>();
+    private record ConfirmedReview(PlayableEvent.ReviewIdentity identity, boolean restored) {}
+    /** Set only after a named-slot write succeeds, or when that exact checkpoint is loaded from disk. */
+    private final ConcurrentMap<String, ConfirmedReview> confirmedReviews = new ConcurrentHashMap<>();
     /** Latest attempt per live session. A failed or running attempt blocks another season simulation. */
     private final ConcurrentMap<String, SeasonAdvanceOperation> seasonAdvanceOperations = new ConcurrentHashMap<>();
     /** Session-local range balls; deliberately excluded from save snapshots. */
@@ -180,6 +184,9 @@ public class WorldService {
         WorldSession session = required(ownerId, sessionId);
         synchronized (session.world()) {
             session = required(ownerId, sessionId);
+            if (session.world().hasPendingPlayerEvent()) {
+                throw new IllegalStateException("Use Save & Return only at a completed-round review");
+            }
             if (AUTOSAVE_ID.equals(saveId)) {
                 saveAutosave(ownerId, session);
                 return;
@@ -202,6 +209,7 @@ public class WorldService {
                     ? new WorldSession(id, current.ownerId(), current.seed(), current.world(), saveId, revision,
                             current.careerLineageId(), current.autosaveGeneration())
                     : stored);
+            confirmedReviews.remove(sessionId); // a new clean-boundary named save supersedes a prior review
         }
     }
 
@@ -269,6 +277,7 @@ public class WorldService {
                         sessions.put(sessionId, new WorldSession(session.id(), ownerId, session.seed(),
                                 session.world(), namedId, revision, session.careerLineageId(),
                                 session.autosaveGeneration()));
+                        recordConfirmedReview(sessionId, game.snapshot());
                         return game.metadata();
                     } catch (SaveConflictException collision) {
                         // A generated id collided with an existing slot. Try a different id; never overwrite it.
@@ -280,6 +289,7 @@ public class WorldService {
             String revision = saveStore.saveIfUnchanged(ownerId, origin, session.originRevision(), game);
             sessions.put(sessionId, new WorldSession(session.id(), ownerId, session.seed(), session.world(),
                     origin, revision, session.careerLineageId(), session.autosaveGeneration()));
+            recordConfirmedReview(sessionId, game.snapshot());
             return game.metadata();
         }
     }
@@ -287,7 +297,7 @@ public class WorldService {
     private SaveGame capture(WorldSession session, String saveId) {
         World world = session.world();
         var snapshot = SeasonProfile.time(SeasonProfile.Metric.SNAPSHOT, world::snapshot);
-        // The snapshot retains the existing pending-event restriction.
+        // World permits only a quiescent review checkpoint while an event is pending.
         String playerId = world.playerGolferId().orElse(null);
         String playerName = playerId == null ? null : snapshot.golfers().stream()
                 .filter(golfer -> playerId.equals(golfer.player().id()))
@@ -315,6 +325,10 @@ public class WorldService {
         WorldSession session = new WorldSession(sessionId, ownerId, game.seed(), world, saveId,
                 loaded.revision(), lineageId, game.autosaveGeneration());
         sessions.put(sessionId, session);
+        if (game.snapshot().reviewCheckpoint() != null) {
+            confirmedReviews.put(sessionId,
+                    new ConfirmedReview(game.snapshot().reviewCheckpoint().playerEvent().identity(), true));
+        }
         if (game.scheduleReviewAcknowledgedSeason() != null) {
             scheduleReviewAcknowledgements.put(sessionId, game.scheduleReviewAcknowledgedSeason());
         }
@@ -322,6 +336,15 @@ public class WorldService {
             staffReviewAcknowledgements.put(sessionId, game.staffReviewAcknowledgedSeason());
         }
         return session;
+    }
+
+    private void recordConfirmedReview(String sessionId, com.progolf.sim.world.WorldSnapshot snapshot) {
+        if (snapshot.reviewCheckpoint() != null) {
+            confirmedReviews.put(sessionId,
+                    new ConfirmedReview(snapshot.reviewCheckpoint().playerEvent().identity(), false));
+        } else {
+            confirmedReviews.remove(sessionId);
+        }
     }
 
     private static String legacyLineageId(String ownerId, String saveId, String revision) {
@@ -522,9 +545,15 @@ public class WorldService {
     public WorldStatusDto status(String ownerId, String id) {
         WorldSession session = required(ownerId, id);
         World world = session.world();
+        ConfirmedReview confirmed = confirmedReviews.get(id);
+        PlayableEvent.ProgressStatus play = world.hasPendingPlayerEvent()
+                ? world.playerEvent().progressStatus() : null;
         return new WorldStatusDto(session.id(), world.currentSeason(), world.currentWeek(),
-                world.activePopulationSize(), world.hasPendingPlayerEvent(), world.playerEventAwaitingCompletion(),
-                world.courseGeneratorVersion());
+                world.activePopulationSize(), play != null,
+                play != null && play.phase() == PlayableEvent.Phase.DONE,
+                world.courseGeneratorVersion(), play == null ? null : play.phase().name(),
+                confirmed == null ? null : confirmed.identity().tournamentId(),
+                confirmed == null ? null : confirmed.identity().completedRound());
     }
 
     /** Owner-authorized status for the one-way future-event pin-policy adoption. */
@@ -1312,7 +1341,22 @@ public class WorldService {
      */
     public ShotSituation currentSituation(String ownerId, String sessionId) {
         PlayableEvent event = playerEvent(ownerId, sessionId);
-        return event.isComplete() ? null : event.situation();
+        return event.isComplete() || event.phase() == PlayableEvent.Phase.REVIEW ? null : event.situation();
+    }
+
+    public RoundReviewDto roundReview(String ownerId, String sessionId) {
+        World world = required(ownerId, sessionId).world();
+        if (!world.hasPendingPlayerEvent()) return null;
+        PlayableEvent event = world.playerEvent();
+        synchronized (event) {
+            PlayableEvent.ReviewView review = event.reviewView();
+            if (review == null) return null;
+            ConfirmedReview confirmed = confirmedReviews.get(sessionId);
+            String checkpointState = confirmed == null || !confirmed.identity().equals(review.identity())
+                    ? "LIVE_UNSAVED" : confirmed.restored() ? "RESTORED" : "SAVED";
+            return ApiMapper.roundReview(review, world.currentEventScene().orElseThrow(),
+                    world.currentScheduledTournament().orElseThrow(), checkpointState);
+        }
     }
 
     /** Internal session-owned progression seam; GraphQL review routing is added with the review contract. */
@@ -1343,7 +1387,7 @@ public class WorldService {
      */
     public PlayingHoleDto currentPlayingHole(String ownerId, String sessionId, Integer holeNumber) {
         PlayableEvent event = playerEvent(ownerId, sessionId);
-        if (event.isComplete()) {
+        if (event.isComplete() || event.phase() == PlayableEvent.Phase.REVIEW) {
             return null;
         }
         GeneratedHole hole = holeNumber == null ? event.currentHole() : event.holeGeometry(holeNumber);
@@ -1416,8 +1460,13 @@ public class WorldService {
     }
 
     /** Whether the player made the cut in their event (valid once the second round and cut are played). */
-    public boolean playerMadeCut(String ownerId, String sessionId) {
-        return playerEvent(ownerId, sessionId).playerMadeCut();
+    public Boolean playerMadeCut(String ownerId, String sessionId) {
+        PlayableEvent event = playerEvent(ownerId, sessionId);
+        return switch (event.cutStatus()) {
+            case PENDING, NOT_APPLICABLE -> null;
+            case MADE -> true;
+            case MISSED -> false;
+        };
     }
 
     /**

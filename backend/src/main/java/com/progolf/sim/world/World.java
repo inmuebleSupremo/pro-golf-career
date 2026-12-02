@@ -190,6 +190,7 @@ public final class World {
     private final List<EquipmentDeal> playerPendingEquipmentDeals = new ArrayList<>();
     private EquipmentDeal playerActiveEquipmentDeal;
     private PendingPlayerEvent pendingEvent; // non-null = the week is paused awaiting the player's event
+    private boolean roundReviewEnabledForNewEvents; // temporary integration gate until the review UI is ready
     // Golfers already committed to an event this week — a golfer plays at most one event per week, so a
     // major's cross-tour field excludes them from concurrent tour events (spec: event-prestige).
     private final Set<String> committedThisWeek = new LinkedHashSet<>();
@@ -416,9 +417,7 @@ public final class World {
      * markets) are not stored; they are regenerated on restore.
      */
     public WorldSnapshot snapshot() {
-        if (pendingEvent != null) {
-            throw new IllegalStateException("Cannot snapshot while a player event is pending");
-        }
+        WorldSnapshot.ReviewCheckpoint review = captureReviewCheckpoint();
         Map<String, Career.Snapshot> careerSnaps = new LinkedHashMap<>();
         careers.forEach((id, c) -> careerSnaps.put(id, c.snapshot()));
         Map<String, FinancialAccount.Snapshot> accountSnaps = new LinkedHashMap<>();
@@ -448,7 +447,88 @@ public final class World {
                 playerActiveEquipmentDeal, new ArrayList<>(playerPendingEquipmentDeals),
                 new EnumMap<>(unlockedAchievements), new LinkedHashSet<>(majorsWonThisSeason),
                 playerCareerRecords.snapshot(), courseGeneratorVersion, defaultPinPlacementVersion, coursePoolPolicy,
-                new LinkedHashMap<>(careerPreparation), developmentCatalogueVersion);
+                new LinkedHashMap<>(careerPreparation), developmentCatalogueVersion, review);
+    }
+
+    private WorldSnapshot.ReviewCheckpoint captureReviewCheckpoint() {
+        if (pendingEvent == null) return null;
+        PlayableEvent playable = pendingEvent.event();
+        synchronized (playable) {
+            if (playable.phase() != PlayableEvent.Phase.REVIEW) {
+                throw new IllegalStateException("Cannot snapshot while a player event is pending outside review");
+            }
+            int round = playable.reviewIdentity().completedRound();
+            return new WorldSnapshot.ReviewCheckpoint(pendingEvent.built().event().tournamentId(),
+                    pendingEvent.built().field().stream().map(g -> g.player().id()).toList(),
+                    pendingEvent.built().playerFieldIndex(),
+                    pendingEvent.weekEvents().stream().map(ScheduledTournament::tournamentId).toList(),
+                    pendingEvent.cursor(), new LinkedHashSet<>(committedThisWeek),
+                    pendingEvent.built().tournament().reviewSnapshot(round), playable.reviewSnapshot());
+        }
+    }
+
+    /** A temporary test/integration seam; the normal World route remains unchanged until Slice 3. */
+    public void enableRoundReviewForNewEvents() {
+        if (pendingEvent != null) throw new IllegalStateException("cannot change review routing during an event");
+        roundReviewEnabledForNewEvents = true;
+    }
+
+    private void restoreReviewCheckpoint(WorldSnapshot.ReviewCheckpoint review) {
+        if (playerControl == null || review.playerEvent() == null || review.tournament() == null
+                || review.playerEvent().identity() == null
+                || review.playerEvent().identity().tournamentId() != review.tournamentId()
+                || review.fieldGolferIds().isEmpty() || review.fieldGolferIds().size() > config.fieldSize()
+                || review.playerFieldIndex() < 0 || review.playerFieldIndex() >= review.fieldGolferIds().size()
+                || review.tournament().interactiveFieldIndex() != review.playerFieldIndex()
+                || !review.fieldGolferIds().get(review.playerFieldIndex()).equals(playerControl.golferId())) {
+            throw new IllegalArgumentException("invalid saved player review checkpoint");
+        }
+        List<ScheduledTournament> weekEvents = schedule.stream()
+                .filter(event -> event.week() == calendar.currentWeek())
+                .sorted(Comparator.comparingInt((ScheduledTournament event) -> event.prestige().isMajor() ? 0 : 1))
+                .toList();
+        if (!weekEvents.stream().map(ScheduledTournament::tournamentId).toList().equals(review.weekEventIds())
+                || review.weekCursor() < 0 || review.weekCursor() >= weekEvents.size()
+                || weekEvents.get(review.weekCursor()).tournamentId() != review.tournamentId()
+                || !review.committedThisWeek().containsAll(review.fieldGolferIds())
+                || !golfers.keySet().containsAll(review.committedThisWeek())
+                || review.fieldGolferIds().stream().distinct().count() != review.fieldGolferIds().size()) {
+            throw new IllegalArgumentException("saved review week or field mismatch");
+        }
+        ScheduledTournament event = weekEvents.get(review.weekCursor());
+        List<ProfessionalGolfer> field = review.fieldGolferIds().stream().map(golfers::get).toList();
+        if (field.contains(null)) throw new IllegalArgumentException("missing saved review competitor");
+        BuiltEvent built = rebuildReviewEvent(event, field, review.playerFieldIndex());
+        int round = review.playerEvent().identity().completedRound();
+        built.tournament().restoreReview(review.tournament(), round);
+        PlayableEvent playable = PlayableEvent.restoreReview(built.tournament(), field.get(review.playerFieldIndex()),
+                review.playerFieldIndex(), built.course(), built.weather(), masterSeed, built.season(),
+                review.tournamentId(), review.playerEvent());
+        committedThisWeek.addAll(review.committedThisWeek());
+        pendingEvent = new PendingPlayerEvent(playable, built, new ArrayList<>(weekEvents), review.weekCursor());
+        roundReviewEnabledForNewEvents = true;
+    }
+
+    /** Recreates pinned venue/format/weather and the confirmed field without entry or preparation side effects. */
+    private BuiltEvent rebuildReviewEvent(ScheduledTournament event, List<ProfessionalGolfer> field, int playerIndex) {
+        int season = calendar.currentSeason();
+        LocalDate date = calendar.dateFor(season, event.week());
+        Course course = courseFor(event.courseIndex());
+        Tier tier = mapTier(event.tier());
+        int cutSize = Math.max(1, (int) Math.round(field.size() * TournamentConstants.CUT_FRACTION));
+        TournamentFormat format = new TournamentFormat(TournamentConstants.ROUNDS, true, cutSize);
+        TournamentDefinition def = new TournamentDefinition(nameFor(event), course, tier, event.prestige(),
+                new EntryRequirements(config.fieldSize(), true), PrizeStructure.forEvent(tier, event.prestige(), cutSize),
+                format, date, masterSeed, season, event.tournamentId(), event.pinPlacementVersion(), event.puttingPolicy());
+        int weeksPerSeason = calendar.weeksPerSeason();
+        double seasonPhase = weeksPerSeason > 1 ? (double) (event.week() - 1) / (weeksPerSeason - 1) : 0.0;
+        TournamentWeather weather = weatherSystem.generate(season, event.tournamentId(), seasonPhase,
+                course.identity().classification(), format.rounds());
+        Tournament tournament = new Tournament(def, weather, SetupDifficulty.forEvent(tier, event.prestige()));
+        tournament.openRegistration();
+        for (ProfessionalGolfer golfer : field) tournament.register(golfer);
+        tournament.confirmField();
+        return new BuiltEvent(event, tournament, field, def, tier, date, weather, course, season, playerIndex);
     }
 
     /** Rebuilds an identical world from a snapshot, regenerating the seed-derived parts (spec: world-snapshot). */
@@ -527,6 +607,7 @@ public final class World {
                 w.playerCareerRecords.record(record);
             }
         }
+        if (s.reviewCheckpoint() != null) w.restoreReviewCheckpoint(s.reviewCheckpoint());
         return w;
     }
 
@@ -958,7 +1039,8 @@ public final class World {
                     PlayableEvent playable = SeasonProfile.time(SeasonProfile.Metric.EVENT_SETUP,
                             () -> new PlayableEvent(built.tournament(),
                                     golfers.get(playerControl.golferId()), built.playerFieldIndex(),
-                                    built.course(), built.weather(), masterSeed, built.season(), event.tournamentId()));
+                                    built.course(), built.weather(), masterSeed, built.season(), event.tournamentId(),
+                                    roundReviewEnabledForNewEvents));
                     pendingEvent = new PendingPlayerEvent(playable, built, weekEvents, i);
                     return; // pause the week until the player's event completes
                 }
@@ -2651,6 +2733,11 @@ public final class World {
         CourseIdentity hostIdentity = hostIdentityFor(event);
         return Optional.of(new PendingEventScene(nameFor(event), locationFor(event), courseTypeFor(event),
                 hostIdentity == null ? null : hostIdentity.name(), hostIdentity == null ? null : hostIdentity.region()));
+    }
+
+    /** The pinned scheduled occurrence behind the pending event, for review identity and catalogue context. */
+    public Optional<ScheduledTournament> currentScheduledTournament() {
+        return pendingEvent == null ? Optional.empty() : Optional.of(pendingEvent.built().event());
     }
 
     /** Descriptive context for a pending interactive event: display name, place, and course-type name. */

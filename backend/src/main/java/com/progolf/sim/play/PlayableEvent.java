@@ -26,6 +26,7 @@ import com.progolf.sim.shot.ShotOutcome;
 import com.progolf.sim.shot.Strategy;
 import com.progolf.sim.tournament.LeaderboardEntry;
 import com.progolf.sim.tournament.Tournament;
+import com.progolf.sim.tournament.TournamentDefinition;
 import com.progolf.sim.tournament.TournamentResult;
 import com.progolf.sim.weather.PlayingConditions;
 import com.progolf.sim.weather.TournamentWeather;
@@ -54,6 +55,22 @@ public final class PlayableEvent {
 
     /** One coherent read for response reconciliation across a concurrent Begin request. */
     public record ProgressStatus(Phase phase, int roundNumber, ReviewIdentity reviewIdentity) {}
+
+    /** Completed player evidence only; an active shot or next-round object is never saved. */
+    public record ReviewSnapshot(ReviewIdentity identity, List<PlayerRoundRecord> playerRounds) {
+        public ReviewSnapshot {
+            playerRounds = List.copyOf(playerRounds);
+        }
+    }
+
+    public record ReviewView(ReviewIdentity identity, TournamentDefinition definition,
+                             List<PlayerRoundRecord> playerRounds, List<LeaderboardEntry> leaderboard,
+                             Tournament.CutStatus cutStatus, String playerGolferId) {
+        public ReviewView {
+            playerRounds = List.copyOf(playerRounds);
+            leaderboard = List.copyOf(leaderboard);
+        }
+    }
 
     public enum BeginResult { BEGUN, ALREADY_BEGUN, STALE }
 
@@ -97,6 +114,13 @@ public final class PlayableEvent {
     public PlayableEvent(Tournament tournament, ProfessionalGolfer player, int playerFieldIndex,
                          Course course, TournamentWeather weather, long worldSeed, int season, long tournamentId,
                          boolean roundReviewEnabled) {
+        this(tournament, player, playerFieldIndex, course, weather, worldSeed, season, tournamentId,
+                roundReviewEnabled, true);
+    }
+
+    private PlayableEvent(Tournament tournament, ProfessionalGolfer player, int playerFieldIndex,
+                          Course course, TournamentWeather weather, long worldSeed, int season, long tournamentId,
+                          boolean roundReviewEnabled, boolean startFirstRound) {
         this.tournament = Objects.requireNonNull(tournament, "tournament");
         this.player = Objects.requireNonNull(player, "player");
         this.playerFieldIndex = playerFieldIndex;
@@ -114,7 +138,74 @@ public final class PlayableEvent {
         this.pinPlacementVersion = tournament.definition().pinPlacementVersion();
         this.puttingPolicy = tournament.definition().puttingPolicy();
         this.exposure = course.identity().classification().exposure() * setup.windScale();
-        beginRound(1);
+        if (startFirstRound) beginRound(1);
+    }
+
+    public static PlayableEvent restoreReview(Tournament tournament, ProfessionalGolfer player, int playerFieldIndex,
+                                              Course course, TournamentWeather weather, long worldSeed, int season,
+                                              long tournamentId, ReviewSnapshot snapshot) {
+        Objects.requireNonNull(snapshot, "snapshot");
+        if (snapshot.identity() == null || snapshot.identity().tournamentId() != tournamentId
+                || snapshot.playerRounds().size() != snapshot.identity().completedRound()) {
+            throw new IllegalArgumentException("invalid player review identity or history");
+        }
+        tournament.reviewSnapshot(snapshot.identity().completedRound()); // validates restored lifecycle
+        var field = tournament.field();
+        if (playerFieldIndex < 0 || playerFieldIndex >= field.size()
+                || !field.get(playerFieldIndex).playerId().equals(player.player().id())) {
+            throw new IllegalArgumentException("review player field index mismatch");
+        }
+        var savedStanding = tournament.reviewSnapshot(snapshot.identity().completedRound())
+                .standings().get(playerFieldIndex);
+        for (int i = 0; i < snapshot.playerRounds().size(); i++) {
+            PlayerRoundRecord round = snapshot.playerRounds().get(i);
+            if (round == null || round.roundNumber() != i + 1 || round.holes().size() != 18
+                    || round.scoreVsPar() != savedStanding.roundScores().get(i)
+                    || !round.conditions().equals(weather.conditionsForRound(i + 1))) {
+                throw new IllegalArgumentException("completed player round mismatch");
+            }
+            for (int hole = 0; hole < 18; hole++) {
+                if (round.holes().get(hole).holeNumber() != hole + 1
+                        || round.holes().get(hole).par() != course.holes().get(hole).par()) {
+                    throw new IllegalArgumentException("completed player hole mismatch");
+                }
+            }
+        }
+        PlayerRoundRecord latest = snapshot.playerRounds().getLast();
+        List<LeaderboardEntry> board = tournament.leaderboard();
+        LeaderboardEntry playerRow = board.stream().filter(row -> row.golfer().player().id()
+                .equals(player.player().id())).findFirst().orElseThrow();
+        int capturedLeaderScore = board.stream().mapToInt(LeaderboardEntry::score).min().orElseThrow();
+        if (latest.positionAfter() != playerRow.position()
+                || latest.strokesBehindAfter() != playerRow.score() - capturedLeaderScore) {
+            throw new IllegalArgumentException("review standing evidence mismatch");
+        }
+        PlayableEvent event = new PlayableEvent(tournament, player, playerFieldIndex, course, weather,
+                worldSeed, season, tournamentId, true, false);
+        event.playerRounds.addAll(snapshot.playerRounds());
+        event.currentRoundNo = snapshot.identity().completedRound();
+        event.pendingReview = snapshot.identity();
+        event.phase = Phase.REVIEW;
+        return event;
+    }
+
+    public synchronized ReviewSnapshot reviewSnapshot() {
+        if (phase != Phase.REVIEW) throw new IllegalStateException("no review checkpoint is pending");
+        return new ReviewSnapshot(pendingReview, playerRounds);
+    }
+
+    public synchronized ReviewView reviewView() {
+        if (phase != Phase.REVIEW) return null;
+        return new ReviewView(pendingReview, tournament.definition(), playerRounds,
+                tournament.leaderboard(), tournament.interactiveCutStatus(), player.player().id());
+    }
+
+    public TournamentDefinition definition() {
+        return tournament.definition();
+    }
+
+    public Tournament.CutStatus cutStatus() {
+        return tournament.interactiveCutStatus();
     }
 
     // --- Player interaction (delegates to the current interactive unit) ---

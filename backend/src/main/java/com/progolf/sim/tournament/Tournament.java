@@ -90,6 +90,97 @@ public final class Tournament {
         return definition;
     }
 
+    /** Only the quiescent, completed-field-round states can be saved as review checkpoints. */
+    public record ReviewStanding(String golferId, int fieldIndex, List<Integer> roundScores,
+                                 ShotStatLine shotStats, boolean madeCut, boolean withdrawn) {
+        public ReviewStanding {
+            roundScores = List.copyOf(roundScores);
+        }
+    }
+
+    public record ReviewSnapshot(TournamentState state, List<ReviewStanding> standings,
+                                 int interactiveFieldIndex, Strategy interactiveDisposition,
+                                 Map<Integer, Integer> interactiveRoundScores, CutResult cutResult) {
+        public ReviewSnapshot {
+            standings = List.copyOf(standings);
+            interactiveRoundScores = Map.copyOf(interactiveRoundScores);
+        }
+    }
+
+    public enum CutStatus { NOT_APPLICABLE, PENDING, MADE, MISSED }
+
+    public CutStatus interactiveCutStatus() {
+        if (!definition.format().hasCut()) return CutStatus.NOT_APPLICABLE;
+        if (cutResult == null) return CutStatus.PENDING;
+        return interactiveCompetitorMadeCut() ? CutStatus.MADE : CutStatus.MISSED;
+    }
+
+    public ReviewSnapshot reviewSnapshot(int completedRound) {
+        requireReviewState(completedRound, state);
+        if (interactiveFieldIndex == null) throw new IllegalStateException("No interactive competitor");
+        return new ReviewSnapshot(state, standings.stream().map(s -> new ReviewStanding(
+                s.golfer().player().id(), s.fieldIndex(), s.roundScores(), s.shotStats(),
+                s.hasMadeCut(), s.isWithdrawn())).toList(), interactiveFieldIndex,
+                interactiveDisposition, interactiveRoundScores, cutResult);
+    }
+
+    /** Restore completed competitive facts without rerunning a field round or cut. */
+    public void restoreReview(ReviewSnapshot snapshot, int completedRound) {
+        requireState(TournamentState.FIELD_CONFIRMED);
+        Objects.requireNonNull(snapshot, "snapshot");
+        requireReviewState(completedRound, snapshot.state());
+        if (snapshot.standings().size() != standings.size()
+                || snapshot.interactiveFieldIndex() < 0 || snapshot.interactiveFieldIndex() >= standings.size()
+                || snapshot.interactiveRoundScores().size() != completedRound
+                || (completedRound >= 2) != (snapshot.cutResult() != null)
+                || (snapshot.cutResult() != null && snapshot.cutResult().applied() != definition.format().hasCut())) {
+            throw new IllegalArgumentException("invalid review tournament state");
+        }
+        for (int i = 0; i < standings.size(); i++) {
+            ReviewStanding saved = snapshot.standings().get(i);
+            CompetitorStanding current = standings.get(i);
+            int expectedRounds = completedRound > 2 && !saved.madeCut() ? 2 : completedRound;
+            if (saved.fieldIndex() != i || !current.golfer().player().id().equals(saved.golferId())
+                    || saved.roundScores() == null || saved.shotStats() == null
+                    || saved.roundScores().size() > completedRound
+                    || (!saved.withdrawn() && saved.roundScores().size() != expectedRounds)
+                    || (completedRound < 2 && saved.madeCut())) {
+                throw new IllegalArgumentException("review field or score history mismatch");
+            }
+        }
+        for (int round = 1; round <= completedRound; round++) {
+            Integer submitted = snapshot.interactiveRoundScores().get(round);
+            if (submitted == null || !submitted.equals(snapshot.standings().get(snapshot.interactiveFieldIndex())
+                    .roundScores().get(round - 1))) {
+                throw new IllegalArgumentException("interactive review score mismatch");
+            }
+        }
+        if (snapshot.standings().get(snapshot.interactiveFieldIndex()).roundScores().size() != completedRound
+                || (completedRound >= 2 && snapshot.cutResult().madeCutCount() != snapshot.standings().stream()
+                        .filter(s -> !s.withdrawn() && s.madeCut()).count())) {
+            throw new IllegalArgumentException("invalid review player or cut result");
+        }
+        for (int i = 0; i < standings.size(); i++) {
+            ReviewStanding saved = snapshot.standings().get(i);
+            standings.get(i).restoreReview(saved.roundScores(), saved.shotStats(), saved.madeCut(), saved.withdrawn());
+        }
+        interactiveFieldIndex = snapshot.interactiveFieldIndex();
+        interactiveDisposition = snapshot.interactiveDisposition();
+        interactiveRoundScores.putAll(snapshot.interactiveRoundScores());
+        cutResult = snapshot.cutResult();
+        state = snapshot.state();
+    }
+
+    private static void requireReviewState(int round, TournamentState state) {
+        TournamentState expected = switch (round) {
+            case 1 -> TournamentState.ROUND_1;
+            case 2 -> TournamentState.CUT;
+            case 3 -> TournamentState.ROUND_3;
+            default -> throw new IllegalArgumentException("review round must be 1..3");
+        };
+        if (state != expected) throw new IllegalArgumentException("review tournament state mismatch");
+    }
+
     /** One immutable round-hole model per tournament, shared by the field and the interactive player. */
     public HoleModel holeModel(int holeNumber, int round) {
         return holeModels.computeIfAbsent(new HoleKey(round, holeNumber), key ->

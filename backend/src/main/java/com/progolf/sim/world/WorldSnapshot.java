@@ -26,6 +26,8 @@ import com.progolf.sim.tour.TourSystem;
 import com.progolf.sim.tournament.TournamentResult;
 import com.progolf.sim.course.PinPlacementVersion;
 import com.progolf.sim.progression.CareerPreparation;
+import com.progolf.sim.play.PlayableEvent;
+import com.progolf.sim.tournament.Tournament;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -84,7 +86,19 @@ public record WorldSnapshot(
         PinPlacementVersion defaultPinPlacementVersion,
         CoursePoolPolicy coursePoolPolicy,
         Map<String, CareerPreparation> careerPreparation,
-        Integer developmentCatalogueVersion) {
+        Integer developmentCatalogueVersion,
+        ReviewCheckpoint reviewCheckpoint) {
+
+    /** Present only at a quiescent completed-round review; historical saves omit this field. */
+    public record ReviewCheckpoint(long tournamentId, List<String> fieldGolferIds, int playerFieldIndex,
+                                   List<Long> weekEventIds, int weekCursor, Set<String> committedThisWeek,
+                                   Tournament.ReviewSnapshot tournament, PlayableEvent.ReviewSnapshot playerEvent) {
+        public ReviewCheckpoint {
+            fieldGolferIds = List.copyOf(fieldGolferIds);
+            weekEventIds = List.copyOf(weekEventIds);
+            committedThisWeek = java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(committedThisWeek));
+        }
+    }
 
     /** An archived season captured by id (its schedule is immutable; its results re-link on restore). */
     public record ArchiveSnapshot(int season, List<ScheduledTournament> schedule,

@@ -9,6 +9,7 @@ import com.progolf.app.api.dto.GolferDto;
 import com.progolf.app.api.dto.LeaderboardRowDto;
 import com.progolf.app.api.dto.NewsItemDto;
 import com.progolf.app.api.dto.RoundScorecardDto;
+import com.progolf.app.api.dto.RoundReviewDto;
 import com.progolf.app.api.dto.SaveDto;
 import com.progolf.app.api.dto.ScheduleEntryDto;
 import com.progolf.app.api.dto.SeasonStatDto;
@@ -72,6 +73,9 @@ import com.progolf.sim.shot.ShotSettlement;
 import com.progolf.sim.shot.ShotTrace;
 import com.progolf.sim.shot.ShotTraceTransition;
 import com.progolf.sim.play.RoundScorecard;
+import com.progolf.sim.play.PlayableEvent;
+import com.progolf.sim.world.ScheduledTournament;
+import com.progolf.sim.world.World;
 import com.progolf.sim.play.ShotSituation;
 import com.progolf.sim.spatial.ShotZoneProfile;
 import com.progolf.sim.player.Archetype;
@@ -295,6 +299,35 @@ public final class ApiMapper {
                 .map(h -> new RoundScorecardDto.HoleScoreDto(h.holeNumber(), h.par(), h.strokes()))
                 .toList();
         return new RoundScorecardDto(s.roundNumber(), s.currentHole(), s.scoreToPar(), s.totalStrokes(), holes);
+    }
+
+    /** One after-round snapshot; every score and standing comes from the same completed field round. */
+    public static RoundReviewDto roundReview(PlayableEvent.ReviewView review, World.PendingEventScene scene,
+                                             ScheduledTournament event, String checkpointState) {
+        int completed = review.identity().completedRound();
+        List<LeaderboardEntry> board = review.leaderboard();
+        if (board.isEmpty()) throw new IllegalStateException("review has no standings");
+        LeaderboardEntry player = board.stream()
+                .filter(row -> row.golfer().player().id().equals(review.playerGolferId()))
+                .findFirst().orElseThrow(() -> new IllegalStateException("player missing from review standings"));
+        boolean tied = board.stream().filter(row -> row.position() == player.position()).count() > 1;
+        int leaderScore = board.getFirst().score();
+        int leadMargin = player.position() == 1 && !tied && board.size() > 1
+                ? Math.max(0, board.get(1).score() - player.score()) : 0;
+        List<RoundReviewDto.CompletedRoundDto> rounds = review.playerRounds().stream().map(round ->
+                new RoundReviewDto.CompletedRoundDto(round.roundNumber(),
+                        round.holes().stream().mapToInt(hole -> hole.strokes()).sum(), round.scoreVsPar(),
+                        round.holes().stream().map(hole -> new RoundScorecardDto.HoleScoreDto(
+                                hole.holeNumber(), hole.par(), hole.strokes())).toList())).toList();
+        RoundReviewDto.CompletedRoundDto latest = rounds.getLast();
+        int remaining = review.definition().format().rounds() - completed;
+        return new RoundReviewDto(review.identity().tournamentId(), event.catalogueId(), scene.name(),
+                scene.location(), event.tier().name(), review.definition().prestige().name(), scene.courseType(),
+                scene.hostName(), scene.hostRegion(), review.definition().format().rounds(),
+                review.definition().format().hasCut(), completed, completed + 1, remaining, 18, remaining * 18,
+                "After R" + completed, review.playerGolferId(), latest.strokes(), latest.toPar(), player.score(),
+                player.position(), tied, Math.max(0, player.score() - leaderScore), leadMargin,
+                review.cutStatus().name(), checkpointState, rounds, mapList(board, ApiMapper::leaderboardRow));
     }
 
     public static SaveDto save(SaveMetadata m) {

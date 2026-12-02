@@ -2,14 +2,14 @@
 
 - [x] 1.1 Add an authoritative review phase reached only after an eligible completed regulation round, same-round AI field resolution and any due cut evaluation; preserve missed-cut, final-round and playoff paths.
 - [x] 1.2 Add expected-review Begin Next Round semantics with repeat-safe, stale-request and concurrent-action handling. Prevent shots and Sim Shot/Hole/Round from crossing review; keep Sim Event uninterrupted.
-- [ ] 1.3 Add focused engine/service tests for manual, Sim Hole, Sim Round, Sim Event, cut/no-cut context, missed cut, final round, playoff, duplicate Begin and unchanged scoring.
+- [x] 1.3 Add focused engine/service tests for manual, Sim Hole, Sim Round, Sim Event, cut/no-cut context, missed cut, final round, playoff, duplicate Begin and unchanged scoring.
 
 ## 2. Review contract and bounded persistence
 
-- [ ] 2.1 Expose explicit play phase, review DTO and guarded Begin mutation through schema, app mapping and typed frontend operations. Include actual event format, round cards, standings, ties, leader gap, cut state and temporal labels.
-- [ ] 2.2 Implement an optional review-only pending-event world snapshot with paused week cursor and `committedThisWeek`; restore field/standings/player evidence by identity without replay, with strict validation and historical null fallback.
-- [ ] 2.3 Permit explicit named-career saving only at the review boundary, preserving save CAS, autosave lineage/generation and legacy recovery protections. Keep current automatic autosave timing and all other pending-event save restrictions.
-- [ ] 2.4 Add focused save/load continuation, completed card/achievement, season/week, size, corruption/version, existing-career, conflicting-save, failed-save and lost-response checks. Stop and seek scope review if review-only restoration proves disproportionate.
+- [x] 2.1 Expose explicit play phase, review DTO and guarded Begin mutation through schema, app mapping and typed frontend operations. Include actual event format, round cards, standings, ties, leader gap, cut state and temporal labels.
+- [x] 2.2 Implement an optional review-only pending-event world snapshot with paused week cursor and `committedThisWeek`; restore field/standings/player evidence by identity without replay, with strict validation and historical null fallback.
+- [x] 2.3 Permit explicit named-career saving only at the review boundary, preserving save CAS, autosave lineage/generation and legacy recovery protections. Keep current automatic autosave timing and all other pending-event save restrictions.
+- [x] 2.4 Add focused save/load continuation, completed card/achievement, season/week, size, corruption/version, existing-career, conflicting-save, failed-save and lost-response checks. Stop and seek scope review if review-only restoration proves disproportionate.
 
 ## 3. Approved responsive presentation
 

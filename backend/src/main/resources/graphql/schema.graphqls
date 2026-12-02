@@ -113,6 +113,9 @@ type Query {
     "The current shot situation in a paused player event; null when no event is pending."
     currentSituation(id: ID!): ShotSituation
 
+    "Authoritative completed-field-round facts; null unless a regulation-round review is pending."
+    roundReview(id: ID!): RoundReview
+
     "Presentation context for the paused player event — its name, place, and host course type; null when no event is pending."
     currentEvent(id: ID!): CurrentEvent
 
@@ -245,6 +248,9 @@ type Mutation {
     "Sims the remainder of the player's event (all remaining rounds and any playoff)."
     simEvent(id: ID!): Boolean!
 
+    "Guarded review-to-next-round transition; a repeat is harmless and a stale identity cannot advance play."
+    beginNextRound(id: ID!, expectedTournamentId: Long!, expectedCompletedRound: Int!): BeginNextRoundResult!
+
     "Completes the player's finished event so its result counts and the paused week resumes; returns the new status."
     completeEvent(id: ID!): WorldStatus!
 
@@ -273,6 +279,60 @@ type WorldStatus {
     courseGeneratorVersion: Int!
     "True when the pending event has been played to its end and only awaits completion (the finish-event window)."
     pendingEventFinished: Boolean!
+    "The pending event's authoritative phase; null when no event is pending."
+    pendingEventPhase: PlayPhase
+    "The last explicitly confirmed named-career review checkpoint in this live session, if any."
+    lastConfirmedReviewTournamentId: Long
+    lastConfirmedReviewRound: Int
+}
+
+enum PlayPhase { ROUND REVIEW PLAYOFF DONE }
+enum ReviewCutStatus { NOT_APPLICABLE PENDING MADE MISSED }
+enum ReviewCheckpointState { LIVE_UNSAVED SAVED RESTORED }
+enum BeginNextRoundOutcome { BEGUN ALREADY_BEGUN STALE }
+
+type BeginNextRoundResult {
+    outcome: BeginNextRoundOutcome!
+    status: WorldStatus!
+}
+
+type RoundReview {
+    tournamentId: Long!
+    catalogueId: String
+    tournamentName: String!
+    location: String!
+    tourTier: String!
+    prestige: String!
+    courseType: String!
+    hostName: String
+    hostRegion: String
+    formatRounds: Int!
+    formatHasCut: Boolean!
+    completedRound: Int!
+    nextRound: Int!
+    remainingRounds: Int!
+    holesInNextRound: Int!
+    totalRemainingHoles: Int!
+    standingsLabel: String!
+    playerGolferId: ID!
+    roundStrokes: Int!
+    roundToPar: Int!
+    cumulativeToPar: Int!
+    position: Int!
+    tiedPosition: Boolean!
+    strokesBehind: Int!
+    leadMargin: Int!
+    cutStatus: ReviewCutStatus!
+    checkpointState: ReviewCheckpointState!
+    completedRounds: [CompletedReviewRound!]!
+    leaderboard: [LeaderboardRow!]!
+}
+
+type CompletedReviewRound {
+    roundNumber: Int!
+    strokes: Int!
+    toPar: Int!
+    holes: [HoleScore!]!
 }
 
 enum SeasonAdvanceState { RUNNING COMPLETED COMPLETED_UNSAVED FAILED }

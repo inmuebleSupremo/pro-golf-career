@@ -113,6 +113,7 @@ class PlayableEventTest {
         var firstReview = new PlayableEvent.ReviewIdentity(TOURN, 1);
         assertThat(event.phase()).isEqualTo(PlayableEvent.Phase.REVIEW);
         assertThat(event.reviewIdentity()).isEqualTo(firstReview);
+        assertThat(event.cutStatus()).isEqualTo(com.progolf.sim.tournament.Tournament.CutStatus.NOT_APPLICABLE);
         assertThat(event.progressStatus()).isEqualTo(
                 new PlayableEvent.ProgressStatus(PlayableEvent.Phase.REVIEW, 1, firstReview));
         assertThat(event.currentRoundNumber()).isEqualTo(1);

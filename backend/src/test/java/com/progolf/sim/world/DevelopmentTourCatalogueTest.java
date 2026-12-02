@@ -216,7 +216,7 @@ class DevelopmentTourCatalogueTest {
                 snapshot.playerActiveEquipmentDeal(), snapshot.playerPendingEquipmentDeals(),
                 snapshot.unlockedAchievements(), snapshot.majorsWonThisSeason(), snapshot.playerCareerRecords(),
                 snapshot.courseGeneratorVersion(), snapshot.defaultPinPlacementVersion(), snapshot.coursePoolPolicy(),
-                snapshot.careerPreparation(), null);
+                snapshot.careerPreparation(), null, null);
         World legacy = World.restore(73L, SMALL_STANDARD, legacySnapshot);
         assertThat(legacy.developmentCatalogueVersion()).isNull();
         assertThat(legacy.currentSchedule().stream().filter(e -> e.tier() == TourTier.PRO).toList())

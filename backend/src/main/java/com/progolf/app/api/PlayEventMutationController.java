@@ -5,10 +5,12 @@ import com.progolf.app.api.dto.BallStrikeIntentInput;
 import com.progolf.app.api.dto.ShotSubmissionDto;
 import com.progolf.app.api.dto.ShotOutcomeDto;
 import com.progolf.app.api.dto.WorldStatusDto;
+import com.progolf.app.api.dto.BeginNextRoundDto;
 import com.progolf.app.api.dto.PhysicalPuttIntentInput;
 import com.progolf.sim.shot.PuttIntent;
 import com.progolf.app.auth.AuthenticatedUser;
 import com.progolf.app.world.WorldService;
+import com.progolf.sim.play.PlayableEvent;
 import org.springframework.graphql.data.method.annotation.Argument;
 import org.springframework.graphql.data.method.annotation.MutationMapping;
 import org.springframework.stereotype.Controller;
@@ -65,6 +67,15 @@ public class PlayEventMutationController {
     public boolean simEvent(@Argument String id) {
         worldService.simEvent(AuthenticatedUser.requireId(), id);
         return true;
+    }
+
+    @MutationMapping
+    public BeginNextRoundDto beginNextRound(@Argument String id, @Argument Long expectedTournamentId,
+                                             @Argument Integer expectedCompletedRound) {
+        String owner = AuthenticatedUser.requireId();
+        var outcome = worldService.beginNextRound(owner, id,
+                new PlayableEvent.ReviewIdentity(expectedTournamentId, expectedCompletedRound));
+        return new BeginNextRoundDto(outcome.name(), worldService.status(owner, id));
     }
 
     @MutationMapping

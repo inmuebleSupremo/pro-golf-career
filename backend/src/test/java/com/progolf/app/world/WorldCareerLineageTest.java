@@ -94,7 +94,7 @@ class WorldCareerLineageTest {
         WorldService resumed = service();
         WorldSession migrated = resumed.load(OWNER, "legacy-named");
         resumed.saveCareer(OWNER, migrated.id());
-        assertThat(readEnvelope(file).formatVersion()).isEqualTo(4);
+        assertThat(readEnvelope(file).formatVersion()).isEqualTo(5);
         assertThat(service().load(OWNER, "legacy-named").careerLineageId())
                 .isEqualTo(first.careerLineageId());
     }
