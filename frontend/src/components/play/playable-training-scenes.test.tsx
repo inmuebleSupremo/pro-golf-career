@@ -75,7 +75,7 @@ function scene(focus: "DRIVING" | "PUTTING", attemptCount = 0): TrainingScene {
     distance: focus === "PUTTING" ? 3 : 212, tolerance: 32, slope: 0.04,
     targetLabel: focus === "PUTTING" ? "Cup 3" : "Zone R-212", landingZone: focus !== "PUTTING" },
     briefingActive: false, challengePlayable: true,
-    onReconcile: vi.fn(), onAdvance: vi.fn(), onReview: vi.fn(), onAbandon: vi.fn() } as TrainingScene;
+    onReconcile: vi.fn(), onAdvance: vi.fn(), onReview: vi.fn(), onAbandon: vi.fn(), onLeave: vi.fn() } as TrainingScene;
 }
 
 describe("playable training in existing practice scenes", () => {

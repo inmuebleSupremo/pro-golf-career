@@ -19,6 +19,8 @@ import {
   summarizeImprovements,
 } from "./career-training";
 
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+
 vi.mock("@/lib/api/career-training", () => ({
   useCareerTraining: vi.fn(),
   useSetStandingPreparationFocus: () => ({ isPending: false, mutateAsync: vi.fn() }),

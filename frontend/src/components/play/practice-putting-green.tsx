@@ -180,6 +180,8 @@ export function PracticePuttingGreen({ id, training }: { id: string; training?: 
   return <div role="dialog" aria-modal="true" aria-label={training ? "Career Training putting green" : "Practice Facility putting green"}
     className="practice-facility-page practice-putting-page bg-background fixed inset-0 z-[var(--z-modal)] isolate flex h-dvh min-h-0 min-w-0 flex-col overflow-hidden">
     <PracticeFacilityHeader id={id} active={training ? "training" : "putting"} showAudio={!!training}
+      onLeave={training?.onLeave}
+      leaveDisabled={place.isPending || collect.isPending || putt.isPending || trainingPutt.isPending || !!playback || placing}
       title={training ? "Putting training" : "Putting Green"}
       subtitle={training ? `Challenge ${training.challenge.number} of 8 · Fixed ball and cup` : "Five cups · Place anywhere · Unlimited balls"} />
     {state && chosenCup ? <PracticePuttingStage green={state} selectedCup={chosenCupNumber} direction={activeControls.direction}
