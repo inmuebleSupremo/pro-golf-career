@@ -7,6 +7,7 @@ import { ArrowDownRight, ArrowRight, ArrowUpRight, Sparkles, Trophy } from "luci
 import { Button } from "@/components/ui/button";
 import { SpokeMessage, useSpokeGate } from "@/components/career/spoke";
 import { useSeasonReviewTransition } from "@/components/loading/foreground-loading-provider";
+import { FinishEventRecoveryNotice } from "@/components/play/finish-event-recovery";
 import { useCareerInbox, useCareerOverview, useSeasonReview } from "@/lib/api/queries";
 import { useSeasonAdvanceOperation } from "@/lib/api/play";
 import { formatMoney, ordinalPosition } from "@/lib/career/labels";
@@ -81,7 +82,7 @@ export function OffSeasonReview({ id }: { id: string }) {
   const reviewGate = useSpokeGate(query);
   const inboxGate = useSpokeGate(inbox);
   const gate = reviewGate ?? inboxGate;
-  if (gate) return <OffSeasonShell>{gate}</OffSeasonShell>;
+  if (gate) return <OffSeasonShell><FinishEventRecoveryNotice id={id} />{gate}</OffSeasonShell>;
 
   const review = (query.data?.seasonReview as Review | null) ?? null;
 
@@ -89,6 +90,7 @@ export function OffSeasonReview({ id }: { id: string }) {
   if (!review) {
     return (
       <OffSeasonShell>
+        <FinishEventRecoveryNotice id={id} />
         <SpokeMessage
           title="No season to review yet"
           body="Play through a full season and its review will be waiting here at the year's turn."
@@ -111,6 +113,7 @@ export function OffSeasonReview({ id }: { id: string }) {
 
   return (
     <OffSeasonShell>
+      <FinishEventRecoveryNotice id={id} />
       {unsavedCheckpoint ? (
         <p role="alert" className="text-destructive text-sm">
           The season completed, but its recovery autosave was not updated. Keep this session open and use
