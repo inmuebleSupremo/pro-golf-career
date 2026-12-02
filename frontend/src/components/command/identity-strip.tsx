@@ -7,6 +7,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { ArrowRight, Check, Play } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { FinishEventRecoveryPanel, useFinishEventRecovery } from "@/components/play/finish-event-recovery";
 import { Wordmark } from "@/components/app/wordmark";
 import { MobileCareerNavigation } from "@/components/command/sidebar";
 import { CareerAccountMenu } from "@/components/command/career-account-menu";
@@ -135,7 +136,37 @@ export function NextAction({
   const seasonTransition = useSeasonReviewTransition().transition;
   const [actionError, setActionError] = useState<string | null>(null);
   const [eventCompletedUnsaved, setEventCompletedUnsaved] = useState(false);
-  const seasonBefore = useCareerOverview(id).data?.world?.season ?? null;
+  const worldBefore = useCareerOverview(id).data?.world;
+  const seasonBefore = worldBefore?.season ?? null;
+  const weekBefore = worldBefore?.week ?? null;
+  const recovery = useFinishEventRecovery(id, seasonBefore, weekBefore);
+
+  async function finishPendingEvent() {
+    setActionError(null);
+    recovery.capture();
+    try {
+      const result = await foreground.run(
+        { label: "Finalizing tournament", presentation: "immediate" },
+        () => complete.mutateAsync(),
+      );
+      if (!result) return;
+      if (seasonBefore != null && result.completeEvent.season > seasonBefore) {
+        router.push(`/career/${id}/offseason`);
+      } else {
+        router.push(`/career/${id}`);
+      }
+      router.refresh();
+    } catch (error) {
+      if (error instanceof GraphQLRequestError && error.classification === "COMPLETED_UNSAVED") {
+        setEventCompletedUnsaved(true);
+        setActionError(
+          "The event completed, but its recovery autosave was not updated. Do not finish it again. Use Save & Return if available, then review the autosave in Saves.",
+        );
+      } else {
+        recovery.begin();
+      }
+    }
+  }
 
   // A season simulation can remain active after its HTTP response is lost. Keep its status visible even if
   // a fresh overview read happens to observe an intermediate pending event.
@@ -153,37 +184,14 @@ export function NextAction({
     );
   }
 
+  if (recovery.state) {
+    return <FinishEventRecoveryPanel recovery={recovery} onManualRetry={() => void finishPendingEvent()} />;
+  }
+
   // The pending event has been played to its end (the completion screen): the primary action is to finish
   // it — bank the result and resume the week — exactly like the "Finish event" button on that screen, not
   // to re-open a finished event. Crossing the season boundary lands on the off-season review (see play-event).
   if (hasPendingEvent && pendingEventFinished) {
-    async function onFinish() {
-      setActionError(null);
-      try {
-        const result = await foreground.run(
-          { label: "Finalizing tournament", presentation: "immediate" },
-          () => complete.mutateAsync(),
-        );
-        if (!result) return;
-        if (seasonBefore != null && result.completeEvent.season > seasonBefore) {
-          router.push(`/career/${id}/offseason`);
-        } else {
-          router.push(`/career/${id}`);
-        }
-        router.refresh();
-      } catch (error) {
-        if (error instanceof GraphQLRequestError && error.classification === "COMPLETED_UNSAVED") {
-          setEventCompletedUnsaved(true);
-          setActionError(
-            "The event completed, but its recovery autosave was not updated. Do not finish it again. Use Save & Return if available, then review the autosave in Saves.",
-          );
-        } else {
-          setActionError(
-            "The event couldn't be finalized. Please check career status before trying again.",
-          );
-        }
-      }
-    }
     return (
       <div className={hub ? "flex w-full flex-wrap items-center gap-2" : "flex items-center gap-2"}>
         {actionError ? (
@@ -192,7 +200,7 @@ export function NextAction({
           </p>
         ) : null}
         <Button
-          onClick={onFinish}
+          onClick={finishPendingEvent}
           disabled={eventCompletedUnsaved || complete.isPending || foreground.isPending}
         >
           <Check className="size-4" aria-hidden="true" />

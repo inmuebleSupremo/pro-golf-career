@@ -12,6 +12,7 @@ import { applySceneFallback, sceneBackdrop, type SceneBackdrop } from "@/lib/pla
 import type { HoleGeom } from "@/lib/play/hole-geometry";
 import { tournamentPresentationHole } from "@/lib/play/play-presentation";
 import { PlayMode } from "@/components/play/play-mode";
+import { FinishEventRecoveryPanel, useFinishEventRecovery } from "@/components/play/finish-event-recovery";
 import {
   formatScore,
   Leaderboard,
@@ -135,6 +136,7 @@ function EventComplete({
   const router = useRouter();
   const complete = useCompleteEvent(id);
   const foreground = useForegroundOperation();
+  const recovery = useFinishEventRecovery(id, season, week);
   const [finishError, setFinishError] = useState<string | null>(null);
   const [completedUnsaved, setCompletedUnsaved] = useState(false);
   const playerRow = playerGolferId ? leaderboard.find((r) => r.golfer.id === playerGolferId) : null;
@@ -142,6 +144,7 @@ function EventComplete({
 
   async function onFinish() {
     setFinishError(null);
+    recovery.capture();
     try {
       const result = await foreground.run({ label: "Finalizing tournament", presentation: "immediate" }, () => complete.mutateAsync());
       if (!result) return;
@@ -160,7 +163,7 @@ function EventComplete({
         setCompletedUnsaved(true);
         setFinishError("The event completed, but its recovery autosave was not updated. Do not finish it again. Open Career and use Save & Return if available; review the autosave in Saves before deleting it.");
       } else {
-        setFinishError("The event may have completed. Check Career status before trying again.");
+        recovery.begin();
       }
     }
   }
@@ -226,9 +229,13 @@ function EventComplete({
           </div>
 
           {finishError ? <p role="alert" className="text-destructive text-sm">{finishError}</p> : null}
-          <Button size="lg" onClick={onFinish} disabled={finishing || completedUnsaved}>
-            {finishing ? "Finishing…" : "Finish event"}
-          </Button>
+          {recovery.state ? (
+            <FinishEventRecoveryPanel recovery={recovery} onManualRetry={() => void onFinish()} />
+          ) : (
+            <Button size="lg" onClick={onFinish} disabled={finishing || completedUnsaved}>
+              {finishing ? "Finishing…" : "Finish event"}
+            </Button>
+          )}
         </div>
       </div>
     </div>

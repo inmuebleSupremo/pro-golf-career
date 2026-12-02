@@ -15,6 +15,7 @@ import {
 
 import { Card } from "@/components/command/card";
 import { NextAction } from "@/components/command/identity-strip";
+import { FinishEventRecoveryNotice } from "@/components/play/finish-event-recovery";
 import {
   useAchievements,
   useCareerOverview,
@@ -38,12 +39,15 @@ export function HubDashboard({ id }: { id: string }) {
   const records = useCareerRecords(id);
   const achievements = useAchievements(id).data?.achievements ?? [];
 
-  if (isPending) return <HubSkeleton />;
+  if (isPending) return <><FinishEventRecoveryNotice id={id} /><HubSkeleton /></>;
   if (isError || !data?.world) {
     return (
-      <p className="text-muted-foreground py-16 text-center text-sm">
-        We couldn&apos;t load this career. Try again in a moment.
-      </p>
+      <>
+        <FinishEventRecoveryNotice id={id} />
+        <p className="text-muted-foreground py-16 text-center text-sm">
+          We couldn&apos;t load this career. Try again in a moment.
+        </p>
+      </>
     );
   }
 
@@ -96,6 +100,7 @@ export function HubDashboard({ id }: { id: string }) {
 
   return (
     <main className="career-hub flex min-w-0 flex-col gap-3.5 xl:gap-4">
+      <FinishEventRecoveryNotice id={id} />
       <section
         aria-label="Next event and career progression"
         className="career-hub-hero border-border bg-surface relative isolate grid min-w-0 overflow-hidden rounded-xl border shadow-[var(--shadow-md)] lg:grid-cols-[minmax(0,1fr)_minmax(16rem,19rem)]"

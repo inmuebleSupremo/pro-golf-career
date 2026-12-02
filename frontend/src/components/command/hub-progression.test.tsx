@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { NextAction } from "./identity-strip";
@@ -13,13 +14,19 @@ const state = vi.hoisted(() => ({
   complete: vi.fn(),
   operation: null as { state: string } | null,
   foregroundPending: false,
+  request: vi.fn(),
+}));
+
+vi.mock("@/lib/api/graphql-client", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/api/graphql-client")>()),
+  gqlRequest: state.request,
 }));
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: state.push, refresh: state.refresh }),
 }));
 vi.mock("@/lib/api/queries", () => ({
-  useCareerOverview: () => ({ data: { world: { season: 1 } } }),
+  useCareerOverview: () => ({ data: { world: { season: 1, week: 4 } } }),
   usePlayerProfile: () => ({ data: null }),
 }));
 vi.mock("@/lib/api/play", () => ({
@@ -42,16 +49,19 @@ vi.mock("@/components/loading/foreground-loading-provider", () => ({
 
 let host: HTMLDivElement;
 let root: Root;
+let client: QueryClient;
 function render(hasPendingEvent = false, pendingEventFinished = false, eventInProgress = false) {
   act(() =>
     root.render(
-      <NextAction
-        id="career-1"
-        hub
-        hasPendingEvent={hasPendingEvent}
-        pendingEventFinished={pendingEventFinished}
-        eventInProgress={eventInProgress}
-      />,
+      <QueryClientProvider client={client}>
+        <NextAction
+          id="career-1"
+          hub
+          hasPendingEvent={hasPendingEvent}
+          pendingEventFinished={pendingEventFinished}
+          eventInProgress={eventInProgress}
+        />
+      </QueryClientProvider>,
     ),
   );
 }
@@ -64,8 +74,10 @@ beforeEach(() => {
   state.refresh.mockReset();
   state.advance.mockReset();
   state.complete.mockReset();
+  state.request.mockReset();
   state.operation = null;
   state.foregroundPending = false;
+  client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   host = document.createElement("div");
   document.body.append(host);
   root = createRoot(host);
@@ -73,6 +85,7 @@ beforeEach(() => {
 afterEach(() => {
   act(() => root.unmount());
   host.remove();
+  client.clear();
 });
 
 it("advances without an upcoming event and preserves the off-season transition", async () => {
@@ -128,4 +141,55 @@ it("reports a completed event with an unsaved autosave without offering Finish a
   expect(host.textContent).toContain("event completed, but its recovery autosave was not updated");
   expect(host.querySelector("button")?.disabled).toBe(true);
   expect(state.push).not.toHaveBeenCalled();
+});
+
+it("keeps the normal Hub Finish Event handoff", async () => {
+  state.complete.mockResolvedValue({ completeEvent: { season: 1, week: 5 } });
+  render(true, true);
+  await act(async () => { host.querySelector("button")?.click(); await Promise.resolve(); });
+  expect(state.complete).toHaveBeenCalledTimes(1);
+  expect(state.push).toHaveBeenCalledExactlyOnceWith("/career/career-1");
+  expect(state.request).not.toHaveBeenCalled();
+});
+
+it("blocks a second Hub submission while Finish Event is pending", () => {
+  state.foregroundPending = true;
+  render(true, true);
+  const finish = [...host.querySelectorAll("button")].find((item) => item.textContent?.includes("Finishing"));
+  expect(finish?.disabled).toBe(true);
+  expect(state.complete).not.toHaveBeenCalled();
+});
+
+it("uses the same recovery check from the Hub's Finish Event control", async () => {
+  state.complete.mockRejectedValue(new TypeError("response lost"));
+  state.request.mockResolvedValue({ world: {
+    id: "career-1", season: 1, week: 5, hasPendingEvent: false, pendingEventFinished: false,
+  } });
+  render(true, true);
+  await act(async () => { host.querySelector("button")?.click(); await Promise.resolve(); });
+  expect(host.textContent).toContain("Event status unconfirmed");
+  expect(state.complete).toHaveBeenCalledTimes(1);
+  const check = [...host.querySelectorAll("button")].find((item) => item.textContent?.includes("Check career status"));
+  await act(async () => { check?.click(); await Promise.resolve(); });
+  expect(state.request).toHaveBeenCalledTimes(1);
+  expect(host.textContent).toContain("Autosave unconfirmed");
+  expect(state.complete).toHaveBeenCalledTimes(1);
+});
+
+it("lets the player manually retry from the Hub only after a fresh read still shows the event pending", async () => {
+  state.complete.mockRejectedValueOnce(new TypeError("response lost"))
+    .mockResolvedValueOnce({ completeEvent: { season: 1, week: 5 } });
+  state.request.mockResolvedValue({ world: {
+    id: "career-1", season: 1, week: 4, hasPendingEvent: true, pendingEventFinished: true,
+  } });
+  render(true, true);
+  await act(async () => { host.querySelector("button")?.click(); await Promise.resolve(); });
+  expect(state.complete).toHaveBeenCalledTimes(1);
+  const check = [...host.querySelectorAll("button")].find((item) => item.textContent?.includes("Check career status"));
+  await act(async () => { check?.click(); await Promise.resolve(); });
+  expect(state.complete).toHaveBeenCalledTimes(1);
+  const retry = [...host.querySelectorAll("button")].find((item) => item.textContent?.includes("Retry Finish event"));
+  await act(async () => { retry?.click(); await Promise.resolve(); });
+  expect(state.complete).toHaveBeenCalledTimes(2);
+  expect(state.push).toHaveBeenCalledExactlyOnceWith("/career/career-1");
 });
