@@ -47,7 +47,15 @@ import java.util.Objects;
  */
 public final class PlayableEvent {
 
-    private enum Phase { ROUND, PLAYOFF, DONE }
+    public enum Phase { ROUND, REVIEW, PLAYOFF, DONE }
+
+    /** Identifies one completed regulation round of one scheduled event occurrence. */
+    public record ReviewIdentity(long tournamentId, int completedRound) {}
+
+    /** One coherent read for response reconciliation across a concurrent Begin request. */
+    public record ProgressStatus(Phase phase, int roundNumber, ReviewIdentity reviewIdentity) {}
+
+    public enum BeginResult { BEGUN, ALREADY_BEGUN, STALE }
 
     private final Tournament tournament;
     private final ProfessionalGolfer player;
@@ -62,13 +70,17 @@ public final class PlayableEvent {
     private final CourseSetup setup;
     private final PinPlacementVersion pinPlacementVersion;
     private final PuttingPolicy puttingPolicy;
+    // Transitional integration gate: World keeps its existing route until review saving and UI are ready.
+    private final boolean roundReviewEnabled;
 
-    private Phase phase;
+    private volatile Phase phase;
     private int currentRoundNo;
     private PlayableRound currentRound;
     private PlayableHole currentPlayoffHole;
     private final List<PlayerRoundRecord> playerRounds = new ArrayList<>();
     private boolean hadPlayoff;
+    private volatile ReviewIdentity pendingReview;
+    private volatile ReviewIdentity lastConsumedReview;
 
     /**
      * Creates an interactive event over a confirmed Tournament in which the player has been designated the
@@ -78,6 +90,13 @@ public final class PlayableEvent {
      */
     public PlayableEvent(Tournament tournament, ProfessionalGolfer player, int playerFieldIndex,
                          Course course, TournamentWeather weather, long worldSeed, int season, long tournamentId) {
+        this(tournament, player, playerFieldIndex, course, weather, worldSeed, season, tournamentId, false);
+    }
+
+    /** Enables the review milestone for a caller prepared to present and persist it safely. */
+    public PlayableEvent(Tournament tournament, ProfessionalGolfer player, int playerFieldIndex,
+                         Course course, TournamentWeather weather, long worldSeed, int season, long tournamentId,
+                         boolean roundReviewEnabled) {
         this.tournament = Objects.requireNonNull(tournament, "tournament");
         this.player = Objects.requireNonNull(player, "player");
         this.playerFieldIndex = playerFieldIndex;
@@ -86,6 +105,7 @@ public final class PlayableEvent {
         this.worldSeed = worldSeed;
         this.season = season;
         this.tournamentId = tournamentId;
+        this.roundReviewEnabled = roundReviewEnabled;
         // The exact strategy the automatic path would use for this golfer, so a simmed round matches it.
         this.simStrategy = player.policy().map(DecisionPolicy::defaultStrategy).orElse(Strategy.BALANCED);
         // The event's course setup (from the tournament) scales pins/width via holeModel and wind via exposure,
@@ -121,6 +141,7 @@ public final class PlayableEvent {
         return switch (phase) {
             case ROUND -> currentRound.currentHoleModel().geometry();
             case PLAYOFF -> currentPlayoffHole.model().geometry();
+            case REVIEW -> throw new IllegalStateException("a completed round is awaiting review");
             case DONE -> throw new IllegalStateException("the event is complete");
         };
     }
@@ -135,6 +156,7 @@ public final class PlayableEvent {
 
     /** The legal current ball state for presentation/API projection. */
     public BallState currentBallState() {
+        requireActive();
         if (phase == Phase.PLAYOFF) {
             return currentPlayoffHole.ballState();
         }
@@ -207,7 +229,7 @@ public final class PlayableEvent {
     }
 
     /** Plays the current shot with the human's decision. */
-    public ShotOutcome playShot(ShotDecision decision) {
+    public synchronized ShotOutcome playShot(ShotDecision decision) {
         requireActive();
         ShotOutcome outcome = phase == Phase.PLAYOFF
                 ? currentPlayoffHole.playShot(decision)
@@ -254,7 +276,7 @@ public final class PlayableEvent {
     }
 
     /** Sims the current shot with the automatic policy. */
-    public ShotOutcome simShot() {
+    public synchronized ShotOutcome simShot() {
         requireActive();
         ShotOutcome outcome = phase == Phase.PLAYOFF ? currentPlayoffHole.simShot() : currentRound.simShot();
         syncProgress();
@@ -262,7 +284,7 @@ public final class PlayableEvent {
     }
 
     /** Sims the rest of the current hole. */
-    public void simHole() {
+    public synchronized void simHole() {
         requireActive();
         if (phase == Phase.PLAYOFF) {
             currentPlayoffHole.simHole();
@@ -273,7 +295,7 @@ public final class PlayableEvent {
     }
 
     /** Sims the rest of the current round (or, in a playoff, the current playoff hole). */
-    public void simRound() {
+    public synchronized void simRound() {
         requireActive();
         if (phase == Phase.PLAYOFF) {
             currentPlayoffHole.simHole();
@@ -284,9 +306,13 @@ public final class PlayableEvent {
     }
 
     /** Sims the remainder of the event — all remaining rounds and any playoff — to completion. */
-    public void simEvent() {
+    public synchronized void simEvent() {
         SeasonProfile.time(SeasonProfile.Metric.EVENT_PLAY, () -> {
             while (phase != Phase.DONE) {
+                if (phase == Phase.REVIEW) {
+                    beginReviewedRound();
+                    continue;
+                }
                 if (phase == Phase.PLAYOFF) {
                     currentPlayoffHole.simHole();
                 } else {
@@ -302,6 +328,42 @@ public final class PlayableEvent {
     /** Whether the whole event (including any playoff) has finished. */
     public boolean isComplete() {
         return phase == Phase.DONE;
+    }
+
+    public synchronized Phase phase() {
+        return phase;
+    }
+
+    /** Null unless the completed-round review is the authoritative current phase. */
+    public synchronized ReviewIdentity reviewIdentity() {
+        return pendingReview;
+    }
+
+    public synchronized ProgressStatus progressStatus() {
+        return new ProgressStatus(phase, currentRoundNo, pendingReview);
+    }
+
+    /** An exact repeat is harmless; a different or obsolete identity cannot advance play. */
+    public synchronized BeginResult beginNextRound(ReviewIdentity expected) {
+        Objects.requireNonNull(expected, "expected");
+        if (phase == Phase.REVIEW && expected.equals(pendingReview)) {
+            beginReviewedRound();
+            return BeginResult.BEGUN;
+        }
+        if (phase != Phase.REVIEW && expected.equals(lastConsumedReview)) {
+            return BeginResult.ALREADY_BEGUN;
+        }
+        return BeginResult.STALE;
+    }
+
+    private void beginReviewedRound() {
+        ReviewIdentity identity = pendingReview;
+        if (phase != Phase.REVIEW || identity == null) {
+            throw new IllegalStateException("no completed round is awaiting review");
+        }
+        beginRound(identity.completedRound() + 1);
+        pendingReview = null;
+        lastConsumedReview = identity;
     }
 
     /** The round the player is currently playing (1-4); meaningful only during round play. */
@@ -324,6 +386,7 @@ public final class PlayableEvent {
         return switch (phase) {
             case ROUND -> tournament.pressureFor(playerFieldIndex, currentRoundNo);
             case PLAYOFF -> tournament.playoffPressure();
+            case REVIEW -> 0.0;
             case DONE -> 0.0;
         };
     }
@@ -398,11 +461,11 @@ public final class PlayableEvent {
         tournament.advance(); // plays this round for the AI field, using the submitted player score
         capturePlayerRound(roundNo); // retain the player's round + standings for achievement detection
         switch (roundNo) {
-            case 1 -> beginRound(2);
+            case 1 -> reviewOrBeginRound(1);
             case 2 -> {
                 tournament.advance(); // evaluate the cut over the combined field
                 if (tournament.interactiveCompetitorMadeCut()) {
-                    beginRound(3);
+                    reviewOrBeginRound(2);
                 } else {
                     // Player missed the cut: they do not play the final rounds; the field finishes normally.
                     tournament.advance(); // round 3 (player's standing skipped)
@@ -410,9 +473,18 @@ public final class PlayableEvent {
                     finishFieldPlayOrPlayoff();
                 }
             }
-            case 3 -> beginRound(4);
+            case 3 -> reviewOrBeginRound(3);
             case 4 -> finishFieldPlayOrPlayoff();
             default -> throw new IllegalStateException("unexpected round " + roundNo);
+        }
+    }
+
+    private void reviewOrBeginRound(int completedRound) {
+        if (roundReviewEnabled) {
+            pendingReview = new ReviewIdentity(tournamentId, completedRound);
+            phase = Phase.REVIEW;
+        } else {
+            beginRound(completedRound + 1);
         }
     }
 
@@ -506,6 +578,9 @@ public final class PlayableEvent {
     }
 
     private void requireActive() {
+        if (phase == Phase.REVIEW) {
+            throw new IllegalStateException("a completed round is awaiting review");
+        }
         if (phase == Phase.DONE) {
             throw new IllegalStateException("the event is complete");
         }

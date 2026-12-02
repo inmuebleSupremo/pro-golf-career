@@ -1,7 +1,7 @@
 ## 1. Round-review phase and guarded progression
 
-- [ ] 1.1 Add an authoritative review phase reached only after an eligible completed regulation round, same-round AI field resolution and any due cut evaluation; preserve missed-cut, final-round and playoff paths.
-- [ ] 1.2 Add expected-review Begin Next Round semantics with repeat-safe, stale-request and concurrent-action handling. Prevent shots and Sim Shot/Hole/Round from crossing review; keep Sim Event uninterrupted.
+- [x] 1.1 Add an authoritative review phase reached only after an eligible completed regulation round, same-round AI field resolution and any due cut evaluation; preserve missed-cut, final-round and playoff paths.
+- [x] 1.2 Add expected-review Begin Next Round semantics with repeat-safe, stale-request and concurrent-action handling. Prevent shots and Sim Shot/Hole/Round from crossing review; keep Sim Event uninterrupted.
 - [ ] 1.3 Add focused engine/service tests for manual, Sim Hole, Sim Round, Sim Event, cut/no-cut context, missed cut, final round, playoff, duplicate Begin and unchanged scoring.
 
 ## 2. Review contract and bounded persistence

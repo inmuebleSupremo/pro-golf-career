@@ -1315,6 +1315,16 @@ public class WorldService {
         return event.isComplete() ? null : event.situation();
     }
 
+    /** Internal session-owned progression seam; GraphQL review routing is added with the review contract. */
+    public PlayableEvent.ProgressStatus eventProgressStatus(String ownerId, String sessionId) {
+        return playerEvent(ownerId, sessionId).progressStatus();
+    }
+
+    public PlayableEvent.BeginResult beginNextRound(String ownerId, String sessionId,
+                                                    PlayableEvent.ReviewIdentity expected) {
+        return playerEvent(ownerId, sessionId).beginNextRound(expected);
+    }
+
     /**
      * Presentation context for the player's pending event — its display name, place, and host course type —
      * or {@code null} when no event is pending. The play surface reads it to title the screen and choose a
