@@ -198,6 +198,8 @@ export function DrivingRange({ id, training }: { id: string; training?: Training
   return <div role="dialog" aria-modal="true" aria-label={training ? "Career Training driving range" : "Practice Facility driving range"}
     className="practice-facility-page practice-range-page bg-background fixed inset-0 z-[var(--z-modal)] isolate flex h-dvh min-h-0 min-w-0 flex-col overflow-hidden">
     <PracticeFacilityHeader id={id} active={training ? "training" : "range"} showAudio={!!training}
+      onLeave={training?.onLeave}
+      leaveDisabled={mutation.isPending || trainingMutation.isPending || !!playbackShot}
       title={training ? `${training.session.focus[0]}${training.session.focus.slice(1).toLowerCase()} training` : "Driving Range"}
       subtitle={training ? `Challenge ${training.challenge.number} of 8 · Bay ${activeBay}` : "Unlimited balls · Seven targets"} />
 

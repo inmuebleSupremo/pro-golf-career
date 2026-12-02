@@ -24,6 +24,7 @@ export type TrainingScene = {
   onAdvance: (number: number) => void;
   onReview: () => void;
   onAbandon: () => void;
+  onLeave: () => void;
 };
 
 export function useCareerTraining(id: string) {

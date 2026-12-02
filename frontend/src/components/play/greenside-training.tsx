@@ -125,6 +125,7 @@ export function GreensideTraining({ id, training }: { id: string; training: Trai
   return <div role="dialog" aria-modal="true" aria-label="Career Training greenside wedge challenge"
     className="practice-facility-page bg-background fixed inset-0 z-[var(--z-modal)] isolate flex h-dvh min-h-0 min-w-0 flex-col overflow-hidden">
     <PracticeFacilityHeader id={id} active="training" showAudio title="Wedges training"
+      onLeave={training.onLeave} leaveDisabled={mutation.isPending || !!playback}
       subtitle={`Challenge ${training.challenge.number} of 8 · ${training.challenge.targetLabel}`} />
     <main className="bg-surface relative min-h-0 min-w-0 flex-1 overflow-hidden">
       {stageReady && settledHole ? <PhysicalPuttingGreen hole={settledHole} ball={playback} aimDirection={{ x: 0, y: 1 }}

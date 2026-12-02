@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Eye, EyeOff, X } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, Flag, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { useForegroundOperation } from "@/components/loading/foreground-loading-provider";
@@ -13,6 +13,7 @@ import { humanize } from "@/lib/play/options";
 import { StageHole } from "@/components/play/hole-transition";
 import { BallStrikeDock, Detail, DockField, ShotTechniqueControl } from "@/components/play/ball-strike-dock";
 import { AudioControls } from "@/components/play/audio-controls";
+import { ExitConfirmationDialog } from "@/components/play/exit-confirmation-dialog";
 import { usePlaySequence } from "@/components/play/use-play-sequence";
 import type { HoleGeom, Point } from "@/lib/play/hole-geometry";
 import { isParklandFamily, playPresentation, type PlayPresentation } from "@/lib/play/play-presentation";
@@ -118,6 +119,9 @@ export function PlayMode({
   const [shotViewport, setShotViewport] = useState<StageViewport | null>();
   const [shotAimPoint, setShotAimPoint] = useState<Point>();
   const [nonPuttSubmitting, setNonPuttSubmitting] = useState(false);
+  const [puttSubmitting, setPuttSubmitting] = useState(false);
+  const [confirmLeave, setConfirmLeave] = useState(false);
+  const foreground = useForegroundOperation();
   const initialAudioFamily = useRef(ambienceFamily(hole));
 
   useEffect(() => {
@@ -193,6 +197,7 @@ export function PlayMode({
     || fringePuttSelection?.revision === seq.displaySituation.shotRevision && fringePuttSelection.selected);
   const fullBleed = selectedPresentation === "premium" && !!seq.displayHole && layoutOverride !== "stacked";
   const interactionLocked = seq.locked || nonPuttSubmitting;
+  const exitBusy = interactionLocked || puttSubmitting || foreground.hasPendingForegroundOperation;
   const toggle = (t: DrawerTab) => setTab((prev) => (prev === t ? null : t));
 
   return (
@@ -208,7 +213,8 @@ export function PlayMode({
         position={position}
         tab={tab}
         onToggle={toggle}
-        onLeave={() => { golfAudio.stopScene(); router.push(`/career/${id}`); }}
+        onLeave={() => setConfirmLeave(true)}
+        leaveDisabled={exitBusy}
       /></div>
 
       <div className={cn("relative flex min-h-0 flex-1 overflow-hidden", fullBleed && "absolute inset-0 z-0")}>
@@ -264,6 +270,8 @@ export function PlayMode({
         locked={interactionLocked}
         onNonPuttSubmissionStart={() => setNonPuttSubmitting(true)}
         onNonPuttSubmissionEnd={() => setNonPuttSubmitting(false)}
+        onPuttSubmissionStart={() => setPuttSubmitting(true)}
+        onPuttSubmissionEnd={() => setPuttSubmitting(false)}
         physicalAimDirection={physicalAimDirection}
         aroundGreen={aroundGreenEligible(dockHole, dockHole?.ball?.lie ?? dockSituation.lie)}
         physicalFringeEligible={physicalFringeOptionAvailable(dockHole, dockSituation.lie, selectedPresentation)}
@@ -277,6 +285,20 @@ export function PlayMode({
           scorecard={scorecard} leaderboard={leaderboard} playerGolferId={playerGolferId}
           courseGeneratorVersion={courseGeneratorVersion} hole={hole} />
       </div>
+      <ExitConfirmationDialog open={confirmLeave} title="Leave tournament?" icon={Flag}
+        subtitle={event?.name ?? "Current tournament"} resumeFrom="the Career Hub"
+        keepLabel="Keep playing" leaveLabel="Leave tournament" busy={exitBusy}
+        onCancel={() => setConfirmLeave(false)}
+        onConfirm={() => { if (exitBusy) return; golfAudio.stopScene(); router.push(`/career/${id}`); }}>
+        <dl aria-label="Tournament progress" className="divide-border grid grid-cols-3 divide-x text-center">
+          <div className="min-w-0 px-2"><dt className="text-subtle-foreground text-[10px] font-semibold tracking-wider uppercase">Round</dt>
+            <dd className="text-foreground mt-1 text-xl font-semibold tabular-nums">{scorecard?.roundNumber ?? "—"}</dd></div>
+          <div className="min-w-0 px-2"><dt className="text-subtle-foreground text-[10px] font-semibold tracking-wider uppercase">Hole</dt>
+            <dd className="text-foreground mt-1 text-xl font-semibold tabular-nums">{situation.holeNumber}{scorecard ? <span className="text-muted-foreground text-sm font-normal"> / 18</span> : null}</dd></div>
+          <div className="min-w-0 px-2"><dt className="text-subtle-foreground text-[10px] font-semibold tracking-wider uppercase">Score</dt>
+            <dd className={cn("mt-1 text-xl font-semibold tabular-nums", scorecard?.toPar == null ? "text-foreground" : scoreToneClass(scorecard.toPar))}>{scorecard?.toPar == null ? "—" : formatScore(scorecard.toPar)}</dd></div>
+        </dl>
+      </ExitConfirmationDialog>
     </div>
   );
 }
@@ -303,6 +325,7 @@ function PlayHud({
   tab,
   onToggle,
   onLeave,
+  leaveDisabled,
 }: {
   event: CurrentEvent | null;
   round: number | null;
@@ -311,15 +334,19 @@ function PlayHud({
   tab: DrawerTab | null;
   onToggle: (t: DrawerTab) => void;
   onLeave: () => void;
+  leaveDisabled: boolean;
 }) {
   return (
-    <header className="border-border bg-background/70 flex items-center gap-4 border-b px-4 py-2.5 backdrop-blur-md md:px-6">
+    <header className="border-border bg-background/70 flex items-center gap-2 border-b px-4 py-2.5 backdrop-blur-md sm:gap-4 md:px-6">
       <button
         onClick={onLeave}
-        className="text-muted-foreground hover:text-foreground inline-flex shrink-0 items-center gap-1.5 text-sm transition-colors"
+        type="button"
+        disabled={leaveDisabled}
+        aria-label="Leave tournament"
+        className="text-muted-foreground hover:text-foreground inline-flex shrink-0 items-center gap-1.5 text-sm transition-colors disabled:opacity-50"
       >
         <ArrowLeft className="size-4" aria-hidden="true" />
-        <span className="hidden sm:inline">Leave round</span>
+        <span className="sm:hidden">Leave</span><span className="hidden sm:inline">Leave round</span>
       </button>
       {event ? (
         <span className="min-w-0 truncate font-serif text-base font-medium tracking-[-0.01em]">
@@ -327,19 +354,19 @@ function PlayHud({
           <span className="text-subtle-foreground ml-2 hidden text-xs font-normal md:inline">{event.location}</span>
         </span>
       ) : null}
-      <div className="ml-auto flex shrink-0 items-center gap-3 md:gap-4">
+      <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-3 md:gap-4">
         <AudioControls />
         <HudStat k="Round" v={round ? `${round}` : "—"} />
         <HudStat k="Score" v={toPar == null ? "—" : formatScore(toPar)} tone={toPar == null ? undefined : scoreToneClass(toPar)} />
         <HudStat k="Pos" v={position ? `${position}` : "—"} />
-        <div className="ml-1 flex items-center gap-1.5">
+        <div className="ml-1 flex items-center gap-1 sm:gap-1.5">
           {TABS.map((t) => (
             <button
               key={t}
               onClick={() => onToggle(t)}
               aria-pressed={tab === t}
               className={cn(
-                "rounded-md border px-2.5 py-1 text-xs capitalize transition-colors",
+                "rounded-md border px-1.5 py-1 text-xs capitalize transition-colors sm:px-2.5",
                 tab === t
                   ? "border-primary text-primary"
                   : "border-border text-muted-foreground hover:text-foreground",
@@ -377,6 +404,8 @@ function ActionDock({
   locked,
   onNonPuttSubmissionStart,
   onNonPuttSubmissionEnd,
+  onPuttSubmissionStart,
+  onPuttSubmissionEnd,
   physicalAimDirection,
   aroundGreen,
   physicalFringeEligible,
@@ -398,6 +427,8 @@ function ActionDock({
   locked: boolean;
   onNonPuttSubmissionStart: () => void;
   onNonPuttSubmissionEnd: () => void;
+  onPuttSubmissionStart: () => void;
+  onPuttSubmissionEnd: () => void;
   physicalAimDirection: { x: number; y: number };
   aroundGreen: boolean;
   physicalFringeEligible: boolean;
@@ -455,6 +486,7 @@ function ActionDock({
     golfAudio.unlock();
     setFormError(null);
     const shotContext = { hole, situation };
+    onPuttSubmissionStart();
     try {
       const submission = physicalRoute
         ? (await physicalPutt.mutateAsync({ direction: physicalAimDirection, intendedRollFeet: paceFeet,
@@ -467,6 +499,8 @@ function ActionDock({
       onShot(submission.outcome, shotContext);
     } catch (error) {
       setFormError(shotSubmissionFeedback(error));
+    } finally {
+      onPuttSubmissionEnd();
     }
   }
 

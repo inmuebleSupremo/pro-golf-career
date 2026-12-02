@@ -2,9 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ArrowRight, Check, Flag, HeartPulse, Target, TrendingUp } from "lucide-react";
 
 import { PracticeFacilityHeader } from "@/components/play/practice-facility-nav";
+import { ExitConfirmationDialog } from "@/components/play/exit-confirmation-dialog";
 import { DrivingRange } from "@/components/play/driving-range";
 import { GreensideTraining } from "@/components/play/greenside-training";
 import { PracticePuttingGreen } from "@/components/play/practice-putting-green";
@@ -416,6 +418,7 @@ export function TrainingChallengeBriefing({ challenge, focus, playable, onBegin,
 }
 
 export function CareerTraining({ id }: { id: string }) {
+  const router = useRouter();
   const query = useCareerTraining(id);
   const standing = useSetStandingPreparationFocus(id);
   const commit = useCommitCareerPreparation(id);
@@ -433,12 +436,20 @@ export function CareerTraining({ id }: { id: string }) {
   const [visibleChallengeNumber, setVisibleChallengeNumber] = useState<number | null>(null);
   const [briefedChallenge, setBriefedChallenge] = useState<string | null>(null);
   const [confirmAbandon, setConfirmAbandon] = useState(false);
+  const [confirmLeave, setConfirmLeave] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const world = query.data?.world;
   const preparation = query.data?.careerPreparation;
   const session = query.data?.playerTrainingSession;
   const challengePlayable = query.data?.playerTrainingChallengePlayable ?? false;
   const currentSession = session && world && session.season === world.season && session.week === world.week ? session : null;
+  const exitBusy = query.isLoading || query.isFetching || finalizing || standing.isPending || commit.isPending
+    || start.isPending || abandon.isPending;
+  function leaveTraining() {
+    if (exitBusy) return;
+    if (currentSession?.status === "ACTIVE") setConfirmLeave(true);
+    else router.push(`/career/${id}`);
+  }
   const fitness = query.data?.playerFitness;
   const retired = query.data?.playerProfile?.retired;
   const focus = selectedFocus ?? (preparation?.standingFocus as Focus | undefined) ?? "DRIVING";
@@ -597,6 +608,27 @@ export function CareerTraining({ id }: { id: string }) {
   }
 
   const lastRecordedAttempt = currentSession?.attempts.at(-1);
+  const recordedAttempts = currentSession?.attempts.length ?? 0;
+  const totalAttempts = currentSession?.challenges.length ?? 0;
+  const completionPercentage = totalAttempts ? Math.min(100, Math.round(recordedAttempts / totalAttempts * 100)) : 0;
+  const trainingExitDialog = <ExitConfirmationDialog open={confirmLeave} title="Leave training?" icon={Target}
+    subtitle={currentSession ? choiceFor(currentSession.focus).label : "Career Training"} resumeFrom="Career Training"
+    keepLabel="Keep training" leaveLabel="Leave training" busy={exitBusy}
+    onCancel={() => setConfirmLeave(false)}
+    onConfirm={() => { if (!exitBusy) router.push(`/career/${id}`); }}>
+    <div className="flex items-end justify-between gap-3">
+      <div><p className="text-subtle-foreground text-[10px] font-semibold tracking-wider uppercase">Session progress</p>
+        <p className="text-foreground mt-1 text-xl font-semibold tabular-nums">{recordedAttempts} / {totalAttempts} <span className="text-muted-foreground text-sm font-normal">attempts</span></p></div>
+      <span className="text-primary shrink-0 text-sm font-semibold tabular-nums">{completionPercentage}%</span>
+    </div>
+    <div role="progressbar" aria-label="Session progress" aria-valuemin={0} aria-valuemax={totalAttempts || 1}
+      aria-valuenow={Math.min(recordedAttempts, totalAttempts || 1)}
+      aria-valuetext={`${recordedAttempts} of ${totalAttempts} attempts recorded`}
+      className="mt-3 flex gap-1">
+      {Array.from({ length: totalAttempts }, (_, index) => <span key={index} aria-hidden="true"
+        className={cn("h-1.5 min-w-0 flex-1 rounded-full", index < recordedAttempts ? "bg-primary" : "bg-surface-3")} />)}
+    </div>
+  </ExitConfirmationDialog>;
   const sceneChallenge = currentSession?.challenges[(visibleChallengeNumber ?? (currentSession.nextChallenge || 8)) - 1];
   if (playing && currentSession && currentSession.status !== "ABANDONED" && sceneChallenge) {
     const briefingKey = `${currentSession.id}:${sceneChallenge.number}`;
@@ -607,7 +639,7 @@ export function CareerTraining({ id }: { id: string }) {
       briefingActive, challengePlayable,
       onAdvance: (number: number) => { setVisibleChallengeNumber(number); setBriefedChallenge(null); },
       onReview: () => { setPlaying(false); setStageWeek(weekKey); setStage("result"); },
-      onAbandon: () => setConfirmAbandon(true) };
+      onAbandon: () => setConfirmAbandon(true), onLeave: leaveTraining };
     return <><div inert={briefingActive || unsupported}>{currentSession.focus === "PUTTING" ? <PracticePuttingGreen key={`${currentSession.id}-${sceneChallenge.number}`} id={id} training={training} />
       : sceneChallenge.greenside ? <GreensideTraining key={`${currentSession.id}-${sceneChallenge.number}`} id={id} training={training} />
         : <DrivingRange key={`${currentSession.id}-${sceneChallenge.number}`} id={id} training={training} />}</div>
@@ -615,11 +647,14 @@ export function CareerTraining({ id }: { id: string }) {
         focus={currentSession.focus} playable={challengePlayable}
         onBegin={() => setBriefedChallenge(briefingKey)} onClose={() => setPlaying(false)}
         onAbandon={() => setConfirmAbandon(true)} /> : null}
-      {confirmAbandon ? <AbandonTrainingDialog pending={finalizing} onCancel={() => setConfirmAbandon(false)} onConfirm={abandonSession} /> : null}</>;
+      {confirmAbandon ? <AbandonTrainingDialog pending={finalizing} onCancel={() => setConfirmAbandon(false)} onConfirm={abandonSession} /> : null}
+      {trainingExitDialog}</>;
   }
 
   return <div className="practice-facility-page bg-background fixed inset-0 z-[var(--z-modal)] isolate flex h-dvh min-h-0 min-w-0 flex-col overflow-hidden">
-    <PracticeFacilityHeader id={id} active="training" title="Career Training" subtitle="Weekly preparation for your golfer" />
+    <PracticeFacilityHeader id={id} active="training" title="Career Training" subtitle="Weekly preparation for your golfer"
+      onLeave={leaveTraining} leaveDisabled={exitBusy} />
+    {trainingExitDialog}
     <main className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-4 sm:px-5">
       <div className="mx-auto max-w-7xl space-y-5 pb-6">
         {query.isLoading ? <p role="status" className="text-muted-foreground">Loading career preparation…</p> : null}
