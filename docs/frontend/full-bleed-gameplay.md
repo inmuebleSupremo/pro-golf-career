@@ -14,6 +14,12 @@ For physical putting, the existing yard-space projector remains the single autho
 
 The SVG receives aiming events directly. Hole information and pressure chips have no pointer capture. Header, dock, and drawer have their own pointer surfaces above the SVG, so control clicks cannot aim through them. Closed drawer contents are inert. The drawer backdrop and panel remain above the header and dock.
 
+## Immersive exit controls
+
+Tournament play, the Free Practice range and putting green, and Career Training overview and playable sessions place an arrow exit control at the upper left. Desktop labels name the exit; mobile shows `Leave` with an accessible activity name. The owner accepted both layouts without a change to the playable viewport, course framing, wind HUD or shot dock.
+
+An in-progress tournament asks for confirmation with current round, hole and score. Active Career Training asks with the recorded attempts and session-derived segmented progress; its separate Abandon Session action retains its destructive confirmation. Free Practice and Career Training without an active session leave immediately. The dialogs explain that play can resume during the current loaded career session and that leaving does not create a new persistent save. Existing exit destinations, busy-operation guards, resumption, save/recovery behavior and gameplay mechanics remain in place. The owner accepted the final dialog presentation on desktop and mobile. See the [tournament](../../openspec/specs/web-hole-visualization/spec.md#requirement-deliberate-tournament-exit) and [practice/training](../../openspec/specs/web-career/spec.md#requirement-practice-and-training-exit-controls) requirements.
+
 ## Full Hole peripheral focus
 
 Premium Full Hole scenes share a symmetric horizontal side fade across Parkland/Woodland, Links, Heathland and Desert. The owner-accepted treatment removes the earlier visible vertical transitions by sampling a smoothly eased opacity curve. The central **42%–58%** of the stage is fully clear. Opacity increases strictly toward each outer edge, reaching **0.93**; a small additional contribution is eased into the outer third of each fade, while the inner two-thirds retain the established curve. Four-decimal stop opacity avoids repeated outer stops. The physical Putting view keeps its separate fade.

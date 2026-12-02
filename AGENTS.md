@@ -124,9 +124,10 @@ least 32 characters.
 
 ## Conventions
 
-- **Workflow ownership.** The owner controls Docker environments, manual end-to-end browser testing, and version
-  control in SourceTree (branches, commits, merges, and PRs). Codex handles scoped implementation and focused
-  automated verification. Do not perform Docker or Git operations unless the owner explicitly delegates them.
+- **Workflow ownership.** The owner controls Docker builds and container startup, integrated browser end-to-end
+  testing, final visual acceptance, and version control in SourceTree (branches, commits, merges, and PRs). Codex
+  handles scoped implementation, focused automated regression tests, relevant static checks, and OpenSpec validation.
+  Do not perform Docker or Git operations unless the owner explicitly delegates them.
   `develop` is the main branch; feature branches are `feat/<slug>` and commit messages are conventional
   (`feat(scope): …`, `docs(scope): …`).
 - **Scope and regression protection.** Preserve established functionality, layout, scale, positioning, and behaviour
@@ -134,6 +135,13 @@ least 32 characters.
   verification must cover preservation of existing behaviour as well as the new or corrected behaviour. Compare any
   shared layout or viewport calculation with its pre-task baseline. Passing automated checks does not replace the
   owner's visual acceptance.
+- **Verification scope and browser boundary.** Match automated verification to the authorized change's complexity
+  and regression risk. Minor UI and styling changes normally need only directly relevant automated and static checks.
+  Codex must not initiate browser automation, request Chrome access, or perform browser-based visual verification
+  unless explicitly authorized for the current task. Comparative browser-rendered evidence may be authorized for
+  complex rendering or responsive-layout changes when it provides meaningful regression evidence. Do not repeatedly
+  attempt unavailable browser automation or expand verification beyond the authorized scope. Report limitations
+  clearly and never claim checks that were not performed.
 - **Backend**: keep `sim.*` pure; put Spring/I/O in `app.*`. Prefer records + immutability in the engine. Tests
   are first-class — there is heavy coverage and calibration/regression harnesses for realism (scoring, attribute
   balance, world success). If you touch the engine, run relevant focused tests and `ArchitecturePurityTest`.

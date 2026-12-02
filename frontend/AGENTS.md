@@ -52,6 +52,9 @@ The player-facing UI. Read the root [`AGENTS.md`](../AGENTS.md) first.
   reinterpret them or change unrelated controls. Preserve established desktop and mobile usability and playable
   screen space; when shared layout or viewport math changes, compare framing and interaction with the pre-task
   baseline and include preservation checks. Automated checks do not constitute owner browser acceptance.
+- Apply the root `AGENTS.md` verification scope and browser boundary to frontend work. Browser automation, Chrome
+  access, and browser-based visual checks require explicit authorization for the current task, including when a
+  development fixture is available.
 
 ## Commands
 ```bash

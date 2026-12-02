@@ -12,4 +12,4 @@
 - [x] Run TypeScript, focused lint, directly relevant tests and strict OpenSpec validation.
 - [x] Compare header padding/row structure and unchanged stage viewport calculations with the pre-task baseline. Browser-rendered fixture capture was unavailable because the in-app browser could not reach localhost.
 - [x] Owner accepts desktop and mobile exit behavior in the browser.
-- [ ] Owner accepts the final dialog presentation on desktop and mobile. Native Chrome inspection expired before a rendered viewport comparison; responsive structure has focused coverage.
+- [x] Owner accepts the final dialog presentation on desktop and mobile. The earlier Codex browser-rendered comparison was not completed; owner browser acceptance supplies the final visual evidence.
