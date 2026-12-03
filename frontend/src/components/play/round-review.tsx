@@ -15,7 +15,7 @@ import { useBeginNextRound } from "@/lib/api/play";
 import { gqlRequest } from "@/lib/api/graphql-client";
 import type { PlayStateQuery } from "@/lib/graphql/generated/graphql";
 import { PlayStateDocument } from "@/lib/graphql/operations";
-import { applySceneFallback, sceneBackdrop } from "@/lib/play/scene";
+import { applyRoundReviewFallback, roundReviewBackdrop } from "@/lib/play/scene";
 
 import styles from "./round-review.module.css";
 
@@ -242,7 +242,7 @@ export function RoundReviewScreen({
       </div>
     );
 
-  const backdrop = sceneBackdrop(review.courseType, review.tournamentName, {
+  const backdrop = roundReviewBackdrop(review.courseType, review.tournamentName, {
     season,
     round: review.completedRound,
   });
@@ -257,6 +257,7 @@ export function RoundReviewScreen({
       aria-label={`${review.tournamentName} round ${review.completedRound} review`}
     >
       <Image
+        key={`${review.tournamentId}-${review.completedRound}`}
         src={backdrop.src}
         alt=""
         fill
@@ -265,7 +266,7 @@ export function RoundReviewScreen({
         className={styles.photo}
         onError={
           backdrop.fallbackSrc
-            ? (event) => applySceneFallback(event.currentTarget, backdrop.fallbackSrc!)
+            ? (event) => applyRoundReviewFallback(event.currentTarget, backdrop)
             : undefined
         }
       />

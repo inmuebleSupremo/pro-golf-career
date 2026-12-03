@@ -22,7 +22,9 @@ const state = vi.hoisted(() => ({
   getReview: vi.fn(),
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: state.push }) }));
-vi.mock("next/image", () => ({ default: () => <span data-testid="scene-image" /> }));
+vi.mock("next/image", () => ({
+  default: ({ src }: { src: string }) => <span data-testid="scene-image" data-src={src} />,
+}));
 vi.mock("@tanstack/react-query", () => ({
   useQueryClient: () => ({ cancelQueries: state.cancelQueries, setQueryData: state.setQueryData }),
 }));
@@ -125,6 +127,13 @@ afterEach(() => {
 });
 
 describe("completed-round review", () => {
+  it("uses the approved family photograph only for the review background", () => {
+    render();
+    expect(host.querySelector('[data-testid="scene-image"]')?.getAttribute("data-src")).toBe(
+      "/scenes/round-review/parkland-woodland.webp",
+    );
+  });
+
   it("uses factual phase, scoring, tie and leader context and includes a separated player row", () => {
     expect(reviewHeadline({ nextRound: 4, remainingRounds: 1 })).toBe("The final round awaits");
     expect(reviewHeadline({ nextRound: 2, remainingRounds: 2 })).toBe("Round 2 awaits");
