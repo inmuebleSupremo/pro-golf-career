@@ -29,7 +29,7 @@ import { useCompleteEvent, usePlayingHole, usePlayState } from "@/lib/api/play";
 
 export function PlayEvent({ id }: { id: string }) {
   const router = useRouter();
-  const { data, isPending, isError, error } = usePlayState(id);
+  const { data, isPending, isError, error, refetch } = usePlayState(id);
   const playerGolferId = usePlayerProfile(id).data?.playerProfile?.golferId ?? null;
 
   const hasPendingEvent = data?.world?.hasPendingEvent ?? false;
@@ -64,6 +64,7 @@ export function PlayEvent({ id }: { id: string }) {
             ? "Loaded careers don't survive a restart. Reopen it from your saves."
             : "Something went wrong. Head back to the career and try again."
         }
+        onRetry={isNotFound(error) ? undefined : () => void refetch()}
       />
     );
   }
@@ -81,7 +82,7 @@ export function PlayEvent({ id }: { id: string }) {
   const backdrop = sceneBackdrop(event?.courseType, event?.name, { season, round: activeRound });
 
   if (data.world.pendingEventPhase === "REVIEW") {
-    return <RoundReviewScreen id={id} season={season} />;
+    return <RoundReviewScreen id={id} season={season} review={data.roundReview ?? null} />;
   }
 
   if (!situation) {
@@ -268,13 +269,14 @@ function ResultSummary({ row, madeCut }: { row: LeaderboardRow; madeCut: boolean
   );
 }
 
-function PlayMessage({ id, title, body }: { id: string; title: string; body: string }) {
+function PlayMessage({ id, title, body, onRetry }: { id: string; title: string; body: string; onRetry?: () => void }) {
   return (
     <div className="flex flex-col items-center gap-4 py-16 text-center">
       <div className="flex flex-col gap-2">
         <p className="text-foreground font-serif text-xl">{title}</p>
         <p className="text-muted-foreground max-w-sm text-sm">{body}</p>
       </div>
+      {onRetry ? <Button variant="secondary" onClick={onRetry}>Retry</Button> : null}
       <Button asChild>
         <Link href={`/career/${id}`}>Back to career</Link>
       </Button>

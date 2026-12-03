@@ -9,17 +9,17 @@ import { useQueryClient } from "@tanstack/react-query";
 import { AudioControls } from "@/components/play/audio-controls";
 import { ExitConfirmationDialog } from "@/components/play/exit-confirmation-dialog";
 import { Button } from "@/components/ui/button";
-import { formatScore } from "@/components/play/play-shared";
+import { formatScore, scoreToneClass } from "@/components/play/play-shared";
 import { useSaveCareer } from "@/lib/api/mutations";
-import { useBeginNextRound, useRoundReview } from "@/lib/api/play";
+import { useBeginNextRound } from "@/lib/api/play";
 import { gqlRequest } from "@/lib/api/graphql-client";
-import type { RoundReviewQuery } from "@/lib/graphql/generated/graphql";
+import type { PlayStateQuery } from "@/lib/graphql/generated/graphql";
 import { PlayStateDocument } from "@/lib/graphql/operations";
 import { applySceneFallback, sceneBackdrop } from "@/lib/play/scene";
 
 import styles from "./round-review.module.css";
 
-type Review = NonNullable<RoundReviewQuery["roundReview"]>;
+type Review = NonNullable<PlayStateQuery["roundReview"]>;
 type ReviewRow = Review["leaderboard"][number];
 type Panel = "scorecard" | "leaderboard" | null;
 
@@ -94,10 +94,17 @@ function BoardRow({ row, player, tied }: { row: ReviewRow; player: boolean; tied
 }
 
 /** The phase owner remains mounted across refresh and restored checkpoints. */
-export function RoundReviewScreen({ id, season }: { id: string; season: number }) {
+export function RoundReviewScreen({
+  id,
+  season,
+  review,
+}: {
+  id: string;
+  season: number;
+  review: Review | null;
+}) {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { data, isPending, isError, refetch } = useRoundReview(id, true);
   const begin = useBeginNextRound(id);
   const save = useSaveCareer(id);
   const [panel, setPanel] = useState<Panel>(null);
@@ -107,7 +114,6 @@ export function RoundReviewScreen({ id, season }: { id: string; season: number }
   const [uncertainBegin, setUncertainBegin] = useState(false);
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
-  const review = data?.roundReview ?? null;
 
   useEffect(() => {
     const previous = document.body.style.overflow;
@@ -117,16 +123,29 @@ export function RoundReviewScreen({ id, season }: { id: string; season: number }
     };
   }, []);
 
+  async function refreshState() {
+    await queryClient.cancelQueries({ queryKey: ["play", id] });
+    const state = await gqlRequest(PlayStateDocument, { id });
+    queryClient.setQueryData(["play", id], state);
+    return state;
+  }
+
+  async function retryReview() {
+    try {
+      const state = await refreshState();
+      if (state.roundReview || state.world?.pendingEventPhase !== "REVIEW")
+        setUncertainBegin(false);
+    } catch {
+      // The visible review error remains; another read requires an explicit player action.
+    }
+  }
+
   async function checkStatus() {
     try {
       // Force a same-session read; a mutation response may have been lost after the server committed it.
-      await queryClient.cancelQueries({ queryKey: ["play", id] });
-      const state = await gqlRequest(PlayStateDocument, { id });
-      queryClient.setQueryData(["play", id], state);
+      const state = await refreshState();
       if (state.world?.pendingEventPhase === "REVIEW") {
-        const fresh = await refetch();
-        if (!fresh.isSuccess || !fresh.data?.roundReview)
-          throw new Error("Review data is unavailable");
+        if (!state.roundReview) throw new Error("Review data is unavailable");
         setBeginMessage(
           "The completed round is still awaiting review. You can try Begin Next Round again.",
         );
@@ -190,17 +209,11 @@ export function RoundReviewScreen({ id, season }: { id: string; season: number }
     }
   }
 
-  if (isPending)
-    return (
-      <div className={styles.loading} role="status">
-        Loading completed round…
-      </div>
-    );
-  if (isError || !review)
+  if (!review)
     return (
       <div className={styles.loading} role="alert">
         Completed-round details are unavailable. Keep this session open and retry.
-        <Button variant="secondary" onClick={() => void refetch()}>
+        <Button variant="secondary" onClick={() => void retryReview()}>
           Retry
         </Button>
         <Button variant="secondary" onClick={() => setConfirmLeave(true)}>
@@ -308,11 +321,15 @@ export function RoundReviewScreen({ id, season }: { id: string; season: number }
               </div>
               <div>
                 <dt>Round {review.completedRound}</dt>
-                <dd>{formatScore(review.roundToPar)}</dd>
+                <dd className={scoreToneClass(review.roundToPar)}>
+                  {formatScore(review.roundToPar)}
+                </dd>
               </div>
               <div>
                 <dt>Tournament</dt>
-                <dd>{formatScore(review.cumulativeToPar)}</dd>
+                <dd className={scoreToneClass(review.cumulativeToPar)}>
+                  {formatScore(review.cumulativeToPar)}
+                </dd>
               </div>
               <div>
                 <dt>Position</dt>
@@ -325,20 +342,26 @@ export function RoundReviewScreen({ id, season }: { id: string; season: number }
                 {review.completedRounds.map((round) => (
                   <div
                     key={round.roundNumber}
-                    className={`${styles.roundCard} ${round.roundNumber === review.completedRound ? styles.latestCard : ""}`}
+                    className={`${styles.roundCard} ${round.roundNumber === review.completedRound ? styles.latestCard : ""} ${round.roundNumber === review.completedRound && round.toPar < 0 ? styles.latestUnderPar : ""} ${round.roundNumber === review.completedRound && round.toPar > 0 ? styles.latestOverPar : ""}`}
                   >
                     <span>R{round.roundNumber}</span>
                     <strong>{round.strokes}</strong>
-                    <em>{formatScore(round.toPar)}</em>
+                    <em className={scoreToneClass(round.toPar)}>{formatScore(round.toPar)}</em>
                   </div>
                 ))}
-                <div
-                  className={styles.roundCard}
-                  aria-label={`Round ${review.nextRound} awaiting play`}
-                >
-                  <span>R{review.nextRound}</span>
-                  <strong>—</strong>
-                </div>
+                {Array.from(
+                  { length: review.remainingRounds },
+                  (_, offset) => review.nextRound + offset,
+                ).map((roundNumber) => (
+                  <div
+                    key={roundNumber}
+                    className={styles.roundCard}
+                    aria-label={`Round ${roundNumber} awaiting play`}
+                  >
+                    <span>R{roundNumber}</span>
+                    <strong>—</strong>
+                  </div>
+                ))}
               </div>
             </section>
           </div>

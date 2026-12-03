@@ -3,7 +3,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { RoundReviewQuery } from "@/lib/graphql/generated/graphql";
+import type { PlayStateQuery } from "@/lib/graphql/generated/graphql";
 import {
   RoundReviewScreen,
   compactReviewRows,
@@ -19,7 +19,6 @@ const state = vi.hoisted(() => ({
   cancelQueries: vi.fn(),
   setQueryData: vi.fn(),
   read: vi.fn(),
-  refetch: vi.fn(),
   getReview: vi.fn(),
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: state.push }) }));
@@ -30,12 +29,6 @@ vi.mock("@tanstack/react-query", () => ({
 vi.mock("@/lib/api/graphql-client", () => ({ gqlRequest: state.read }));
 vi.mock("@/components/play/audio-controls", () => ({ AudioControls: () => <span>Audio</span> }));
 vi.mock("@/lib/api/play", () => ({
-  useRoundReview: () => ({
-    data: { roundReview: state.getReview() },
-    isPending: false,
-    isError: false,
-    refetch: state.refetch,
-  }),
   useBeginNextRound: () => ({ mutateAsync: state.begin, isPending: false }),
 }));
 vi.mock("@/lib/api/mutations", () => ({ useSaveCareer: () => ({ mutateAsync: state.save }) }));
@@ -88,12 +81,12 @@ const review = {
     { position: 4, golfer: { id: "five", name: "Fifth" }, score: -4, roundsPlayed: 1 },
     { position: 6, golfer: { id: "player", name: "Player" }, score: -3, roundsPlayed: 1 },
   ],
-} as unknown as NonNullable<RoundReviewQuery["roundReview"]>;
+} as unknown as NonNullable<PlayStateQuery["roundReview"]>;
 
 let host: HTMLDivElement;
 let root: Root;
 function render() {
-  act(() => root.render(<RoundReviewScreen id="session" season={4} />));
+  act(() => root.render(<RoundReviewScreen id="session" season={4} review={state.getReview()} />));
 }
 function button(name: string): HTMLButtonElement {
   const found = [...host.querySelectorAll("button")].find(
@@ -115,8 +108,7 @@ beforeEach(() => {
   ).IS_REACT_ACT_ENVIRONMENT = true;
   for (const mock of Object.values(state)) mock.mockReset();
   state.getReview.mockReturnValue(review);
-  state.refetch.mockResolvedValue({ data: { roundReview: review }, isSuccess: true });
-  state.read.mockResolvedValue({ world: { pendingEventPhase: "REVIEW" } });
+  state.read.mockResolvedValue({ world: { pendingEventPhase: "REVIEW" }, roundReview: review });
   state.cancelQueries.mockResolvedValue(undefined);
   state.begin.mockResolvedValue({
     beginNextRound: { outcome: "BEGUN", status: { pendingEventPhase: "ROUND" } },
@@ -167,6 +159,38 @@ describe("completed-round review", () => {
     expect(host.querySelector("dialog")?.textContent).toContain("T2");
     expect(host.querySelector("dialog")?.querySelectorAll("li")).toHaveLength(6);
     expect(state.begin).not.toHaveBeenCalled();
+  });
+
+  it("shows every regulation round in the actual event format and uses over-par score colours", () => {
+    state.getReview.mockReturnValue({
+      ...review,
+      completedRound: 2,
+      nextRound: 3,
+      remainingRounds: 2,
+      roundToPar: 5,
+      cumulativeToPar: 2,
+      completedRounds: [
+        ...review.completedRounds,
+        { ...review.completedRounds[0], roundNumber: 2, strokes: 77, toPar: 5 },
+      ],
+    });
+    render();
+    const history = host.querySelector('[aria-label="Your completed rounds"]')!;
+    expect(history.textContent).toContain("R1");
+    expect(history.textContent).toContain("R2");
+    expect(history.textContent).toContain("R3");
+    expect(history.textContent).toContain("R4");
+    expect(history.querySelectorAll('[aria-label$="awaiting play"]')).toHaveLength(2);
+    expect(host.querySelectorAll("dl dd.text-destructive")).toHaveLength(2);
+    expect(history.querySelector("em.text-destructive")?.textContent).toBe("+5");
+  });
+
+  it("does not invent extra rounds for a two-round event", () => {
+    state.getReview.mockReturnValue({ ...review, formatRounds: 2, remainingRounds: 1 });
+    render();
+    const history = host.querySelector('[aria-label="Your completed rounds"]')!;
+    expect(history.querySelectorAll('[aria-label$="awaiting play"]')).toHaveLength(1);
+    expect(history.textContent).not.toContain("R3");
   });
 
   it("sends the exact review identity and reconciles an uncertain Begin response", async () => {

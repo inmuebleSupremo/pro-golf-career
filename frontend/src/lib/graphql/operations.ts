@@ -925,6 +925,15 @@ export const PlayStateDocument = graphql(`
         strokes
       }
     }
+    roundReview(id: $id) {
+      tournamentId catalogueId tournamentName location tourTier prestige
+      courseType hostName hostRegion formatRounds formatHasCut
+      completedRound nextRound remainingRounds holesInNextRound totalRemainingHoles
+      standingsLabel playerGolferId roundStrokes roundToPar cumulativeToPar
+      position tiedPosition strokesBehind leadMargin cutStatus checkpointState
+      completedRounds { roundNumber strokes toPar holes { holeNumber par strokes } }
+      leaderboard { position golfer { id name } score roundsPlayed }
+    }
   }
 `);
 
