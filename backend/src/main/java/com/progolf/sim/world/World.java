@@ -190,7 +190,6 @@ public final class World {
     private final List<EquipmentDeal> playerPendingEquipmentDeals = new ArrayList<>();
     private EquipmentDeal playerActiveEquipmentDeal;
     private PendingPlayerEvent pendingEvent; // non-null = the week is paused awaiting the player's event
-    private boolean roundReviewEnabledForNewEvents; // temporary integration gate until the review UI is ready
     // Golfers already committed to an event this week — a golfer plays at most one event per week, so a
     // major's cross-tour field excludes them from concurrent tour events (spec: event-prestige).
     private final Set<String> committedThisWeek = new LinkedHashSet<>();
@@ -467,12 +466,6 @@ public final class World {
         }
     }
 
-    /** A temporary test/integration seam; the normal World route remains unchanged until Slice 3. */
-    public void enableRoundReviewForNewEvents() {
-        if (pendingEvent != null) throw new IllegalStateException("cannot change review routing during an event");
-        roundReviewEnabledForNewEvents = true;
-    }
-
     private void restoreReviewCheckpoint(WorldSnapshot.ReviewCheckpoint review) {
         if (playerControl == null || review.playerEvent() == null || review.tournament() == null
                 || review.playerEvent().identity() == null
@@ -506,7 +499,6 @@ public final class World {
                 review.tournamentId(), review.playerEvent());
         committedThisWeek.addAll(review.committedThisWeek());
         pendingEvent = new PendingPlayerEvent(playable, built, new ArrayList<>(weekEvents), review.weekCursor());
-        roundReviewEnabledForNewEvents = true;
     }
 
     /** Recreates pinned venue/format/weather and the confirmed field without entry or preparation side effects. */
@@ -1040,7 +1032,7 @@ public final class World {
                             () -> new PlayableEvent(built.tournament(),
                                     golfers.get(playerControl.golferId()), built.playerFieldIndex(),
                                     built.course(), built.weather(), masterSeed, built.season(), event.tournamentId(),
-                                    roundReviewEnabledForNewEvents));
+                                    true));
                     pendingEvent = new PendingPlayerEvent(playable, built, weekEvents, i);
                     return; // pause the week until the player's event completes
                 }

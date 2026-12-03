@@ -31,9 +31,10 @@ function describeSaveError(error: unknown): SaveError {
 }
 
 /** Account exits are kept separate from the career destination list. */
-export function CareerAccountMenu({ id, hasPendingEvent, statusReady, statusError = false }: {
+export function CareerAccountMenu({ id, hasPendingEvent, pendingEventPhase, statusReady, statusError = false }: {
   id: string;
   hasPendingEvent: boolean;
+  pendingEventPhase?: string | null;
   statusReady: boolean;
   statusError?: boolean;
 }) {
@@ -55,7 +56,7 @@ export function CareerAccountMenu({ id, hasPendingEvent, statusReady, statusErro
   const [exiting, setExiting] = useState(false);
   const activeWork = mutationsInFlight > 0 || foreground.hasPendingForegroundOperation;
   const busy = saving || exiting || activeWork;
-  const pendingSave = hasPendingEvent || saveError?.kind === "pending";
+  const pendingSave = (hasPendingEvent && pendingEventPhase !== "REVIEW") || saveError?.kind === "pending";
   const canSave = statusReady && !pendingSave && saveError?.kind !== "conflict" && !busy;
 
   useEffect(() => {

@@ -25,8 +25,9 @@ vi.mock("@/lib/api/mutations", () => ({ useSaveCareer: () => ({ mutateAsync: sta
 let host: HTMLDivElement;
 let root: Root;
 
-function render(props: { hasPendingEvent?: boolean; statusReady?: boolean } = {}) {
+function render(props: { hasPendingEvent?: boolean; pendingEventPhase?: string; statusReady?: boolean } = {}) {
   act(() => root.render(<CareerAccountMenu id="session-one" hasPendingEvent={props.hasPendingEvent ?? false}
+    pendingEventPhase={props.pendingEventPhase}
     statusReady={props.statusReady ?? true} />));
 }
 
@@ -185,6 +186,17 @@ describe("career account exits", () => {
     expect(state.save).not.toHaveBeenCalled();
     click("Cancel");
     expect(state.push).not.toHaveBeenCalled();
+  });
+
+  it("permits an explicit named save at the completed-round review checkpoint", async () => {
+    state.save.mockResolvedValue({ saveId: "career-one", savedAt: "now" });
+    render({ hasPendingEvent: true, pendingEventPhase: "REVIEW" });
+    openExit();
+    expect(button("Save & Return").disabled).toBe(false);
+    click("Save & Return");
+    await settle();
+    expect(state.save).toHaveBeenCalledTimes(1);
+    expect(state.push).toHaveBeenCalledWith("/saves");
   });
 
   it("handles a pending-event rejection from the backend without exiting", async () => {

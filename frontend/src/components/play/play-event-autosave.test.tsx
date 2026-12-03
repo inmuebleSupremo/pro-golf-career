@@ -14,6 +14,7 @@ const state = vi.hoisted(() => ({
   refresh: vi.fn(),
   request: vi.fn(),
   completing: false,
+  phase: "DONE",
 }));
 
 vi.mock("next/image", () => ({ default: () => <div aria-hidden="true" /> }));
@@ -25,9 +26,10 @@ vi.mock("@/lib/api/graphql-client", async (importOriginal) => ({
   gqlRequest: state.request,
 }));
 vi.mock("@/lib/api/queries", () => ({ usePlayerProfile: () => ({ data: null }) }));
+vi.mock("@/components/play/round-review", () => ({ RoundReviewScreen: () => <div data-testid="round-review">Review</div> }));
 vi.mock("@/lib/api/play", () => ({
   usePlayState: () => ({ data: {
-    world: { season: 1, week: 1, hasPendingEvent: true, courseGeneratorVersion: 5 },
+    world: { season: 1, week: 1, hasPendingEvent: true, pendingEventPhase: state.phase, courseGeneratorVersion: 5 },
     currentSituation: null, currentEvent: null, eventLeaderboard: [], playerScorecard: null,
     playerPressure: null, playerMadeCut: null,
   }, isPending: false, isError: false, error: null }),
@@ -61,6 +63,7 @@ beforeEach(() => {
   state.refresh.mockReset();
   state.request.mockReset();
   state.completing = false;
+  state.phase = "DONE";
   client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   host = document.createElement("div");
   document.body.append(host);
@@ -122,4 +125,11 @@ it("checks a lost completion response without resubmitting and hands off with au
   expect(state.complete).toHaveBeenCalledTimes(1);
   await act(async () => { button("Open Career Hub").click(); await Promise.resolve(); });
   expect(state.push).toHaveBeenCalledExactlyOnceWith("/career/career-session");
+});
+
+it("routes an authoritative review phase to the immersive review rather than Finish Event", () => {
+  state.phase = "REVIEW";
+  render();
+  expect(host.querySelector('[data-testid="round-review"]')).not.toBeNull();
+  expect(host.textContent).not.toContain("Finish event");
 });

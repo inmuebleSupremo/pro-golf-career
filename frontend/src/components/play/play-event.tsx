@@ -12,6 +12,7 @@ import { applySceneFallback, sceneBackdrop, type SceneBackdrop } from "@/lib/pla
 import type { HoleGeom } from "@/lib/play/hole-geometry";
 import { tournamentPresentationHole } from "@/lib/play/play-presentation";
 import { PlayMode } from "@/components/play/play-mode";
+import { RoundReviewScreen } from "@/components/play/round-review";
 import { FinishEventRecoveryPanel, useFinishEventRecovery } from "@/components/play/finish-event-recovery";
 import {
   formatScore,
@@ -78,6 +79,10 @@ export function PlayEvent({ id }: { id: string }) {
   const activeRound =
     scorecard?.roundNumber ?? Math.max(1, ...leaderboard.map((row) => row.roundsPlayed));
   const backdrop = sceneBackdrop(event?.courseType, event?.name, { season, round: activeRound });
+
+  if (data.world.pendingEventPhase === "REVIEW") {
+    return <RoundReviewScreen id={id} season={season} />;
+  }
 
   if (!situation) {
     return (

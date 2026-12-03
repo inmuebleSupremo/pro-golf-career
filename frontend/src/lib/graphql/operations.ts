@@ -108,6 +108,7 @@ export const CareerOverviewDocument = graphql(`
       activePopulation
       hasPendingEvent
       pendingEventFinished
+      pendingEventPhase
       courseGeneratorVersion
     }
     currentEvent(id: $id) {
@@ -927,7 +928,7 @@ export const PlayStateDocument = graphql(`
   }
 `);
 
-/** Completed-round facts for the future immersive review; null outside REVIEW. */
+/** Completed-round facts for the immersive review; null outside REVIEW. */
 export const RoundReviewDocument = graphql(`
   query RoundReview($id: ID!) {
     roundReview(id: $id) {
@@ -1189,7 +1190,7 @@ export const SimEventDocument = graphql(`
   }
 `);
 
-/** Guarded review progression; frontend integration follows after checkpoint and presentation acceptance. */
+/** Guarded progression from the authoritative review identity. */
 export const BeginNextRoundDocument = graphql(`
   mutation BeginNextRound($id: ID!, $expectedTournamentId: Long!, $expectedCompletedRound: Int!) {
     beginNextRound(id: $id, expectedTournamentId: $expectedTournamentId,

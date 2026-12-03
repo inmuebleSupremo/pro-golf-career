@@ -48,7 +48,6 @@ class WorldServiceRoundReviewCheckpointTest {
         service.createPlayer(OWNER, session.id(), "Review", "Golfer", Nationality.GBR, 19,
                 Archetype.POWER_HITTER);
         service.save(OWNER, session.id(), SAVE);
-        session.world().enableRoundReviewForNewEvents();
         int weeks = 0;
         while (!service.hasPendingEvent(OWNER, session.id()) && weeks++ < 40) {
             service.advanceWeek(OWNER, session.id());

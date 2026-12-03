@@ -93,6 +93,7 @@ export function IdentityStrip({ id }: { id: string }) {
       <CareerAccountMenu
         id={id}
         hasPendingEvent={Boolean(world?.hasPendingEvent)}
+        pendingEventPhase={world?.pendingEventPhase}
         statusReady={Boolean(world)}
         statusError={careerOverview.isError}
       />

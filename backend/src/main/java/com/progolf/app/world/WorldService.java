@@ -1359,7 +1359,7 @@ public class WorldService {
         }
     }
 
-    /** Internal session-owned progression seam; GraphQL review routing is added with the review contract. */
+    /** Session-owned progression status used by the guarded review mutation and focused service checks. */
     public PlayableEvent.ProgressStatus eventProgressStatus(String ownerId, String sessionId) {
         return playerEvent(ownerId, sessionId).progressStatus();
     }

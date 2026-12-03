@@ -8,12 +8,14 @@ import {
   AdvanceSeasonDocument,
   SeasonAdvanceOperationDocument,
   AdvanceWeekDocument,
+  BeginNextRoundDocument,
   CompleteEventDocument,
   PlayingHoleDocument,
   PlayPuttDocument,
   PlayPhysicalPuttDocument,
   PlayShotDocument,
   PlayStateDocument,
+  RoundReviewDocument,
   SimEventDocument,
   SimHoleDocument,
   SimRoundDocument,
@@ -27,6 +29,34 @@ export function usePlayState(id: string) {
     queryFn: () => gqlRequest(PlayStateDocument, { id }),
     networkMode: "always",
     retry: false,
+  });
+}
+
+/** Completed field-round facts are read only while the authoritative phase is REVIEW. */
+export function useRoundReview(id: string, enabled: boolean) {
+  return useQuery({
+    queryKey: ["roundReview", id],
+    queryFn: () => gqlRequest(RoundReviewDocument, { id }),
+    enabled,
+    networkMode: "always",
+    retry: false,
+  });
+}
+
+export function useBeginNextRound(id: string) {
+  const invalidate = useInvalidatePlay(id);
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (expected: { tournamentId: string; completedRound: number }) =>
+      gqlRequest(BeginNextRoundDocument, {
+        id, expectedTournamentId: expected.tournamentId,
+        expectedCompletedRound: expected.completedRound,
+      }),
+    networkMode: "always",
+    onSuccess: () => {
+      invalidate();
+      queryClient.invalidateQueries({ queryKey: ["roundReview", id] });
+    },
   });
 }
 
