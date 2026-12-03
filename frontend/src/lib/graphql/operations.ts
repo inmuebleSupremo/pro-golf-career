@@ -108,6 +108,7 @@ export const CareerOverviewDocument = graphql(`
       activePopulation
       hasPendingEvent
       pendingEventFinished
+      pendingEventPhase
       courseGeneratorVersion
     }
     currentEvent(id: $id) {
@@ -861,6 +862,9 @@ export const PlayStateDocument = graphql(`
       id
       season
       week
+      pendingEventPhase
+      lastConfirmedReviewTournamentId
+      lastConfirmedReviewRound
       hasPendingEvent
       courseGeneratorVersion
     }
@@ -920,6 +924,31 @@ export const PlayStateDocument = graphql(`
         par
         strokes
       }
+    }
+    roundReview(id: $id) {
+      tournamentId catalogueId tournamentName location tourTier prestige
+      courseType hostName hostRegion formatRounds formatHasCut
+      completedRound nextRound remainingRounds holesInNextRound totalRemainingHoles
+      standingsLabel playerGolferId roundStrokes roundToPar cumulativeToPar
+      position tiedPosition strokesBehind leadMargin cutStatus checkpointState
+      completedRounds { roundNumber strokes toPar holes { holeNumber par strokes } }
+      leaderboard { position golfer { id name } score roundsPlayed }
+    }
+  }
+`);
+
+/** Completed-round facts for the immersive review; null outside REVIEW. */
+export const RoundReviewDocument = graphql(`
+  query RoundReview($id: ID!) {
+    roundReview(id: $id) {
+      tournamentId catalogueId tournamentName location tourTier prestige
+      courseType hostName hostRegion formatRounds formatHasCut
+      completedRound nextRound remainingRounds holesInNextRound totalRemainingHoles
+      standingsLabel playerGolferId roundStrokes roundToPar cumulativeToPar
+      position tiedPosition strokesBehind leadMargin cutStatus
+      checkpointState
+      completedRounds { roundNumber strokes toPar holes { holeNumber par strokes } }
+      leaderboard { position golfer { id name } score roundsPlayed }
     }
   }
 `);
@@ -1167,6 +1196,18 @@ export const SimRoundDocument = graphql(`
 export const SimEventDocument = graphql(`
   mutation SimEvent($id: ID!) {
     simEvent(id: $id)
+  }
+`);
+
+/** Guarded progression from the authoritative review identity. */
+export const BeginNextRoundDocument = graphql(`
+  mutation BeginNextRound($id: ID!, $expectedTournamentId: Long!, $expectedCompletedRound: Int!) {
+    beginNextRound(id: $id, expectedTournamentId: $expectedTournamentId,
+                   expectedCompletedRound: $expectedCompletedRound) {
+      outcome
+      status { id season week hasPendingEvent pendingEventFinished pendingEventPhase
+               lastConfirmedReviewTournamentId lastConfirmedReviewRound }
+    }
   }
 `);
 

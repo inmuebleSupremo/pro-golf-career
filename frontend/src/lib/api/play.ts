@@ -8,6 +8,7 @@ import {
   AdvanceSeasonDocument,
   SeasonAdvanceOperationDocument,
   AdvanceWeekDocument,
+  BeginNextRoundDocument,
   CompleteEventDocument,
   PlayingHoleDocument,
   PlayPuttDocument,
@@ -27,6 +28,19 @@ export function usePlayState(id: string) {
     queryFn: () => gqlRequest(PlayStateDocument, { id }),
     networkMode: "always",
     retry: false,
+  });
+}
+
+export function useBeginNextRound(id: string) {
+  const invalidate = useInvalidatePlay(id);
+  return useMutation({
+    mutationFn: (expected: { tournamentId: string; completedRound: number }) =>
+      gqlRequest(BeginNextRoundDocument, {
+        id, expectedTournamentId: expected.tournamentId,
+        expectedCompletedRound: expected.completedRound,
+      }),
+    networkMode: "always",
+    onSuccess: invalidate,
   });
 }
 

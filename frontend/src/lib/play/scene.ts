@@ -7,7 +7,8 @@
  * round so repeated appearances retain their identity while still gaining visual variety.
  */
 
-export type Scene = "parkland" | "links" | "desert" | "tropical" | "mountain" | "coastal" | "heathland";
+export type Scene =
+  "parkland" | "links" | "desert" | "tropical" | "mountain" | "coastal" | "heathland";
 
 /** The photographs available for each scene, relative to /public/scenes. All are square. */
 const SCENE_IMAGES: Record<Scene, readonly string[]> = {
@@ -121,6 +122,16 @@ function hash(key: string): number {
 
 export type SceneBackdrop = { scene: Scene; src: string; fallbackSrc?: string };
 
+export type RoundReviewBackdrop = SceneBackdrop & { finalFallbackSrc?: string };
+
+/** Owner-approved wide photographs used only at the completed-round review milestone. */
+const ROUND_REVIEW_IMAGES: Partial<Record<Scene, string>> = {
+  parkland: "parkland-woodland.webp",
+  links: "links.webp",
+  heathland: "heathland.webp",
+  desert: "desert.webp",
+};
+
 export type BackdropRotation = { season?: number | null; round?: number | null };
 
 function imagePath(image: string): string {
@@ -162,4 +173,46 @@ export function sceneBackdrop(
 
   const majorImage = majorPool[(hash(seed ?? scene) + rotationOffset(rotation)) % majorPool.length];
   return { scene, src: imagePath(majorImage), fallbackSrc: imagePath(sceneImage) };
+}
+
+/** Prefer the approved wide family photo; retain the event's existing major/scene fallback chain. */
+export function roundReviewBackdrop(
+  courseType?: string | null,
+  seed?: string | null,
+  rotation: BackdropRotation = {},
+): RoundReviewBackdrop {
+  const existing = sceneBackdrop(courseType, seed, rotation);
+  // An absent or historical token must keep its established selection, rather than assume Parkland.
+  if (
+    !(["PARKLAND", "WOODLAND", "LINKS", "HEATHLAND", "DESERT"] as const).some(
+      (family) => family === (courseType ?? "").toUpperCase(),
+    )
+  )
+    return existing;
+  const premium = ROUND_REVIEW_IMAGES[existing.scene];
+  if (!premium) return existing;
+  return {
+    scene: existing.scene,
+    src: `/scenes/round-review/${premium}`,
+    fallbackSrc: existing.src,
+    finalFallbackSrc: existing.fallbackSrc,
+  };
+}
+
+/** Advance a review image through its existing major/scene fallbacks at most once each. */
+export function applyRoundReviewFallback(
+  image: HTMLImageElement,
+  backdrop: RoundReviewBackdrop,
+): void {
+  const stage = image.dataset.roundReviewFallbackStage;
+  const next =
+    stage === undefined
+      ? backdrop.fallbackSrc
+      : stage === "1"
+        ? backdrop.finalFallbackSrc
+        : undefined;
+  if (!next) return;
+  image.dataset.roundReviewFallbackStage = stage === undefined ? "1" : "2";
+  image.removeAttribute("srcset");
+  image.src = next;
 }

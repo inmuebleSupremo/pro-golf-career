@@ -82,4 +82,11 @@ final class CompetitorStanding {
     void withdraw() {
         this.withdrawn = true;
     }
+
+    void restoreReview(List<Integer> scores, ShotStatLine stats, boolean madeCut, boolean withdrawn) {
+        roundScores.addAll(scores);
+        shotStats = stats;
+        this.madeCut = madeCut;
+        this.withdrawn = withdrawn;
+    }
 }

@@ -23,6 +23,7 @@ import com.progolf.app.api.dto.NewsItemDto;
 import com.progolf.app.api.dto.CalendarEntryDto;
 import com.progolf.app.api.dto.CareerRecordsDto;
 import com.progolf.app.api.dto.RoundScorecardDto;
+import com.progolf.app.api.dto.RoundReviewDto;
 import com.progolf.app.api.dto.SeasonStatDto;
 import com.progolf.app.api.dto.ShotSituationDto;
 import com.progolf.app.api.dto.SponsorshipOfferDto;
@@ -306,6 +307,11 @@ public class WorldQueryController {
         // the service returns null, which maps to a null situation rather than being mapped as a shot.
         var situation = worldService.currentSituation(owner, id);
         return situation == null ? null : ApiMapper.situation(situation);
+    }
+
+    @QueryMapping
+    public RoundReviewDto roundReview(@Argument String id) {
+        return worldService.roundReview(AuthenticatedUser.requireId(), id);
     }
 
     @QueryMapping

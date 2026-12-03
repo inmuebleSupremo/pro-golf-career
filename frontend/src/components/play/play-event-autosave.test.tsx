@@ -14,6 +14,10 @@ const state = vi.hoisted(() => ({
   refresh: vi.fn(),
   request: vi.fn(),
   completing: false,
+  phase: "DONE",
+  reviewRound: null as number | null,
+  playError: false,
+  refetch: vi.fn(),
 }));
 
 vi.mock("next/image", () => ({ default: () => <div aria-hidden="true" /> }));
@@ -25,12 +29,16 @@ vi.mock("@/lib/api/graphql-client", async (importOriginal) => ({
   gqlRequest: state.request,
 }));
 vi.mock("@/lib/api/queries", () => ({ usePlayerProfile: () => ({ data: null }) }));
+vi.mock("@/components/play/round-review", () => ({ RoundReviewScreen: ({ review }: {
+  review: { completedRound: number } | null }) => <div data-testid="round-review">Review R{review?.completedRound ?? "?"}</div> }));
 vi.mock("@/lib/api/play", () => ({
   usePlayState: () => ({ data: {
-    world: { season: 1, week: 1, hasPendingEvent: true, courseGeneratorVersion: 5 },
+    world: { season: 1, week: 1, hasPendingEvent: true, pendingEventPhase: state.phase, courseGeneratorVersion: 5 },
     currentSituation: null, currentEvent: null, eventLeaderboard: [], playerScorecard: null,
     playerPressure: null, playerMadeCut: null,
-  }, isPending: false, isError: false, error: null }),
+    roundReview: state.reviewRound ? { completedRound: state.reviewRound } : null,
+  }, isPending: false, isError: state.playError, error: state.playError ? new Error("Temporary read failure") : null,
+    refetch: state.refetch }),
   usePlayingHole: () => ({ data: { playingHole: null } }),
   useCompleteEvent: () => ({ mutateAsync: state.complete, isPending: state.completing }),
 }));
@@ -61,6 +69,10 @@ beforeEach(() => {
   state.refresh.mockReset();
   state.request.mockReset();
   state.completing = false;
+  state.phase = "DONE";
+  state.reviewRound = null;
+  state.playError = false;
+  state.refetch.mockReset();
   client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   host = document.createElement("div");
   document.body.append(host);
@@ -122,4 +134,20 @@ it("checks a lost completion response without resubmitting and hands off with au
   expect(state.complete).toHaveBeenCalledTimes(1);
   await act(async () => { button("Open Career Hub").click(); await Promise.resolve(); });
   expect(state.push).toHaveBeenCalledExactlyOnceWith("/career/career-session");
+});
+
+it("routes an authoritative review phase to the immersive review rather than Finish Event", () => {
+  state.phase = "REVIEW";
+  state.reviewRound = 2;
+  render();
+  expect(host.querySelector('[data-testid="round-review"]')?.textContent).toBe("Review R2");
+  expect(host.textContent).not.toContain("Finish event");
+});
+
+it("keeps a manual Retry when the coherent play-state read fails", () => {
+  state.playError = true;
+  render();
+  expect(state.refetch).not.toHaveBeenCalled();
+  button("Retry").click();
+  expect(state.refetch).toHaveBeenCalledTimes(1);
 });

@@ -13,6 +13,9 @@ import com.progolf.sim.player.ProfessionalGolfer;
 import com.progolf.sim.population.PopulationGenerator;
 import com.progolf.sim.putt.PuttingPolicy;
 import com.progolf.sim.shot.PuttIntent;
+import com.progolf.sim.shot.Club;
+import com.progolf.sim.shot.ShotDecision;
+import com.progolf.sim.shot.Strategy;
 import com.progolf.sim.tournament.EntryRequirements;
 import com.progolf.sim.tournament.EventPrestige;
 import com.progolf.sim.tournament.PrizeStructure;
@@ -79,6 +82,138 @@ class PlayableEventTest {
             assertThat(a.prize()).as("finisher %d prize", i).isEqualTo(e.prize());
             assertThat(a.shotStats()).as("finisher %d shot stats", i).isEqualTo(e.shotStats());
         }
+    }
+
+    private static PlayableEvent reviewEvent(int playerIndex, TournamentFormat format) {
+        Course course = course();
+        List<ProfessionalGolfer> field = field();
+        TournamentDefinition definition = new TournamentDefinition("Review Event", course, Tier.STANDARD,
+                new EntryRequirements(FIELD_SIZE, true), PrizeStructure.standard(), format,
+                LocalDate.of(2026, 6, 1), WORLD, SEASON, TOURN);
+        Tournament tournament = confirmed(definition, TournamentWeather.calm(), field);
+        tournament.designateInteractiveCompetitor(playerIndex);
+        return new PlayableEvent(tournament, field.get(playerIndex), playerIndex, course,
+                TournamentWeather.calm(), WORLD, SEASON, TOURN, true);
+    }
+
+    @Test
+    void manuallyStartedRoundAndSimHoleStopAtGuardedReview() {
+        PlayableEvent event = reviewEvent(0, TournamentFormat.noCut());
+        event.playShot(ShotDecision.straight(Club.DRIVER, 280, Strategy.BALANCED));
+        while (event.phase() == PlayableEvent.Phase.ROUND && event.situation().holeNumber() < 18) {
+            event.simHole();
+        }
+        while (event.phase() == PlayableEvent.Phase.ROUND) {
+            double distance = event.situation().distanceToPin();
+            Club club = distance > 260 ? Club.DRIVER : distance > 180 ? Club.FAIRWAY_WOOD
+                    : distance > 110 ? Club.IRON : distance > 20 ? Club.WEDGE : Club.PUTTER;
+            event.playShot(ShotDecision.straight(club, Math.min(distance, club.baseDistance()), Strategy.BALANCED));
+        }
+
+        var firstReview = new PlayableEvent.ReviewIdentity(TOURN, 1);
+        assertThat(event.phase()).isEqualTo(PlayableEvent.Phase.REVIEW);
+        assertThat(event.reviewIdentity()).isEqualTo(firstReview);
+        assertThat(event.cutStatus()).isEqualTo(com.progolf.sim.tournament.Tournament.CutStatus.NOT_APPLICABLE);
+        assertThat(event.progressStatus()).isEqualTo(
+                new PlayableEvent.ProgressStatus(PlayableEvent.Phase.REVIEW, 1, firstReview));
+        assertThat(event.currentRoundNumber()).isEqualTo(1);
+        assertThat(event.playerRounds()).hasSize(1);
+        assertThat(event.currentScorecard()).isNull();
+        assertThat(event.leaderboard()).allMatch(entry -> entry.roundsPlayed() == 1);
+        assertThatThrownBy(event::situation).isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(event::simShot).isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(event::simHole).isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(event::simRound).isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> event.playShot(ShotDecision.straight(Club.IRON, 180, Strategy.BALANCED)))
+                .isInstanceOf(IllegalStateException.class);
+        assertThat(event.playerRounds()).hasSize(1);
+        assertThat(event.leaderboard()).allMatch(entry -> entry.roundsPlayed() == 1);
+
+        assertThat(event.beginNextRound(new PlayableEvent.ReviewIdentity(TOURN + 1, 1)))
+                .isEqualTo(PlayableEvent.BeginResult.STALE);
+        assertThat(event.beginNextRound(firstReview)).isEqualTo(PlayableEvent.BeginResult.BEGUN);
+        assertThat(event.phase()).isEqualTo(PlayableEvent.Phase.ROUND);
+        assertThat(event.currentRoundNumber()).isEqualTo(2);
+        assertThat(event.progressStatus()).isEqualTo(
+                new PlayableEvent.ProgressStatus(PlayableEvent.Phase.ROUND, 2, null));
+        assertThat(event.situation().holeNumber()).isEqualTo(1);
+        assertThat(event.beginNextRound(firstReview)).isEqualTo(PlayableEvent.BeginResult.ALREADY_BEGUN);
+        assertThat(event.playerRounds()).hasSize(1);
+        assertThat(event.leaderboard()).allMatch(entry -> entry.roundsPlayed() == 1);
+
+        event.simRound();
+        assertThat(event.reviewIdentity()).isEqualTo(new PlayableEvent.ReviewIdentity(TOURN, 2));
+        assertThat(event.beginNextRound(firstReview)).isEqualTo(PlayableEvent.BeginResult.STALE);
+        assertThat(event.leaderboard()).allMatch(entry -> entry.roundsPlayed() == 2);
+    }
+
+    @Test
+    void simHoleCanFinishTheRoundAtTheSameReviewBoundary() {
+        PlayableEvent event = reviewEvent(0, TournamentFormat.noCut());
+        while (event.phase() == PlayableEvent.Phase.ROUND) {
+            event.simHole();
+        }
+        assertThat(event.phase()).isEqualTo(PlayableEvent.Phase.REVIEW);
+        assertThat(event.reviewIdentity()).isEqualTo(new PlayableEvent.ReviewIdentity(TOURN, 1));
+        assertThat(event.playerRounds()).hasSize(1);
+    }
+
+    @Test
+    void simEventBypassesReviewAndPreservesAutomaticResult() {
+        Course course = course();
+        List<ProfessionalGolfer> field = field();
+        TournamentWeather weather = TournamentWeather.calm();
+        TournamentResult automatic = confirmed(def(course), weather, field).playToCompletion();
+        Tournament interactive = confirmed(def(course), weather, field);
+        interactive.designateInteractiveCompetitor(0);
+        PlayableEvent event = new PlayableEvent(interactive, field.getFirst(), 0, course, weather,
+                WORLD, SEASON, TOURN, true);
+        event.simRound();
+        assertThat(event.phase()).isEqualTo(PlayableEvent.Phase.REVIEW);
+        event.simEvent();
+        assertThat(event.isComplete()).isTrue();
+        assertThat(event.playerRounds()).hasSize(4);
+        assertSameResult(automatic, event.result());
+    }
+
+    @Test
+    void madeCutReviewAndFinalRoundKeepTheirExistingTournamentRoutes() {
+        PlayableEvent event = reviewEvent(0, TournamentFormat.standard());
+        for (int round = 1; round <= 3; round++) {
+            event.simRound();
+            assertThat(event.phase()).isEqualTo(PlayableEvent.Phase.REVIEW);
+            assertThat(event.reviewIdentity()).isEqualTo(new PlayableEvent.ReviewIdentity(TOURN, round));
+            if (round == 2) assertThat(event.playerMadeCut()).isTrue();
+            assertThat(event.beginNextRound(event.reviewIdentity())).isEqualTo(PlayableEvent.BeginResult.BEGUN);
+        }
+        event.simRound();
+        assertThat(event.phase()).isIn(PlayableEvent.Phase.PLAYOFF, PlayableEvent.Phase.DONE);
+        assertThat(event.reviewIdentity()).isNull();
+        event.simEvent();
+        assertThat(event.isComplete()).isTrue();
+        assertThat(event.playerRounds()).hasSize(4);
+    }
+
+    @Test
+    void missedCutConcludesWithoutAnotherReview() {
+        Course course = course();
+        List<ProfessionalGolfer> field = field();
+        TournamentDefinition narrowCut = new TournamentDefinition("Narrow Cut", course, Tier.STANDARD,
+                new EntryRequirements(FIELD_SIZE, true), PrizeStructure.standard(),
+                new TournamentFormat(4, true, 1), LocalDate.of(2026, 6, 1), WORLD, SEASON, TOURN);
+        Tournament tournament = confirmed(narrowCut, TournamentWeather.calm(), field);
+        int playerIndex = FIELD_SIZE - 1;
+        tournament.designateInteractiveCompetitor(playerIndex);
+        PlayableEvent event = new PlayableEvent(tournament, field.get(playerIndex), playerIndex, course,
+                TournamentWeather.calm(), WORLD, SEASON, TOURN, true);
+        event.simRound();
+        assertThat(event.beginNextRound(new PlayableEvent.ReviewIdentity(TOURN, 1)))
+                .isEqualTo(PlayableEvent.BeginResult.BEGUN);
+        event.simRound();
+        assertThat(event.playerMadeCut()).isFalse();
+        assertThat(event.phase()).isEqualTo(PlayableEvent.Phase.DONE);
+        assertThat(event.reviewIdentity()).isNull();
+        assertThat(event.playerRounds()).hasSize(2);
     }
 
     @Test
