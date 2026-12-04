@@ -40,23 +40,78 @@ it("calculates four, five and six week rows from each month rather than forcing 
   expect(monthGridRows(2025, 5)).toBe(6);
 });
 
-it("uses backend annual dates across the actual season months", () => {
-  (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+it("keeps independent entry status beside a compact catalogue emblem", () => {
+  (
+    globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }
+  ).IS_REACT_ACT_ENVIRONMENT = true;
   const host = document.createElement("div");
   document.body.append(host);
   const root = createRoot(host);
-  act(() => root.render(
-    <SeasonCalendar id="annual" entries={[entry(1, { date: "2026-01-15", name: "Baja Peninsula Open" })]}
-      currentWeek={1} currentDate="2026-01-15" season={1} playedCount={0} />,
-  ));
+  act(() =>
+    root.render(
+      <SeasonCalendar
+        id="career"
+        entries={[
+          entry(1, {
+            date: "2026-01-15",
+            name: "Baja Peninsula Open",
+            catalogueId: "pro-baja-peninsula",
+            entered: true,
+          }),
+        ]}
+        currentWeek={1}
+        currentDate="2026-01-15"
+        season={1}
+        playedCount={0}
+      />,
+    ),
+  );
+  const cards = host.querySelectorAll('button[aria-label="Skip Baja Peninsula Open"]');
+  expect(cards.length).toBeGreaterThan(0);
+  for (const card of cards) {
+    expect(card.textContent).toContain("Entered");
+    expect(
+      card.querySelector('img[src*="/tournament-emblems/pro/baja-peninsula-open/"]'),
+    ).not.toBeNull();
+  }
+  act(() => root.unmount());
+});
+
+it("uses backend annual dates across the actual season months", () => {
+  (
+    globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }
+  ).IS_REACT_ACT_ENVIRONMENT = true;
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  act(() =>
+    root.render(
+      <SeasonCalendar
+        id="annual"
+        entries={[entry(1, { date: "2026-01-15", name: "Baja Peninsula Open" })]}
+        currentWeek={1}
+        currentDate="2026-01-15"
+        season={1}
+        playedCount={0}
+      />,
+    ),
+  );
   expect(host.textContent).toContain("January 2026");
   expect(host.textContent).toContain("Baja Peninsula Open");
   act(() => root.unmount());
   const nextRoot = createRoot(host);
-  act(() => nextRoot.render(
-    <SeasonCalendar id="annual" entries={[entry(2, { date: "2026-02-12", name: "Lone Star Invitational" })]}
-      currentWeek={2} currentDate="2026-02-12" season={1} playedCount={0} />,
-  ));
+  act(() =>
+    nextRoot.render(
+      <SeasonCalendar
+        id="annual"
+        entries={[entry(2, { date: "2026-02-12", name: "Lone Star Invitational" })]}
+        currentWeek={2}
+        currentDate="2026-02-12"
+        season={1}
+        playedCount={0}
+      />,
+    ),
+  );
   expect(host.textContent).toContain("February 2026");
   expect(host.textContent).toContain("Lone Star Invitational");
   act(() => nextRoot.unmount());

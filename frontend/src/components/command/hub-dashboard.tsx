@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 
 import { Card } from "@/components/command/card";
+import { TournamentEmblem } from "@/components/app/tournament-emblem";
 import { NextAction } from "@/components/command/identity-strip";
 import { FinishEventRecoveryNotice } from "@/components/play/finish-event-recovery";
 import {
@@ -29,7 +30,13 @@ import {
   ordinalPosition,
   tourTierLabel,
 } from "@/lib/career/labels";
-import { formatTravelStop, lastPlayerResult, nextEnteredEventAfter, nextOpenWeek } from "@/lib/career/hub-summaries";
+import {
+  formatTravelStop,
+  lastPlayerResult,
+  nextEnteredEventAfter,
+  nextOpenWeek,
+} from "@/lib/career/hub-summaries";
+import { tournamentEmblem } from "@/lib/career/tournament-emblem";
 import { applySceneFallback, sceneBackdrop } from "@/lib/play/scene";
 
 export function HubDashboard({ id }: { id: string }) {
@@ -39,7 +46,13 @@ export function HubDashboard({ id }: { id: string }) {
   const records = useCareerRecords(id);
   const achievements = useAchievements(id).data?.achievements ?? [];
 
-  if (isPending) return <><FinishEventRecoveryNotice id={id} /><HubSkeleton /></>;
+  if (isPending)
+    return (
+      <>
+        <FinishEventRecoveryNotice id={id} />
+        <HubSkeleton />
+      </>
+    );
   if (isError || !data?.world) {
     return (
       <>
@@ -124,28 +137,46 @@ export function HubDashboard({ id }: { id: string }) {
               <div className="from-surface/30 absolute inset-0 bg-gradient-to-t to-transparent" />
             </>
           )}
-          <div className="relative flex flex-col gap-2.5">
-            <p className="text-primary text-xs font-bold tracking-[0.16em] uppercase">Next event</p>
-            <h1 className="max-w-3xl text-2xl leading-tight font-bold tracking-[-0.025em] text-balance sm:text-3xl">
-              {event?.name ?? (world.hasPendingEvent ? "Current event" : "No upcoming event")}
-            </h1>
-            {event && (
-              <div className="flex min-w-0 flex-col gap-1.5 text-sm">
-                <p className="inline-flex items-start gap-2">
-                  <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                  <span>{event.location}</span>
-                </p>
-                <p className="text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1">
-                  {event.tier && <span>{tourTierLabel(event.tier)} Tour</span>}
-                  {event.tier && <span aria-hidden="true">·</span>}
-                  <span>Week {event.week}</span>
-                </p>
-                {event.hostName && (
-                  <p className="text-subtle-foreground text-xs sm:text-sm">Host: {event.hostName}</p>
-                )}
-              </div>
-            )}
-            {eventMessage && <p className="text-muted-foreground max-w-xl text-sm">{eventMessage}</p>}
+          <div className="relative flex min-w-0 items-center gap-3 sm:gap-5">
+            {event && tournamentEmblem(event.catalogueId) ? (
+              <TournamentEmblem
+                catalogueId={event.catalogueId}
+                sizes="(min-width: 1024px) 128px, (min-width: 640px) 96px, 80px"
+                className="size-20 shrink-0 object-contain sm:size-24 lg:size-32"
+                fallback={
+                  <Flag className="text-muted-foreground size-10 shrink-0" aria-hidden="true" />
+                }
+              />
+            ) : null}
+            <div className="flex min-w-0 flex-col gap-2.5">
+              <p className="text-primary text-xs font-bold tracking-[0.16em] uppercase">
+                Next event
+              </p>
+              <h1 className="max-w-3xl text-2xl leading-tight font-bold tracking-[-0.025em] text-balance sm:text-3xl">
+                {event?.name ?? (world.hasPendingEvent ? "Current event" : "No upcoming event")}
+              </h1>
+              {event && (
+                <div className="flex min-w-0 flex-col gap-1.5 text-sm">
+                  <p className="inline-flex items-start gap-2">
+                    <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                    <span>{event.location}</span>
+                  </p>
+                  <p className="text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1">
+                    {event.tier && <span>{tourTierLabel(event.tier)} Tour</span>}
+                    {event.tier && <span aria-hidden="true">·</span>}
+                    <span>Week {event.week}</span>
+                  </p>
+                  {event.hostName && (
+                    <p className="text-subtle-foreground text-xs sm:text-sm">
+                      Host: {event.hostName}
+                    </p>
+                  )}
+                </div>
+              )}
+              {eventMessage && (
+                <p className="text-muted-foreground max-w-xl text-sm">{eventMessage}</p>
+              )}
+            </div>
           </div>
         </div>
         <div className="border-border bg-surface-elevated relative flex flex-col justify-center gap-2.5 border-t p-5 sm:p-6 lg:border-t-0 lg:border-l">
@@ -359,8 +390,19 @@ function WeekItem({
       <Icon className="text-primary mt-0.5 size-5 shrink-0" aria-hidden="true" />
       <div className="min-w-0">
         <h3 className="text-muted-foreground text-xs font-bold tracking-wide uppercase">{label}</h3>
-        <p className={`mt-0.5 text-base font-semibold tabular-nums ${compact ? "overflow-x-auto whitespace-nowrap" : "break-words"}`} title={compact ? value : undefined}>{value}</p>
-        {detail && <p className={`text-muted-foreground text-xs ${compact ? "overflow-x-auto whitespace-nowrap" : "break-words"}`}>{detail}</p>}
+        <p
+          className={`mt-0.5 text-base font-semibold tabular-nums ${compact ? "overflow-x-auto whitespace-nowrap" : "break-words"}`}
+          title={compact ? value : undefined}
+        >
+          {value}
+        </p>
+        {detail && (
+          <p
+            className={`text-muted-foreground text-xs ${compact ? "overflow-x-auto whitespace-nowrap" : "break-words"}`}
+          >
+            {detail}
+          </p>
+        )}
       </div>
     </div>
   );

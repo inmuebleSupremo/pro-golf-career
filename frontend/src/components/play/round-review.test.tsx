@@ -148,6 +148,8 @@ describe("completed-round review", () => {
     expect(ordinaryRules).toContain("padding-top: clamp(0.5rem, 4vh, 1.5rem)");
     expect(tallRules).toContain("grid-template-rows: minmax(10rem, 0.52fr) minmax(0, 1fr) auto");
     expect(tallRules).toContain("font-size: clamp(7rem, 9.5vw, 10.5rem)");
+    expect(ordinaryRules).toContain(".brandEmblem {\n    width: 3.5rem;\n    height: 3.5rem;");
+    expect(layoutCss).toContain(".brandEmblem,\n  .brand span,");
     expect(tallRules).toContain("min-height: clamp(6.25rem, 14vh, 8.25rem)");
     expect(tallRules).toContain("min-height: clamp(17rem, 39vh, 23rem)");
     expect(tallRules).toContain("min-width: clamp(13.5rem, 25vw, 27rem)");
@@ -158,6 +160,18 @@ describe("completed-round review", () => {
     expect(host.querySelector('[data-testid="scene-image"]')?.getAttribute("data-src")).toBe(
       "/scenes/round-review/parkland-woodland.webp",
     );
+  });
+
+  it("uses the permanent emblem in the existing identity area and retains the review hierarchy", () => {
+    state.getReview.mockReturnValue({ ...review, catalogueId: "pro-grandmaster" });
+    render();
+    expect(
+      host.querySelector('img[src*="/tournament-emblems/pro/the-grandmaster-invitational/"]'),
+    ).not.toBeNull();
+    expect(host.textContent).toContain("Autumn Open");
+    expect(host.textContent).toContain("Minnesota");
+    expect(host.textContent).toContain("Round 2 awaits");
+    expect(host.textContent).toContain("Begin Round 2");
   });
 
   it("uses factual phase, scoring, tie and leader context and includes a separated player row", () => {

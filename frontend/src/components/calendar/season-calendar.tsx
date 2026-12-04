@@ -14,8 +14,10 @@ import {
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { TournamentEmblem } from "@/components/app/tournament-emblem";
 import { useEnterEvent, useSkipEvent } from "@/lib/api/manage";
 import { eventPrestigeLabel, formatScore, ordinalPosition } from "@/lib/career/labels";
+import { tournamentEmblem } from "@/lib/career/tournament-emblem";
 
 export type Finisher = {
   position: number;
@@ -113,10 +115,19 @@ export function SeasonCalendar({
   const months = entries.map((entry) => monthKey(eventDate(entry)));
   const firstMonth = Math.min(...months);
   const lastMonth = Math.max(...months);
-  const currentEntry = entries.find((entry) => entry.week === currentWeek) ??
-    entries.find((entry) => entry.week > currentWeek) ?? entries[entries.length - 1];
-  const currentMonth = Math.min(lastMonth, Math.max(firstMonth,
-    monthKey(currentDate ? eventDate({ week: currentWeek, date: currentDate }) : eventDate(currentEntry))));
+  const currentEntry =
+    entries.find((entry) => entry.week === currentWeek) ??
+    entries.find((entry) => entry.week > currentWeek) ??
+    entries[entries.length - 1];
+  const currentMonth = Math.min(
+    lastMonth,
+    Math.max(
+      firstMonth,
+      monthKey(
+        currentDate ? eventDate({ week: currentWeek, date: currentDate }) : eventDate(currentEntry),
+      ),
+    ),
+  );
   const [month, setMonth] = useState(currentMonth);
   const [direction, setDirection] = useState(0);
   const reduce = useReducedMotion();
@@ -149,7 +160,9 @@ export function SeasonCalendar({
     <section className="border-border bg-surface flex flex-1 flex-col gap-2 rounded-xl border p-3 shadow-[var(--shadow-md)] lg:min-h-fit lg:p-4">
       <div className="flex shrink-0 items-center justify-between gap-3">
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-          <h2 className="text-2xl font-bold tracking-[-0.02em]">{MONTH_FULL[calendarMonth]} {year}</h2>
+          <h2 className="text-2xl font-bold tracking-[-0.02em]">
+            {MONTH_FULL[calendarMonth]} {year}
+          </h2>
           <span className="text-muted-foreground text-sm tabular-nums">
             {season != null ? `Season ${season} · ` : ""}
             {playedCount}/{entries.length} played
@@ -439,6 +452,8 @@ function EventChip({
     : "text-subtle-foreground truncate text-xs leading-tight";
   const cardHeight = mobileAgenda ? "" : "h-full";
   const cardPadding = mobileAgenda ? "py-2" : "py-1";
+  const emblemSize = mobileAgenda ? "size-10" : "size-8";
+  const emblemSizes = mobileAgenda ? "40px" : "32px";
   const locationTitle = entry.hostName
     ? `${entry.location} · ${entry.hostName}, ${entry.hostRegion}`
     : entry.location;
@@ -464,6 +479,14 @@ function EventChip({
           ) : (
             <Plus className="size-4 shrink-0" aria-hidden="true" />
           )}
+          {tournamentEmblem(entry.catalogueId) ? (
+            <TournamentEmblem
+              catalogueId={entry.catalogueId}
+              sizes={emblemSizes}
+              className={`${emblemSize} shrink-0 object-contain`}
+              fallback={null}
+            />
+          ) : null}
           <span className="flex min-w-0 flex-1 flex-col gap-0.5">
             <span className={nameClass}>{entry.name}</span>
             <span className={detailClass} title={locationTitle}>
@@ -495,6 +518,14 @@ function EventChip({
       ) : (
         <CircleSlash2 className="text-subtle-foreground size-4 shrink-0" aria-label="Skipped" />
       )}
+      {tournamentEmblem(entry.catalogueId) ? (
+        <TournamentEmblem
+          catalogueId={entry.catalogueId}
+          sizes={emblemSizes}
+          className={`${emblemSize} shrink-0 object-contain`}
+          fallback={null}
+        />
+      ) : null}
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className={nameClass}>{entry.name}</span>
         <span className={detailClass} title={locationTitle}>

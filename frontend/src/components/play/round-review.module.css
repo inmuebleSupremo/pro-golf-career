@@ -106,6 +106,11 @@
   width: 2.4rem;
   height: 2.4rem;
 }
+.brandEmblem {
+  width: 4.5rem;
+  height: 4.5rem;
+  object-fit: contain;
+}
 .brand strong {
   max-width: 100%;
   font-family: var(--font-newsreader), serif;
@@ -486,6 +491,10 @@
 }
 
 @media (max-height: 620px) and (min-width: 901px) {
+  .brandEmblem {
+    width: 3.5rem;
+    height: 3.5rem;
+  }
   .brandFlag {
     width: 1.8rem;
     height: 1.8rem;
@@ -516,6 +525,10 @@
 
 /* Give the broadcast composition room at ordinary desktop heights without sacrificing the short mode. */
 @media (min-width: 901px) and (min-height: 621px) and (max-height: 759px) {
+  .brandEmblem {
+    width: 3.5rem;
+    height: 3.5rem;
+  }
   .main {
     padding-top: clamp(1.5rem, 7vh, 3rem);
   }
@@ -644,6 +657,10 @@
 }
 
 @media (max-width: 900px) {
+  .brandEmblem {
+    width: 3rem;
+    height: 3rem;
+  }
   .header {
     min-height: 3rem;
     padding: 0.25rem 0.7rem;
@@ -756,6 +773,10 @@
 }
 
 @media (max-width: 600px) and (orientation: portrait) {
+  .brandEmblem {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
   .leave span,
   .headerTitle {
     display: none;
@@ -846,6 +867,7 @@
     grid-template-columns: 24% 1fr;
   }
   .brandFlag,
+  .brandEmblem,
   .brand span,
   .context,
   .history {

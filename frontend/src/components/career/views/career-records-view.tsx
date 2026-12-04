@@ -5,6 +5,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { ChevronDown, Crown, Info, MapPin, Medal, Target, Trophy } from "lucide-react";
 
 import { Card, CardHeader } from "@/components/command/card";
+import { TournamentEmblem } from "@/components/app/tournament-emblem";
 import { SpokeShell, SpokeEmpty, useSpokeGate } from "@/components/career/spoke";
 import { useCareerRecords } from "@/lib/api/queries";
 import { eventPrestigeLabel, formatMoney, formatScore, ordinalPosition } from "@/lib/career/labels";
@@ -39,6 +40,7 @@ type Result = {
 
 type EventHistory = {
   eventName: string;
+  catalogueId?: string | null;
   location: string;
   prestige: string;
   tier: string;
@@ -66,7 +68,12 @@ type Summary = {
 function formatEventDate(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  return d.toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
 }
 
 /**
@@ -90,13 +97,16 @@ export function CareerRecordsView({ id }: { id: string }) {
       action={
         summary ? (
           <span className="text-subtle-foreground font-mono text-sm tabular-nums">
-            <span className="text-gold font-semibold">{summary.wins}</span> wins · {summary.events} events
+            <span className="text-gold font-semibold">{summary.wins}</span> wins · {summary.events}{" "}
+            events
           </span>
         ) : null
       }
     >
       {!summary || summary.events === 0 ? (
-        <SpokeEmpty>Your records fill in as you compete — play an event to open your book.</SpokeEmpty>
+        <SpokeEmpty>
+          Your records fill in as you compete — play an event to open your book.
+        </SpokeEmpty>
       ) : (
         <div className="flex flex-col gap-9">
           <SummaryBento summary={summary} />
@@ -141,7 +151,11 @@ function SummaryBento({ summary }: { summary: Summary }) {
           icon={<Medal className="size-4" aria-hidden="true" />}
           accent={summary.bestFinish === 1 ? "gold" : "default"}
         />
-        <StatTile label="Career Earnings" value={formatMoney(summary.careerEarnings)} accent="primary" />
+        <StatTile
+          label="Career Earnings"
+          value={formatMoney(summary.careerEarnings)}
+          accent="primary"
+        />
         <ScoringTile
           label="Lowest Round"
           highlight={summary.lowestRound}
@@ -167,11 +181,20 @@ function StatTile({
   accent?: "default" | "gold" | "primary";
 }) {
   const valueClass =
-    accent === "gold" ? "gold-metal-text" : accent === "primary" ? "text-primary" : "text-foreground";
+    accent === "gold"
+      ? "gold-metal-text"
+      : accent === "primary"
+        ? "text-primary"
+        : "text-foreground";
   return (
     <Card>
-      <CardHeader title={label} right={icon ? <span className="text-subtle-foreground">{icon}</span> : undefined} />
-      <div className={`text-[1.7rem] leading-none font-bold tracking-[-0.03em] tabular-nums ${valueClass}`}>
+      <CardHeader
+        title={label}
+        right={icon ? <span className="text-subtle-foreground">{icon}</span> : undefined}
+      />
+      <div
+        className={`text-[1.7rem] leading-none font-bold tracking-[-0.03em] tabular-nums ${valueClass}`}
+      >
         {value}
       </div>
     </Card>
@@ -236,7 +259,9 @@ function ScoringTile({
             <span className="text-subtle-foreground text-[0.6rem] font-bold tracking-[0.12em] uppercase">
               {highlight.round != null ? `Round ${highlight.round}` : "Tournament total"}
             </span>
-            <span className="font-mono text-base font-bold tabular-nums">{formatScore(highlight.scoreToPar)}</span>
+            <span className="font-mono text-base font-bold tabular-nums">
+              {formatScore(highlight.scoreToPar)}
+            </span>
           </div>
           <p className="text-foreground mt-1.5 text-sm font-medium">{highlight.eventName}</p>
           <p className="text-subtle-foreground mt-1 flex items-center gap-1.5 text-xs">
@@ -307,7 +332,9 @@ function TourSection({
         className="group flex items-center gap-3 text-left"
       >
         <h2 className="text-base font-bold tracking-[-0.015em]">{title}</h2>
-        <span className="text-subtle-foreground font-mono text-xs tabular-nums">{events.length}</span>
+        <span className="text-subtle-foreground font-mono text-xs tabular-nums">
+          {events.length}
+        </span>
         <span className="text-subtle-foreground group-hover:text-muted-foreground hidden text-sm sm:inline">
           {subtitle}
         </span>
@@ -327,7 +354,15 @@ function TourSection({
   );
 }
 
-function EventRow({ event, index, reduce }: { event: EventHistory; index: number; reduce: boolean }) {
+function EventRow({
+  event,
+  index,
+  reduce,
+}: {
+  event: EventHistory;
+  index: number;
+  reduce: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const [showAllWins, setShowAllWins] = useState(false);
   const decorated = event.wins > 0;
@@ -359,16 +394,25 @@ function EventRow({ event, index, reduce }: { event: EventHistory; index: number
           ].join(" ")}
           aria-hidden="true"
         >
-          {decorated ? <Trophy className="size-5" /> : <Medal className="size-5" />}
+          <TournamentEmblem
+            catalogueId={event.catalogueId}
+            sizes="40px"
+            className="size-10 object-contain"
+            fallback={decorated ? <Trophy className="size-5" /> : <Medal className="size-5" />}
+          />
         </span>
 
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className={`truncate font-semibold ${isMajor ? "text-gold" : ""}`}>{event.eventName}</span>
+          <span className={`truncate font-semibold ${isMajor ? "text-gold" : ""}`}>
+            {event.eventName}
+          </span>
           <span className="text-subtle-foreground flex items-center gap-1.5 text-xs">
             <MapPin className="size-3" aria-hidden="true" />
             <span className="truncate">{event.location}</span>
             <span aria-hidden="true">·</span>
-            <span className="tracking-[0.06em] uppercase">{eventPrestigeLabel(event.prestige)}</span>
+            <span className="tracking-[0.06em] uppercase">
+              {eventPrestigeLabel(event.prestige)}
+            </span>
           </span>
         </div>
 
@@ -376,7 +420,8 @@ function EventRow({ event, index, reduce }: { event: EventHistory; index: number
           <div className="text-right">
             {event.wins > 0 ? (
               <span className="gold-metal-text text-lg font-bold tabular-nums">
-                {event.wins}×<span className="text-sm font-semibold"> win{event.wins > 1 ? "s" : ""}</span>
+                {event.wins}×
+                <span className="text-sm font-semibold"> win{event.wins > 1 ? "s" : ""}</span>
               </span>
             ) : (
               <span className="text-foreground text-lg font-bold tabular-nums">
@@ -441,7 +486,9 @@ function EventRow({ event, index, reduce }: { event: EventHistory; index: number
 function ResultLine({ result }: { result: Result }) {
   return (
     <li className="flex items-center gap-3 text-sm">
-      <span className={`w-12 shrink-0 font-bold tabular-nums ${result.won ? "text-gold" : "text-foreground"}`}>
+      <span
+        className={`w-12 shrink-0 font-bold tabular-nums ${result.won ? "text-gold" : "text-foreground"}`}
+      >
         {ordinalPosition(result.position)}
       </span>
       <span className="text-muted-foreground w-14 shrink-0 font-mono tabular-nums">
@@ -463,9 +510,13 @@ function VictoryCard({ result }: { result: Result }) {
         <span className="text-gold inline-flex items-center gap-2 font-semibold">
           <Trophy className="size-4" aria-hidden="true" />
           Season {result.season}
-          <span className="text-subtle-foreground text-xs font-normal">{formatEventDate(result.date)}</span>
+          <span className="text-subtle-foreground text-xs font-normal">
+            {formatEventDate(result.date)}
+          </span>
         </span>
-        <span className="font-mono text-lg font-bold tabular-nums">{formatScore(result.scoreToPar)}</span>
+        <span className="font-mono text-lg font-bold tabular-nums">
+          {formatScore(result.scoreToPar)}
+        </span>
       </div>
 
       <div className="text-subtle-foreground flex items-center gap-1.5 text-xs">
@@ -480,7 +531,9 @@ function VictoryCard({ result }: { result: Result }) {
       </div>
 
       {result.hostName ? (
-        <p className="text-subtle-foreground text-xs">Host: {result.hostName} · {result.hostRegion}</p>
+        <p className="text-subtle-foreground text-xs">
+          Host: {result.hostName} · {result.hostRegion}
+        </p>
       ) : null}
 
       {result.roundScores.length > 0 ? (
@@ -516,7 +569,9 @@ function Metric({ label, value }: { label: string; value: string | number }) {
   return (
     <div className="flex flex-col gap-0.5">
       <span className="text-base font-bold tabular-nums">{value}</span>
-      <span className="text-subtle-foreground text-[0.6rem] font-semibold tracking-[0.1em] uppercase">{label}</span>
+      <span className="text-subtle-foreground text-[0.6rem] font-semibold tracking-[0.1em] uppercase">
+        {label}
+      </span>
     </div>
   );
 }
@@ -525,12 +580,16 @@ function Metric({ label, value }: { label: string; value: string | number }) {
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
-    <h2 className="text-subtle-foreground text-[0.6875rem] font-bold tracking-[0.14em] uppercase">{children}</h2>
+    <h2 className="text-subtle-foreground text-[0.6875rem] font-bold tracking-[0.14em] uppercase">
+      {children}
+    </h2>
   );
 }
 
 function SubLabel({ children }: { children: React.ReactNode }) {
   return (
-    <span className="text-subtle-foreground text-[0.65rem] font-bold tracking-[0.12em] uppercase">{children}</span>
+    <span className="text-subtle-foreground text-[0.65rem] font-bold tracking-[0.12em] uppercase">
+      {children}
+    </span>
   );
 }

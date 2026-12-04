@@ -528,6 +528,7 @@ export const CareerRecordsDocument = graphql(`
       }
       events {
         eventName
+        catalogueId
         location
         prestige
         tier

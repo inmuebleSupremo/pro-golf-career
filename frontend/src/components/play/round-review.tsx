@@ -7,6 +7,7 @@ import { ArrowLeft, ArrowRight, ClipboardList, Flag, List, Save, X } from "lucid
 import { useQueryClient } from "@tanstack/react-query";
 
 import { AudioControls } from "@/components/play/audio-controls";
+import { TournamentEmblem } from "@/components/app/tournament-emblem";
 import { ExitConfirmationDialog } from "@/components/play/exit-confirmation-dialog";
 import { Button } from "@/components/ui/button";
 import { formatScore, scoreToneClass } from "@/components/play/play-shared";
@@ -294,7 +295,13 @@ export function RoundReviewScreen({
       <main className={styles.main}>
         <div className={styles.masthead}>
           <div className={styles.brand}>
-            <Flag aria-hidden="true" className={styles.brandFlag} />
+            <TournamentEmblem
+              catalogueId={review.catalogueId}
+              sizes="(max-height: 440px) 0px, (max-width: 600px) 40px, (max-width: 900px) 48px, (max-height: 759px) 56px, 72px"
+              className={styles.brandEmblem}
+              loading="eager"
+              fallback={<Flag aria-hidden="true" className={styles.brandFlag} />}
+            />
             <strong>{review.tournamentName}</strong>
             <span>
               {review.tourTier === "DEVELOPMENT" ? "Development Tour" : "Pro Tour"} ·{" "}
