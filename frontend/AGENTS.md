@@ -48,6 +48,9 @@ The player-facing UI. Read the root [`AGENTS.md`](../AGENTS.md) first.
 - Existing design tokens and the styling of nearby application controls are authoritative unless the owner explicitly
   approves a broader redesign. Reuse their colours, borders, radii, typography, and surface treatments; avoid an
   isolated component-specific visual language.
+- Preserve previously owner-approved presentation during unrelated work. For significant visual work, retain both
+  the approved design reference and an actual owner-accepted browser screenshot. Intentional departures from
+  owner-approved presentation require explicit owner approval.
 - Implement explicitly owner-approved visual references faithfully within the authorized scope. Do not creatively
   reinterpret them or change unrelated controls. Preserve established desktop and mobile usability and playable
   screen space; when shared layout or viewport math changes, compare framing and interaction with the pre-task

@@ -6,9 +6,7 @@ import com.progolf.sim.player.Archetype;
 import com.progolf.sim.player.Nationality;
 import com.progolf.sim.tour.TourTier;
 import com.progolf.sim.tournament.EventPrestige;
-import java.lang.reflect.Field;
 import java.util.Arrays;
-import java.util.Comparator;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -45,10 +43,11 @@ class WorldEventNamingTest {
         // Every event is placed somewhere.
         assertThat(schedule).allSatisfy(e -> assertThat(e.location()).isNotBlank());
 
-        // A major's location is its fixed hinting place.
+        // A major's displayed geography comes from its permanent catalogue identity.
         assertThat(schedule).filteredOn(e -> e.prestige() == EventPrestige.MAJOR)
                 .isNotEmpty()
-                .allSatisfy(e -> assertThat(Arrays.asList(EventNaming.MAJOR_LOCATIONS)).contains(e.location()));
+                .allSatisfy(e -> assertThat(ProTourCatalogue.forId(e.catalogueId()).location())
+                        .isEqualTo(e.location()));
     }
 
     @Test
@@ -57,11 +56,12 @@ class WorldEventNamingTest {
         var a = proNonAnchorLabels(3L);
         var b = proNonAnchorLabels(88L);
 
-        // The Pro tour's non-major, non-championship events come entirely from the fixed curated list...
-        var curated = Arrays.stream(EventNaming.PRO_EVENTS)
-                .map(p -> p.name() + " | " + p.location()).toList();
-        assertThat(a).isNotEmpty().allSatisfy(label ->
-                assertThat(curated).contains(label.substring(label.indexOf(' ') + 1)));
+        // New careers use the approved permanent catalogue across seeds.
+        var curated = ProTourCatalogue.events().stream()
+                .filter(e -> e.prestige() != EventPrestige.MAJOR
+                        && e.prestige() != EventPrestige.TOUR_CHAMPIONSHIP)
+                .map(e -> e.week() + " " + e.name() + " | " + e.location()).toList();
+        assertThat(a).containsExactlyElementsOf(curated);
 
         // ...and are identical across two different seeds (the point: a stable top-tour narrative).
         assertThat(a).isEqualTo(b);
@@ -78,22 +78,13 @@ class WorldEventNamingTest {
     }
 
     /** Season 1's Pro non-major/non-championship events as "week name | location", by week — via the schedule. */
-    @SuppressWarnings("unchecked")
     private static List<String> proNonAnchorLabels(long seed) {
         World world = World.create(seed, WorldConfig.defaults());
-        try {
-            Field f = World.class.getDeclaredField("schedule");
-            f.setAccessible(true);
-            List<ScheduledTournament> schedule = (List<ScheduledTournament>) f.get(world);
-            return schedule.stream()
+        return world.currentSchedule().stream()
                     .filter(e -> e.tier() == TourTier.PRO && e.prestige() != EventPrestige.MAJOR
                             && e.prestige() != EventPrestige.TOUR_CHAMPIONSHIP)
-                    .sorted(Comparator.comparingInt(ScheduledTournament::week))
                     .map(e -> e.week() + " " + world.nameFor(e) + " | " + world.locationFor(e))
                     .toList();
-        } catch (ReflectiveOperationException ex) {
-            throw new RuntimeException(ex);
-        }
     }
 
     @Test

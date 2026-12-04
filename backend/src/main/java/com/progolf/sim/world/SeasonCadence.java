@@ -3,6 +3,7 @@ package com.progolf.sim.world;
 import com.progolf.sim.tour.TourTier;
 import com.progolf.sim.tournament.EventPrestige;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.TreeMap;
 
@@ -11,9 +12,8 @@ import java.util.TreeMap;
  * tier-specific calendar: majors anchor fixed "chapter" weeks on the Pro tour, signature events are
  * spotlighted (including a mid-season Pro+Development collision week), rest weeks bracket the peaks, each
  * tour closes with a Tour Championship (Development a week before the Pro finale), and regular events fill
- * the rest to a moderate density. Purely declarative and seed-independent — the World assigns courses and
- * ids — so schedules stay reproducible. Applies only at the standard profile; other configs use the
- * proportional fallback in {@code World.generateSchedule}.
+ * the rest to a moderate density. The legacy allocator is retained for existing standard worlds; new
+ * standard worlds use the approved catalogue week placements. Other configs use the proportional fallback.
  */
 final class SeasonCadence {
 
@@ -54,6 +54,17 @@ final class SeasonCadence {
                     placements.add(new Placement(week, tier, prestige)));
         }
         return placements;
+    }
+
+    /** Owner-approved annual placements for newly created standard worlds. */
+    static List<Placement> approvedAnnualSeason(int developmentCatalogueVersion) {
+        List<Placement> placements = new ArrayList<>();
+        DevelopmentTourCatalogue.events(developmentCatalogueVersion).forEach(e ->
+                placements.add(new Placement(e.week(), TourTier.DEVELOPMENT, e.prestige())));
+        ProTourCatalogue.events().forEach(e ->
+                placements.add(new Placement(e.week(), TourTier.PRO, e.prestige())));
+        placements.sort(Comparator.comparingInt(Placement::week).thenComparing(Placement::tier));
+        return List.copyOf(placements);
     }
 
     private static TreeMap<Integer, EventPrestige> placementsForTier(TourTier tier, int weeks) {

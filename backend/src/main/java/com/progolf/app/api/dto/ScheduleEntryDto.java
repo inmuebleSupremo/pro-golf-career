@@ -7,5 +7,5 @@ package com.progolf.app.api.dto;
  */
 public record ScheduleEntryDto(long tournamentId, int week, String tier, String prestige, boolean entered,
                                String name, String location, String courseType, String puttingPolicy,
-                               String hostName, String hostRegion) {
+                               String hostName, String hostRegion, String date, String catalogueId, String venueId) {
 }

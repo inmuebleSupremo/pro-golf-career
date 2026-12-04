@@ -52,27 +52,60 @@ Each scheduled tournament SHALL reference exactly one tour (determining its tier
 
 ### Requirement: Structured Season Cadence
 
-At the standard season scale, the schedule SHALL be laid out as a designed, tier-specific cadence rather than an even spread. Majors SHALL anchor fixed "chapter" weeks that divide the Elite season into distinct segments. Signature events SHALL be spotlighted at specific weeks — including a mid-season week on which both the Elite and the Development tour host a signature (a season-wide checkpoint) — rather than clustered at the season's start. Each tour SHALL carry its own rhythm: the Development (and other non-Elite) tours SHALL place their signature spotlights on weeks distinct from the Elite major weeks so their players get their own high-stakes weeks. The overall density SHALL be moderate — roughly one event per tier every other week plus the structured peaks — not an event every week.
+New standard worlds SHALL schedule exactly 20 Pro events (12 Regular, three Signature, four Major and one Tour Championship) and 20 Development events over exactly 30 playable weeks using the owner-approved placements below. Pro majors SHALL be in weeks 7, 14, 21 and 24. Pro weeks 6, 13, 20 and 23 SHALL have no Pro event before those majors. Development SHALL have no event in a major week. Week 17 SHALL have a Signature on both tours, and the Development and Pro finales SHALL occupy weeks 29 and 30 respectively. Each Pro occurrence SHALL resolve a permanent event ID independent of its seasonal tournament ID and selected venue. A run of Pro events SHALL contain no more than two consecutive events in the same canonical course family, with WOODLAND counted as PARKLAND.
 
-#### Scenario: Majors anchor fixed chapter weeks
+The designed tier-specific cadence SHALL retain fixed, well-spaced major chapter weeks, signature spotlights distributed beyond the opening weeks, a shared mid-season signature week, and distinct Development signature weeks outside the majors. Event density SHALL remain moderate rather than placing an event for each tier every week. Supported existing standard worlds SHALL retain their pinned earlier cadence and week assignments.
 
-- **WHEN** a standard-scale season is generated
-- **THEN** the majors SHALL fall on fixed, well-spaced weeks that divide the season into chapters, identically for the same seed
+| Week | Development event | Pro event |
+|---:|---|---|
+| 1 | Carolina Gateway Open | Baja Peninsula Open |
+| 2 | Sandhills Classic | Lone Star Invitational |
+| 3 | Lowcountry Coastal Open | — |
+| 4 | Piedmont Challenge | Sunshine State Showdown |
+| 5 | Southeastern Invitational | Palmetto Classic |
+| 6 | — | — |
+| 7 | — | The Grandmaster Invitational |
+| 8 | Ohio Valley Open | Queen City Championship |
+| 9 | Lake Michigan Dunes Classic | Great Lakes Classic |
+| 10 | Pine Barrens Open | Prairie State Open |
+| 11 | — | Canadian National Open |
+| 12 | Hudson Valley Open | New England Invitational |
+| 13 | Westchester Championship | — |
+| 14 | — | The National Open |
+| 15 | Ardennes Woodland Open | Irish Links Open |
+| 16 | — | Berkshire Classic |
+| 17 | Surrey Heath Invitational | Links of Britain Championship |
+| 18 | Northumbria Links Classic | — |
+| 19 | Irish Midlands Open | — |
+| 20 | Fife Coast Championship | — |
+| 21 | — | The Seaside Open |
+| 22 | — | Low Countries Invitational |
+| 23 | Pacific Coast Classic | — |
+| 24 | — | The Continental Championship |
+| 25 | — | — |
+| 26 | Coachella Valley Classic | — |
+| 27 | Sonoran Invitational | Desert Mountain Challenge |
+| 28 | Rio Grande Valley Open | Blue Ridge Mountain Open |
+| 29 | Development Tour Championship | — |
+| 30 | — | Pro Tour Championship |
 
-#### Scenario: Signatures are spotlighted, not clustered at the start
+All Development event IDs, names, geography, classifications, prestige and host policies SHALL remain unchanged. A new Development catalogue schedule version SHALL move only Coachella Valley Classic, Sonoran Invitational and Rio Grande Valley Open from playable weeks 24/25/26 to 26/27/28, while preserving the previous version's week maps and venue-naming behavior for existing careers. Tournament format, field, cut, one-event-per-week participation, cross-tour major qualification, standings rewards and season-end progression rules SHALL remain unchanged.
 
-- **WHEN** a standard-scale season is generated
-- **THEN** its signature events SHALL be distributed at spotlight weeks across the season, and SHALL NOT all fall in the opening weeks
+#### Scenario: New standard schedule matches the approved template
 
-#### Scenario: A mid-season collision week
+- **WHEN** a new standard world generates a season
+- **THEN** its two tours SHALL have exactly the placements and categories above, with 30 playable weeks, the stated major and preparation weeks, and stable Pro event IDs
+- **AND THEN** its Pro course-family sequence SHALL never have three consecutive occurrences in the same canonical family
 
-- **WHEN** a standard-scale season is generated
-- **THEN** there SHALL be one mid-season week on which both the Elite and the Development tour host a signature event
+#### Scenario: Development catalogue is preserved
 
-#### Scenario: Tours have distinct rhythms
+- **WHEN** a new standard season is generated
+- **THEN** the only Development catalogue differences from the existing entries SHALL be the three specified playable weeks
 
-- **WHEN** a standard-scale season is generated
-- **THEN** the Development tour's signature spotlights SHALL fall on weeks other than the Elite major weeks
+#### Scenario: Earlier standard cadence remains pinned
+
+- **WHEN** a supported existing standard world generates a later season
+- **THEN** its historical major chapters, distributed signature spotlights, shared mid-season signature week and Development spotlight weeks SHALL follow its pinned cadence rather than the new template
 
 ### Requirement: Tour Championship Finale
 
@@ -99,25 +132,64 @@ When the configured season is too short to host the structured cadence, the Worl
 
 ### Requirement: Permanent Venues For Marquee Events
 
-Marquee named events — the cross-tour majors and the per-tour Tour Championships — SHALL keep a permanent venue across seasons: the same named marquee event SHALL be assigned the same course every season it is held, rather than rotating through the course pool by a running event counter. The assignment SHALL remain deterministic and reproducible from the world seed. Regular and signature events MAY continue to draw their course from the pool by rotation.
+For new standard worlds, the Grandmaster Invitational and Pro Tour Championship SHALL each retain a distinct fixed host course throughout a career. The National Open, Seaside Open and Continental Championship SHALL rotate among geographically and environmentally eligible hosts. Development Tour fixed and rotating policies SHALL remain as already established. Existing worlds without the new Pro catalogue provenance SHALL retain their historical seed-fixed major and championship host policy: the same named marquee event SHALL return to the same course across seasons. Regular and signature events MAY continue to rotate. All selections SHALL be deterministic from pinned world seed and venue provenance.
 
-#### Scenario: A major returns to the same course each season
+#### Scenario: Two fixed Pro hosts are distinct and durable
 
-- **WHEN** the same major is scheduled in two different seasons of a world
-- **THEN** it SHALL be assigned the same course in both seasons
+- **WHEN** a new standard world generates multiple seasons
+- **THEN** the Grandmaster and Pro Tour Championship SHALL each return to their own stable venue identity and generated course, distinct from one another
 
-#### Scenario: A tour championship keeps its venue
+#### Scenario: Rotating majors use appropriate venues
 
-- **WHEN** a tour's Tour Championship is scheduled across multiple seasons
-- **THEN** it SHALL be held at the same course each season
+- **WHEN** a new standard world generates successive National, Seaside or Continental majors
+- **THEN** the same permanent tournament ID SHALL select rotating eligible venue IDs within its approved geography and classification
 
-#### Scenario: Marquee venues are reproducible from the seed
+#### Scenario: Historical marquee policy is retained
 
-- **WHEN** two worlds with the same seed generate their schedules
-- **THEN** each marquee event SHALL be assigned the same course in both worlds
+- **WHEN** a world lacking Pro catalogue provenance is restored and advances
+- **THEN** its prior permanent marquee venue assignment SHALL continue without reinterpretation
 
-#### Scenario: Regular events may still rotate
+### Requirement: Permanent Pro Catalogue And Coherent Hosts
 
-- **WHEN** regular and signature events are scheduled across seasons
-- **THEN** their course assignment MAY vary season to season, unaffected by the marquee-venue rule
+The new standard Pro catalogue SHALL contain exactly the 20 permanent IDs and approved event metadata below, with six PARKLAND, three WOODLAND, four LINKS, five HEATHLAND and two DESERT classifications. Each occurrence SHALL persist its event ID and selected host-venue ID. Every host SHALL have a stable identity, a region/country within its event's approved geography, and the event's classification. The selected generated course, weather classification, canonical family and player-facing scene SHALL resolve consistently from that classification and the world's pinned policy. Venue names and architecture MAY vary deterministically with world seed. No historical Mountain, Coastal or Tropical interpretation SHALL be removed.
+
+| Week | Permanent ID | Tournament | Approved geography | Classification | Prestige | Host |
+|---:|---|---|---|---|---|---|
+| 1 | `pro-baja-peninsula` | Baja Peninsula Open | Los Cabos, Baja California Sur, Mexico | DESERT | REGULAR | ROTATING |
+| 2 | `pro-lone-star` | Lone Star Invitational | Texas, USA | PARKLAND | REGULAR | ROTATING |
+| 4 | `pro-sunshine-state` | Sunshine State Showdown | Florida, USA | PARKLAND | SIGNATURE | ROTATING |
+| 5 | `pro-palmetto` | Palmetto Classic | Aiken, South Carolina, USA | HEATHLAND | REGULAR | ROTATING |
+| 7 | `pro-grandmaster` | The Grandmaster Invitational | Georgia, USA | PARKLAND | MAJOR | FIXED |
+| 8 | `pro-queen-city` | Queen City Championship | Charlotte, North Carolina, USA | WOODLAND | REGULAR | ROTATING |
+| 9 | `pro-great-lakes` | Great Lakes Classic | Michigan, USA | HEATHLAND | REGULAR | ROTATING |
+| 10 | `pro-prairie-state` | Prairie State Open | Illinois, USA | PARKLAND | REGULAR | ROTATING |
+| 11 | `pro-canadian-national` | Canadian National Open | Ontario, Canada | WOODLAND | REGULAR | ROTATING |
+| 12 | `pro-new-england` | New England Invitational | Cape Cod, Massachusetts, USA | LINKS | REGULAR | ROTATING |
+| 14 | `pro-national-open` | The National Open | USA | PARKLAND | MAJOR | ROTATING |
+| 15 | `pro-irish-links` | Irish Links Open | Western coastal Ireland | LINKS | REGULAR | ROTATING |
+| 16 | `pro-berkshire` | Berkshire Classic | Berkshire, England | HEATHLAND | REGULAR | ROTATING |
+| 17 | `pro-links-of-britain` | Links of Britain Championship | Western Scotland / Ayrshire | LINKS | SIGNATURE | ROTATING |
+| 21 | `pro-seaside-open` | The Seaside Open | Great Britain and Ireland | LINKS | MAJOR | ROTATING |
+| 22 | `pro-low-countries` | Low Countries Invitational | Netherlands | HEATHLAND | SIGNATURE | ROTATING |
+| 24 | `pro-continental` | The Continental Championship | Continental Europe | HEATHLAND | MAJOR | ROTATING |
+| 27 | `pro-desert-mountain` | Desert Mountain Challenge | Southern Utah, USA | DESERT | REGULAR | ROTATING |
+| 28 | `pro-blue-ridge` | Blue Ridge Mountain Open | Western North Carolina, USA | WOODLAND | REGULAR | ROTATING |
+| 30 | `pro-tour-championship` | Pro Tour Championship | Georgia, USA | PARKLAND | TOUR_CHAMPIONSHIP | FIXED |
+
+The Pro venue registry SHALL contain 56 lightweight recipes: one for each of the two fixed hosts and three for each of the 18 rotating events. Rotating selection SHALL follow a deterministic, seed-offset three-season cycle among eligible regions; selected courses SHALL be generated lazily under the pinned course-generator version. The two fixed Georgia hosts SHALL have distinct venue identities and layouts while each remains consistent within a career.
+
+#### Scenario: Identity survives a change of season and venue
+
+- **WHEN** a rotating event returns in another season with a different host
+- **THEN** its permanent catalogue ID and approved event metadata SHALL remain the same while its occurrence and venue IDs differ
+
+#### Scenario: Host and presentation agree
+
+- **WHEN** any new catalogue Pro event is scheduled or played
+- **THEN** its selected host's region and classification SHALL be eligible for that event, and its course, weather and presentation family SHALL agree with the persisted classification and policy
+
+#### Scenario: Existing legacy scene remains available
+
+- **WHEN** a historical world with a Mountain, Coastal or Tropical presentation is loaded
+- **THEN** its established scene and course provenance SHALL remain resolvable
 

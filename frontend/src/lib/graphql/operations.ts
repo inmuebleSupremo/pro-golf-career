@@ -105,6 +105,7 @@ export const CareerOverviewDocument = graphql(`
       id
       season
       week
+      currentDate
       activePopulation
       hasPendingEvent
       pendingEventFinished
@@ -117,6 +118,9 @@ export const CareerOverviewDocument = graphql(`
       courseType
       hostName
       hostRegion
+      date
+      catalogueId
+      venueId
     }
     playerScorecard(id: $id) {
       roundNumber
@@ -126,6 +130,9 @@ export const CareerOverviewDocument = graphql(`
     playerSchedule(id: $id) {
       tournamentId
       week
+      date
+      catalogueId
+      venueId
       tier
       prestige
       entered
@@ -579,6 +586,9 @@ export const PlayerCalendarDocument = graphql(`
     playerCalendar(id: $id) {
       tournamentId
       week
+      date
+      catalogueId
+      venueId
       tier
       prestige
       entered

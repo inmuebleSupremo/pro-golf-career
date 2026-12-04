@@ -553,7 +553,7 @@ public class WorldService {
                 play != null && play.phase() == PlayableEvent.Phase.DONE,
                 world.courseGeneratorVersion(), play == null ? null : play.phase().name(),
                 confirmed == null ? null : confirmed.identity().tournamentId(),
-                confirmed == null ? null : confirmed.identity().completedRound());
+                 confirmed == null ? null : confirmed.identity().completedRound(), world.currentDate().toString());
     }
 
     /** Owner-authorized status for the one-way future-event pin-policy adoption. */
@@ -810,7 +810,8 @@ public class WorldService {
             EventResultDto resultDto = result.map(r -> eventResult(r, playerId)).orElse(null);
             calendar.add(new CalendarEntryDto(entry.tournamentId(), entry.week(), entry.tier().name(),
                     entry.prestige().name(), entry.entered(), entry.name(), entry.location(), entry.puttingPolicy().name(),
-                    result.isPresent(), resultDto, entry.hostName(), entry.hostRegion()));
+                    result.isPresent(), resultDto, entry.hostName(), entry.hostRegion(), entry.date(),
+                    entry.catalogueId(), entry.venueId()));
         }
         return calendar;
     }
@@ -1376,7 +1377,8 @@ public class WorldService {
      */
     public CurrentEventDto currentEvent(String ownerId, String sessionId) {
         return required(ownerId, sessionId).world().currentEventScene()
-                .map(s -> new CurrentEventDto(s.name(), s.location(), s.courseType(), s.hostName(), s.hostRegion()))
+                .map(s -> new CurrentEventDto(s.name(), s.location(), s.courseType(), s.hostName(), s.hostRegion(),
+                        s.date(), s.catalogueId(), s.venueId()))
                 .orElse(null);
     }
 

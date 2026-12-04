@@ -12,7 +12,8 @@ import java.util.Objects;
 /** Permanent Development Tour calendar and lightweight venue recipes, shared by catalogue versions 1 and 2. */
 public final class DevelopmentTourCatalogue {
     public static final int ORIGINAL_NAMING_VERSION = 1;
-    public static final int VERSION = 2;
+    public static final int CLASSIFICATION_NAMING_VERSION = 2;
+    public static final int VERSION = 3;
 
     public enum HostPolicy { FIXED, ROTATING }
 
@@ -50,8 +51,16 @@ public final class DevelopmentTourCatalogue {
             event("rio-grande-valley", "Rio Grande Valley Open", "Albuquerque, New Mexico, USA", "USA", 26, EventPrestige.REGULAR, EnvironmentClassification.PARKLAND, HostPolicy.ROTATING, "Albuquerque, New Mexico"),
             event("development-championship", "Development Tour Championship", "Carolinas, USA", "USA", 29, EventPrestige.TOUR_CHAMPIONSHIP, EnvironmentClassification.PARKLAND, HostPolicy.FIXED, "Carolinas")
     );
+    private static final List<Event> LEGACY_EVENTS = EVENTS;
+    private static final List<Event> CURRENT_EVENTS = EVENTS.stream().map(e -> switch (e.id()) {
+        case "coachella-valley" -> withWeek(e, 26);
+        case "sonoran-invitational" -> withWeek(e, 27);
+        case "rio-grande-valley" -> withWeek(e, 28);
+        default -> e;
+    }).toList();
     private static final Map<String, Event> BY_ID;
     private static final Map<Integer, Event> BY_WEEK;
+    private static final Map<Integer, Event> LEGACY_BY_WEEK;
     private static final List<Venue> VENUES;
     private static final Map<String, List<Integer>> ELIGIBLE_INDICES;
 
@@ -60,7 +69,8 @@ public final class DevelopmentTourCatalogue {
         Map<Integer, Event> byWeek = new LinkedHashMap<>();
         Map<String, List<Integer>> eligible = new LinkedHashMap<>();
         List<Venue> venues = new ArrayList<>();
-        for (Event event : EVENTS) {
+        Map<Integer, Event> legacyByWeek = new LinkedHashMap<>();
+        for (Event event : CURRENT_EVENTS) {
             if (byId.put(event.id(), event) != null || byWeek.put(event.week(), event) != null) {
                 throw new IllegalStateException("Duplicate Development Tour catalogue identity");
             }
@@ -76,6 +86,8 @@ public final class DevelopmentTourCatalogue {
         }
         BY_ID = Map.copyOf(byId);
         BY_WEEK = Map.copyOf(byWeek);
+        for (Event event : LEGACY_EVENTS) legacyByWeek.put(event.week(), event);
+        LEGACY_BY_WEEK = Map.copyOf(legacyByWeek);
         VENUES = List.copyOf(venues);
         ELIGIBLE_INDICES = Map.copyOf(eligible);
     }
@@ -88,9 +100,19 @@ public final class DevelopmentTourCatalogue {
         return new Event(id, name, location, country, List.of(regions), week, prestige, classification, hostPolicy);
     }
 
-    public static List<Event> events() { return EVENTS; }
+    private static Event withWeek(Event e, int week) {
+        return new Event(e.id(), e.name(), e.location(), e.country(), e.eligibleRegions(), week,
+                e.prestige(), e.classification(), e.hostPolicy());
+    }
+
+    public static List<Event> events() { return CURRENT_EVENTS; }
+    public static List<Event> events(int version) { return version >= VERSION ? CURRENT_EVENTS : LEGACY_EVENTS; }
     public static List<Venue> venues() { return VENUES; }
-    public static Event forWeek(int week) { return Objects.requireNonNull(BY_WEEK.get(week), "No catalogue event for week " + week); }
+    public static Event forWeek(int week) { return forWeek(week, VERSION); }
+    public static Event forWeek(int week, int version) {
+        return Objects.requireNonNull((version >= VERSION ? BY_WEEK : LEGACY_BY_WEEK).get(week),
+                "No catalogue event for week " + week);
+    }
     public static Event forId(String id) { return Objects.requireNonNull(BY_ID.get(id), "Unknown catalogue event " + id); }
     public static List<Integer> eligibleIndices(String id) { return Objects.requireNonNull(ELIGIBLE_INDICES.get(id), "Unknown catalogue event " + id); }
     public static Venue venue(int index) { return VENUES.get(index); }

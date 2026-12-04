@@ -116,3 +116,18 @@ Card capacity follows the available viewport width and height, and pagination ke
 accessible without a save-count limit. Ordinary supported desktop and mobile viewports fit without page
 scrolling; exceptionally short viewports and enlarged accessibility text may scroll vertically to keep text
 and actions usable. The mobile action row wraps when necessary so it cannot force horizontal overflow.
+
+## Accepted between-round tournament review
+
+Keep the [original approved design concept](design-references/broadcast-tournament-round-review-approved.png)
+(1672 × 941 pixels) distinct from the [owner-accepted browser capture](design-references/broadcast-tournament-round-review-accepted-browser-2026-12-04.png)
+(1365 × 631 pixels). The concept uses illustrative tournament branding and results. The browser capture shows
+the implemented Lowcountry Coastal Open screen after Round 1 and records the desktop composition the owner
+accepted on 4 December 2026: the tournament identity and anticipation heading, prominent round score and
+scoring metrics, round-history cards, leaderboard, and bottom actions use the available height together over
+the course-family photograph. The application header and Save & Return action remain part of the accepted UI.
+
+The capture's pixel dimensions are known; its exact CSS viewport dimensions, device-pixel ratio, browser zoom
+and operating-system scaling were not recorded. Neither reference is a runtime UI asset. The focused review
+test protects source-level desktop breakpoints and sizing rules; owner browser acceptance remains the evidence
+for the rendered composition.

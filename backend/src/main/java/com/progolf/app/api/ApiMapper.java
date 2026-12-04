@@ -120,7 +120,8 @@ public final class ApiMapper {
 
     public static ScheduleEntryDto schedule(PlayerScheduleEntry e) {
         return new ScheduleEntryDto(e.tournamentId(), e.week(), e.tier().name(), e.prestige().name(), e.entered(),
-                e.name(), e.location(), e.courseType(), e.puttingPolicy().name(), e.hostName(), e.hostRegion());
+                e.name(), e.location(), e.courseType(), e.puttingPolicy().name(), e.hostName(), e.hostRegion(),
+                e.date(), e.catalogueId(), e.venueId());
     }
 
     public static CareerGoalDto careerGoal(CareerGoalProgress p) {

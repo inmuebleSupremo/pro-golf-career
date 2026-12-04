@@ -80,6 +80,7 @@ export function CalendarView({ id }: { id: string }) {
             id={id}
             entries={entries}
             currentWeek={world?.week ?? 1}
+            currentDate={world?.currentDate ?? null}
             season={world?.season ?? null}
             playedCount={playedCount}
           />

@@ -32,6 +32,9 @@ export type EventResult = {
 export type CalendarEntry = {
   tournamentId: string;
   week: number;
+  date?: string;
+  catalogueId?: string | null;
+  venueId?: string | null;
   tier: string;
   prestige: string;
   entered: boolean;
@@ -45,11 +48,8 @@ export type CalendarEntry = {
 };
 
 /*
- * A real month-grid calendar for the season. The engine tracks events by week only, so we lay them
- * on a nominal calendar: week 1 is the first Thursday of April, each event spans Thursday–Sunday. A
- * Monday-first week keeps that Thu–Sun run contiguous in one row. Months flip April → October and the
- * grid uses the number of weeks the month actually needs. The view snaps to the month the game is
- * currently in and resyncs as the weeks advance.
+ * A real month-grid calendar for the season. Event dates come from the backend's pinned calendar
+ * policy; each event spans Thursday–Sunday. A Monday-first week keeps that run in one row.
  */
 const MONTH_FULL = [
   "January",
@@ -66,9 +66,7 @@ const MONTH_FULL = [
   "December",
 ];
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-const FIRST_MONTH = 3; // April
-const LAST_MONTH = 9; // October
-const YEAR = 2025;
+const FIXTURE_YEAR = 2025; // fallback for isolated older UI fixtures without backend dates
 
 export function monthGridRows(year: number, month: number): number {
   return Math.ceil(
@@ -76,8 +74,20 @@ export function monthGridRows(year: number, month: number): number {
   );
 }
 
-function eventThursday(week: number): Date {
-  return new Date(YEAR, 3, 3 + (week - 1) * 7);
+function eventDate(entry: Pick<CalendarEntry, "week" | "date">): Date {
+  if (entry.date) {
+    const [year, month, day] = entry.date.split("-").map(Number);
+    return new Date(year, month - 1, day);
+  }
+  return new Date(FIXTURE_YEAR, 3, 3 + (entry.week - 1) * 7);
+}
+
+function monthKey(date: Date): number {
+  return date.getFullYear() * 12 + date.getMonth();
+}
+
+function monthParts(key: number): { year: number; month: number } {
+  return { year: Math.floor(key / 12), month: key % 12 };
 }
 
 /** Monday-first weekday index (Mon = 0 … Sun = 6). */
@@ -85,25 +95,28 @@ function mondayIndex(date: Date): number {
   return (date.getDay() + 6) % 7;
 }
 
-function clampMonth(month: number): number {
-  return Math.min(LAST_MONTH, Math.max(FIRST_MONTH, month));
-}
-
 export function SeasonCalendar({
   id,
   entries,
   currentWeek,
   season,
+  currentDate,
   playedCount,
 }: {
   id: string;
   entries: CalendarEntry[];
   currentWeek: number;
   season: number | null;
+  currentDate?: string | null;
   playedCount: number;
 }) {
-  // Anchor on the month the game is currently in.
-  const currentMonth = clampMonth(eventThursday(currentWeek).getMonth());
+  const months = entries.map((entry) => monthKey(eventDate(entry)));
+  const firstMonth = Math.min(...months);
+  const lastMonth = Math.max(...months);
+  const currentEntry = entries.find((entry) => entry.week === currentWeek) ??
+    entries.find((entry) => entry.week > currentWeek) ?? entries[entries.length - 1];
+  const currentMonth = Math.min(lastMonth, Math.max(firstMonth,
+    monthKey(currentDate ? eventDate({ week: currentWeek, date: currentDate }) : eventDate(currentEntry))));
   const [month, setMonth] = useState(currentMonth);
   const [direction, setDirection] = useState(0);
   const reduce = useReducedMotion();
@@ -121,8 +134,10 @@ export function SeasonCalendar({
 
   function go(delta: number) {
     setDirection(delta);
-    setMonth((m) => clampMonth(m + delta));
+    setMonth((m) => Math.min(lastMonth, Math.max(firstMonth, m + delta)));
   }
+
+  const { year, month: calendarMonth } = monthParts(month);
 
   const nextUpId =
     (
@@ -134,7 +149,7 @@ export function SeasonCalendar({
     <section className="border-border bg-surface flex flex-1 flex-col gap-2 rounded-xl border p-3 shadow-[var(--shadow-md)] lg:min-h-fit lg:p-4">
       <div className="flex shrink-0 items-center justify-between gap-3">
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-          <h2 className="text-2xl font-bold tracking-[-0.02em]">{MONTH_FULL[month]}</h2>
+          <h2 className="text-2xl font-bold tracking-[-0.02em]">{MONTH_FULL[calendarMonth]} {year}</h2>
           <span className="text-muted-foreground text-sm tabular-nums">
             {season != null ? `Season ${season} · ` : ""}
             {playedCount}/{entries.length} played
@@ -145,7 +160,7 @@ export function SeasonCalendar({
             variant="ghost"
             size="icon"
             onClick={() => go(-1)}
-            disabled={month <= FIRST_MONTH}
+            disabled={month <= firstMonth}
             aria-label="Previous month"
           >
             <ChevronLeft className="size-4" aria-hidden="true" />
@@ -154,7 +169,7 @@ export function SeasonCalendar({
             variant="ghost"
             size="icon"
             onClick={() => go(1)}
-            disabled={month >= LAST_MONTH}
+            disabled={month >= lastMonth}
             aria-label="Next month"
           >
             <ChevronRight className="size-4" aria-hidden="true" />
@@ -186,9 +201,11 @@ export function SeasonCalendar({
             >
               <MonthGrid
                 id={id}
-                month={month}
+                month={calendarMonth}
+                year={year}
                 entries={entries}
                 currentWeek={currentWeek}
+                currentDate={currentDate}
                 nextUpId={nextUpId}
               />
             </motion.div>
@@ -207,7 +224,8 @@ export function SeasonCalendar({
           >
             <MonthAgenda
               id={id}
-              month={month}
+              month={calendarMonth}
+              year={year}
               entries={entries}
               currentWeek={currentWeek}
               nextUpId={nextUpId}
@@ -224,19 +242,23 @@ export function SeasonCalendar({
 function MonthGrid({
   id,
   month,
+  year,
   entries,
   currentWeek,
+  currentDate,
   nextUpId,
 }: {
   id: string;
   month: number;
+  year: number;
   entries: CalendarEntry[];
   currentWeek: number;
+  currentDate?: string | null;
   nextUpId: string | null;
 }) {
-  const firstDow = mondayIndex(new Date(YEAR, month, 1));
-  const daysInMonth = new Date(YEAR, month + 1, 0).getDate();
-  const rows = monthGridRows(YEAR, month);
+  const firstDow = mondayIndex(new Date(year, month, 1));
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const rows = monthGridRows(year, month);
   const days: (number | null)[] = Array.from({ length: rows * 7 }, (_, i) => {
     const day = i - firstDow + 1;
     return day >= 1 && day <= daysInMonth ? day : null;
@@ -245,8 +267,8 @@ function MonthGrid({
   // Place each event by the cell index of its Thursday, spanning Thu–Sun.
   const placed = entries
     .map((entry) => {
-      const thu = eventThursday(entry.week);
-      if (thu.getFullYear() !== YEAR || thu.getMonth() !== month) return null;
+      const thu = eventDate(entry);
+      if (thu.getFullYear() !== year || thu.getMonth() !== month) return null;
       const startIndex = firstDow + thu.getDate() - 1;
       const startCol = startIndex % 7;
       return {
@@ -274,9 +296,9 @@ function MonthGrid({
   for (const p of placed) for (let i = 0; i < p.span; i++) covered.add(p.startIndex + i);
 
   // The Thu–Sun cells of the week the world is currently in — a faint "you are here".
-  const currentThu = eventThursday(currentWeek);
+  const currentThu = eventDate({ week: currentWeek, date: currentDate ?? undefined });
   const currentStart =
-    currentThu.getFullYear() === YEAR && currentThu.getMonth() === month
+    currentThu.getFullYear() === year && currentThu.getMonth() === month
       ? firstDow + currentThu.getDate() - 1
       : -1;
 
@@ -337,19 +359,21 @@ function MonthGrid({
 function MonthAgenda({
   id,
   month,
+  year,
   entries,
   currentWeek,
   nextUpId,
 }: {
   id: string;
   month: number;
+  year: number;
   entries: CalendarEntry[];
   currentWeek: number;
   nextUpId: string | null;
 }) {
-  const firstDow = mondayIndex(new Date(YEAR, month, 1));
-  const daysInMonth = new Date(YEAR, month + 1, 0).getDate();
-  const rows = monthGridRows(YEAR, month);
+  const firstDow = mondayIndex(new Date(year, month, 1));
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const rows = monthGridRows(year, month);
   return (
     <div
       className="border-border divide-border divide-y rounded-lg border"
@@ -359,9 +383,9 @@ function MonthAgenda({
         const first = Math.max(1, row * 7 - firstDow + 1);
         const last = Math.min(daysInMonth, (row + 1) * 7 - firstDow);
         const weekEntries = entries.filter((entry) => {
-          const date = eventThursday(entry.week);
+          const date = eventDate(entry);
           return (
-            date.getFullYear() === YEAR &&
+            date.getFullYear() === year &&
             date.getMonth() === month &&
             Math.floor((firstDow + date.getDate() - 1) / 7) === row
           );

@@ -87,7 +87,10 @@ public record WorldSnapshot(
         CoursePoolPolicy coursePoolPolicy,
         Map<String, CareerPreparation> careerPreparation,
         Integer developmentCatalogueVersion,
-        ReviewCheckpoint reviewCheckpoint) {
+        ReviewCheckpoint reviewCheckpoint,
+        Integer proCatalogueVersion,
+        Integer proVenueRegistryVersion,
+        CalendarPolicy calendarPolicy) {
 
     /** Present only at a quiescent completed-round review; historical saves omit this field. */
     public record ReviewCheckpoint(long tournamentId, List<String> fieldGolferIds, int playerFieldIndex,

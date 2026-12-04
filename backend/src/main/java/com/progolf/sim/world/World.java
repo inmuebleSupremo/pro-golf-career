@@ -156,8 +156,11 @@ public final class World {
     private final List<Course> coursePool = new ArrayList<>();
     private final CoursePoolPolicy coursePoolPolicy;
     private final Integer developmentCatalogueVersion;
+    private final Integer proCatalogueVersion;
+    private final Integer proVenueRegistryVersion;
     /** Only selected Development venues acquire full 18-hole geometry. This cache belongs to one career world. */
     private final Map<Integer, Course> developmentCourses = new LinkedHashMap<>();
+    private final Map<Integer, Course> proCourses = new LinkedHashMap<>();
     private final WeatherSystem weatherSystem;
     private final List<EnvironmentalRecord> environmentalHistory = new ArrayList<>();
     private final SponsorshipMarket sponsorshipMarket = new SponsorshipMarket();
@@ -230,7 +233,8 @@ public final class World {
     private int replenishCounter = 0;
 
     private World(long masterSeed, WorldConfig config, int courseGeneratorVersion, CoursePoolPolicy coursePoolPolicy,
-                  Integer developmentCatalogueVersion) {
+                  Integer developmentCatalogueVersion, Integer proCatalogueVersion,
+                  Integer proVenueRegistryVersion, CalendarPolicy calendarPolicy) {
         if (!CourseGenerator.supports(courseGeneratorVersion)) {
             throw new IllegalArgumentException("Unsupported course generator version: " + courseGeneratorVersion);
         }
@@ -240,13 +244,26 @@ public final class World {
         this.coursePoolPolicy = Objects.requireNonNull(coursePoolPolicy, "coursePoolPolicy");
         if (developmentCatalogueVersion != null
                 && developmentCatalogueVersion != DevelopmentTourCatalogue.ORIGINAL_NAMING_VERSION
+                && developmentCatalogueVersion != DevelopmentTourCatalogue.CLASSIFICATION_NAMING_VERSION
                 && developmentCatalogueVersion != DevelopmentTourCatalogue.VERSION) {
             throw new IllegalArgumentException("Unsupported Development Tour catalogue version: " + developmentCatalogueVersion);
         }
         this.developmentCatalogueVersion = developmentCatalogueVersion;
+        if (proCatalogueVersion != null && proCatalogueVersion != ProTourCatalogue.VERSION) {
+            throw new IllegalArgumentException("Unsupported Pro catalogue version: " + proCatalogueVersion);
+        }
+        if (proVenueRegistryVersion != null && proVenueRegistryVersion != ProTourCatalogue.VENUE_VERSION) {
+            throw new IllegalArgumentException("Unsupported Pro venue registry version: " + proVenueRegistryVersion);
+        }
+        if ((proCatalogueVersion == null) != (proVenueRegistryVersion == null)) {
+            throw new IllegalArgumentException("Pro catalogue and venue registry versions must be pinned together");
+        }
+        this.proCatalogueVersion = proCatalogueVersion;
+        this.proVenueRegistryVersion = proVenueRegistryVersion;
         this.defaultPinPlacementVersion = PinPlacementVersion.V5_EFFECTIVE_GREEN;
         this.weatherSystem = new WeatherSystem(masterSeed);
-        this.calendar = new WorldCalendar(config.weeksPerSeason(), WorldConstants.BASE_YEAR);
+        this.calendar = new WorldCalendar(config.weeksPerSeason(), WorldConstants.BASE_YEAR,
+                calendarPolicy == null ? CalendarPolicy.LEGACY_CONSECUTIVE_WEEKS : calendarPolicy);
     }
 
     /** Creates and bootstraps a World from a master seed and configuration. */
@@ -260,7 +277,9 @@ public final class World {
         // proportional schedule until they have an authored catalogue of their own.
         Integer catalogueVersion = SeasonCadence.appliesTo(config) ? DevelopmentTourCatalogue.VERSION : null;
         World world = new World(masterSeed, config, courseGeneratorVersion, CoursePoolPolicy.FOUR_FAMILIES,
-                catalogueVersion);
+                catalogueVersion, catalogueVersion == null ? null : ProTourCatalogue.VERSION,
+                catalogueVersion == null ? null : ProTourCatalogue.VENUE_VERSION,
+                catalogueVersion == null ? CalendarPolicy.LEGACY_CONSECUTIVE_WEEKS : CalendarPolicy.ANNUAL_2026);
         world.bootstrap();
         return world;
     }
@@ -308,7 +327,7 @@ public final class World {
         List<ScheduledTournament> migrated = schedule.stream().map(event -> isUnstarted(event)
                 ? new ScheduledTournament(event.week(), event.tier(), event.courseIndex(), event.prestige(),
                 event.tournamentId(), PinPlacementVersion.V5_EFFECTIVE_GREEN, event.puttingPolicy(),
-                event.catalogueId()) : event).toList();
+                event.catalogueId(), event.venueId()) : event).toList();
         defaultPinPlacementVersion = PinPlacementVersion.V5_EFFECTIVE_GREEN;
         schedule = new ArrayList<>(migrated);
     }
@@ -332,7 +351,7 @@ public final class World {
                     throw new IllegalArgumentException("Putting policy can only change for an upcoming unstarted event");
                 }
                 revised.add(new ScheduledTournament(event.week(), event.tier(), event.courseIndex(), event.prestige(),
-                        event.tournamentId(), event.pinPlacementVersion(), policy, event.catalogueId()));
+                        event.tournamentId(), event.pinPlacementVersion(), policy, event.catalogueId(), event.venueId()));
                 updated = true;
             } else {
                 revised.add(event);
@@ -358,6 +377,17 @@ public final class World {
     /** The original shared pool occupies its unchanged prefix; catalogue indices address separate recipes. */
     Course courseFor(int index) {
         if (index < coursePool.size()) return coursePool.get(index);
+        int proStart = coursePool.size() + DevelopmentTourCatalogue.venues().size();
+        if (index >= proStart) {
+            if (proCatalogueVersion == null) throw new IllegalArgumentException("Unknown Pro course index: " + index);
+            int venueIndex = index - proStart;
+            ProTourCatalogue.Venue venue = ProTourCatalogue.venue(venueIndex);
+            return proCourses.computeIfAbsent(venueIndex, ignored -> {
+                Course generated = CourseGenerator.generate(proVenueCoordinate(venueIndex), venue.classification(), courseGeneratorVersion);
+                return new Course(proVenueIdentity(venueIndex), generated.holes(), generated.generatorVersion(),
+                        generated.designProfile(), generated.coursePlan(), generated.architecturePlan());
+            });
+        }
         if (developmentCatalogueVersion == null) throw new IllegalArgumentException("Unknown course index: " + index);
         int venueIndex = index - coursePool.size();
         DevelopmentTourCatalogue.Venue venue = DevelopmentTourCatalogue.venue(venueIndex);
@@ -372,11 +402,27 @@ public final class World {
         return new SeedCoordinate(masterSeed, 0x44455656454e5545L, venueIndex, 0, 0, 0, 0);
     }
 
+    private SeedCoordinate proVenueCoordinate(int venueIndex) {
+        return new SeedCoordinate(masterSeed, 0x50524f56454e5545L, venueIndex, 0, 0, 0, 0);
+    }
+
+    private CourseIdentity proVenueIdentity(int venueIndex) {
+        ProTourCatalogue.Venue venue = ProTourCatalogue.venue(venueIndex);
+        CourseIdentity generated = CourseGenerator.identityFor(proVenueCoordinate(venueIndex), venue.classification());
+        String name = catalogueVenueName(generated.name(), venue.classification());
+        // The two fixed Georgia venues remain visibly distinct even if procedural names collide.
+        if (venue.eventId().equals("pro-grandmaster") || venue.eventId().equals("pro-tour-championship")) {
+            name += " (" + venue.region() + ")";
+        }
+        return new CourseIdentity(venue.id() + "-" + Long.toUnsignedString(masterSeed, 16),
+                name, venue.region(), venue.classification(), generated.style());
+    }
+
     private CourseIdentity developmentVenueIdentity(int venueIndex) {
         DevelopmentTourCatalogue.Venue venue = DevelopmentTourCatalogue.venue(venueIndex);
         CourseIdentity generated = CourseGenerator.identityFor(developmentVenueCoordinate(venueIndex), venue.classification());
         return new CourseIdentity(venue.id() + "-" + Long.toUnsignedString(masterSeed, 16),
-                developmentCatalogueVersion == DevelopmentTourCatalogue.VERSION
+                developmentCatalogueVersion >= DevelopmentTourCatalogue.CLASSIFICATION_NAMING_VERSION
                         ? catalogueVenueName(generated.name(), venue.classification()) : generated.name(),
                 venue.region(), generated.classification(), generated.style());
     }
@@ -395,12 +441,23 @@ public final class World {
 
     /** Lightweight host identity for catalogue events; legacy event presentation remains unchanged. */
     public CourseIdentity hostIdentityFor(ScheduledTournament event) {
-        return event.catalogueId() == null ? null : developmentVenueIdentity(event.courseIndex() - coursePool.size());
+        if (event.catalogueId() == null) return null;
+        if (event.tier() == TourTier.DEVELOPMENT) {
+            return developmentVenueIdentity(event.courseIndex() - coursePool.size());
+        }
+        int venueIndex = event.courseIndex() - coursePool.size() - DevelopmentTourCatalogue.venues().size();
+        ProTourCatalogue.Venue venue = ProTourCatalogue.venue(venueIndex);
+        if (!venue.id().equals(event.venueId()) || !venue.eventId().equals(event.catalogueId())) {
+            throw new IllegalStateException("Pro event/venue provenance mismatch");
+        }
+        return proVenueIdentity(venueIndex);
     }
 
     int generatedDevelopmentCourseCount() {
         return developmentCourses.size();
     }
+
+    int generatedProCourseCount() { return proCourses.size(); }
 
     /** Creates a default-sized World. */
     public static World create(long masterSeed) {
@@ -446,7 +503,8 @@ public final class World {
                 playerActiveEquipmentDeal, new ArrayList<>(playerPendingEquipmentDeals),
                 new EnumMap<>(unlockedAchievements), new LinkedHashSet<>(majorsWonThisSeason),
                 playerCareerRecords.snapshot(), courseGeneratorVersion, defaultPinPlacementVersion, coursePoolPolicy,
-                new LinkedHashMap<>(careerPreparation), developmentCatalogueVersion, review);
+                new LinkedHashMap<>(careerPreparation), developmentCatalogueVersion, review,
+                proCatalogueVersion, proVenueRegistryVersion, calendar.policy());
     }
 
     private WorldSnapshot.ReviewCheckpoint captureReviewCheckpoint() {
@@ -528,7 +586,8 @@ public final class World {
         int version = s.courseGeneratorVersion() == null
                 ? CourseGenConstants.V1_GENERATOR_VERSION : s.courseGeneratorVersion();
         World w = new World(masterSeed, config, version, s.coursePoolPolicy() == null
-                ? CoursePoolPolicy.LEGACY_SIX : s.coursePoolPolicy(), s.developmentCatalogueVersion());
+                ? CoursePoolPolicy.LEGACY_SIX : s.coursePoolPolicy(), s.developmentCatalogueVersion(),
+                s.proCatalogueVersion(), s.proVenueRegistryVersion(), s.calendarPolicy());
         w.defaultPinPlacementVersion = s.defaultPinPlacementVersion() == null
                 ? PinPlacementVersion.LEGACY_V1 : s.defaultPinPlacementVersion();
         w.generateCoursePool();
@@ -575,7 +634,7 @@ public final class World {
         w.schedule = s.schedule().stream().map(event -> event.pinPlacementVersion() == null
                 ? new ScheduledTournament(event.week(), event.tier(), event.courseIndex(), event.prestige(),
                 event.tournamentId(), PinPlacementVersion.LEGACY_V1, event.puttingPolicy(),
-                event.catalogueId()) : event).collect(java.util.stream.Collectors.toCollection(ArrayList::new));
+                event.catalogueId(), event.venueId()) : event).collect(java.util.stream.Collectors.toCollection(ArrayList::new));
         w.announcedProspects.addAll(s.announcedProspects());
         // 6) Player-control state (null/empty for an autonomous world).
         if (s.playerControl() != null) {
@@ -1190,7 +1249,7 @@ public final class World {
         // from their own tour's standings (spec: event-prestige).
         List<ProfessionalGolfer> field;
         if (event.prestige().isMajor()) {
-            field = majorField(date, event);
+            field = majorField(event);
         } else {
             List<String> eligible = tours.standings(event.tier()).stream()
                     .filter(activeGolfers::contains)
@@ -1217,7 +1276,7 @@ public final class World {
         ScheduledTournament effectiveEvent = playable && event.puttingPolicy() != PuttingPolicy.PHYSICAL_V1
                 ? new ScheduledTournament(event.week(), event.tier(), event.courseIndex(), event.prestige(),
                         event.tournamentId(), event.pinPlacementVersion(), PuttingPolicy.PHYSICAL_V1,
-                        event.catalogueId())
+                        event.catalogueId(), event.venueId())
                 : event;
 
         // The cut is sized to the actual field so it bites at any scale (~45% make the weekend); making the
@@ -1299,7 +1358,8 @@ public final class World {
         ProfessionalGolfer winner = result.winner();
         String winnerId = winner.player().id();
         // The winner's ranking BEFORE this event feeds the upset test (a low-ranked winner is an upset).
-        int winnerRankBefore = ranking.rankingAsOf(date).positionOf(winnerId).orElse(Integer.MAX_VALUE);
+        LocalDate rankingDate = calendar.rankingDateFor(season, event.week());
+        int winnerRankBefore = ranking.rankingAsOf(rankingDate).positionOf(winnerId).orElse(Integer.MAX_VALUE);
 
         // Preserve historically significant environmental context (REQ-235) and report it (REQ-241).
         if (weather.severity() >= WeatherConstants.SEVERITY_THRESHOLD) {
@@ -1310,7 +1370,7 @@ public final class World {
         }
 
         // Feed the one result to every consumer (each owns its own computation), weighted by prestige.
-        ranking.record(result, tier, prestige, date, event.tournamentId());
+        ranking.record(result, tier, prestige, rankingDate, event.tournamentId());
         tours.recordResult(result, event.tier());
         for (ProfessionalGolfer g : field) {
             careers.get(g.player().id()).recordTournament(result, prestige, tier, date);
@@ -1433,8 +1493,9 @@ public final class World {
         LocalDate date = calendar.dateFor(season, calendar.weeksPerSeason());
 
         // 1. Season-ending ranking snapshot; report a change at the very top (REQ-241/246).
+        LocalDate rankingDate = calendar.rankingDateFor(season, calendar.weeksPerSeason());
         RankingSnapshot snapshot = SeasonProfile.time(SeasonProfile.Metric.SEASON_RANKING,
-                () -> ranking.rankingAsOf(date));
+                () -> ranking.rankingAsOf(rankingDate));
         rankingSnapshots.add(snapshot);
         snapshot.leader().ifPresent(leader -> {
             if (!leader.golferId().equals(previousNumberOne)) {
@@ -1487,7 +1548,7 @@ public final class World {
 
         // 3.6. Media: announce rising prospects the first time they crack the top ranks (REQ-248).
         RankingSnapshot standings = SeasonProfile.time(SeasonProfile.Metric.SEASON_RANKING,
-                () -> ranking.rankingAsOf(date));
+                () -> ranking.rankingAsOf(rankingDate));
         for (String id : activeGolfers) {
             Career career = careers.get(id);
             if (career.isRetired() || announcedProspects.contains(id)) {
@@ -1798,15 +1859,26 @@ public final class World {
     private List<ScheduledTournament> generateStructuredSchedule(int season) {
         List<ScheduledTournament> generated = new ArrayList<>();
         Set<String> developmentHosts = new LinkedHashSet<>();
-        for (SeasonCadence.Placement p : SeasonCadence.forSeason(config.weeksPerSeason())) {
+        List<SeasonCadence.Placement> placements = proCatalogueVersion == null
+                ? SeasonCadence.forSeason(config.weeksPerSeason())
+                : SeasonCadence.approvedAnnualSeason(developmentCatalogueVersion == null
+                        ? DevelopmentTourCatalogue.VERSION : developmentCatalogueVersion);
+        for (SeasonCadence.Placement p : placements) {
             DevelopmentTourCatalogue.Event catalogueEvent = developmentCatalogueVersion != null
-                    && p.tier() == TourTier.DEVELOPMENT ? DevelopmentTourCatalogue.forWeek(p.week()) : null;
+                    && p.tier() == TourTier.DEVELOPMENT
+                    ? DevelopmentTourCatalogue.forWeek(p.week(), developmentCatalogueVersion) : null;
+            ProTourCatalogue.Event proEvent = proCatalogueVersion != null && p.tier() == TourTier.PRO
+                    ? ProTourCatalogue.forWeek(p.week()) : null;
             if (catalogueEvent != null && catalogueEvent.prestige() != p.prestige()) {
                 throw new IllegalStateException("Development catalogue prestige differs at week " + p.week());
+            }
+            if (proEvent != null && proEvent.prestige() != p.prestige()) {
+                throw new IllegalStateException("Pro catalogue prestige differs at week " + p.week());
             }
             // Legacy marquee events keep a permanent shared-pool venue; legacy regular/signature
             // events keep rotating by the occurrence id. Catalogue Development hosts use their own registry.
             int courseIndex = catalogueEvent != null ? catalogueHostIndex(catalogueEvent, season)
+                    : proEvent != null ? proCatalogueHostIndex(proEvent, season)
                     : switch (p.prestige()) {
                         case MAJOR -> marqueeCourseIndex(EventPrestige.MAJOR, p.week());
                         case TOUR_CHAMPIONSHIP -> marqueeCourseIndex(EventPrestige.TOUR_CHAMPIONSHIP, p.tier().ordinal());
@@ -1816,9 +1888,12 @@ public final class World {
                     .venue(courseIndex - coursePool.size()).id())) {
                 throw new IllegalStateException("Duplicate Development Tour host in season " + season);
             }
+            String venueId = proEvent == null ? null : ProTourCatalogue.venue(
+                    courseIndex - coursePool.size() - DevelopmentTourCatalogue.venues().size()).id();
             generated.add(new ScheduledTournament(p.week(), p.tier(), courseIndex, p.prestige(), nextTournamentId++,
                     defaultPinPlacementVersion, PuttingPolicy.LEGACY,
-                    catalogueEvent == null ? null : catalogueEvent.id()));
+                    catalogueEvent != null ? catalogueEvent.id() : proEvent != null ? proEvent.id() : null,
+                    venueId));
         }
         if (developmentCatalogueVersion != null && developmentHosts.size() != DevelopmentTourCatalogue.events().size()) {
             throw new IllegalStateException("Development Tour schedule does not cover the full catalogue");
@@ -1829,6 +1904,11 @@ public final class World {
     /** A seeded offset followed by a three-season cycle visits every eligible host and permits later returns. */
     private int catalogueHostIndex(DevelopmentTourCatalogue.Event event, int season) {
         return coursePool.size() + DevelopmentTourCatalogue.selectedVenueIndex(event, masterSeed, season);
+    }
+
+    private int proCatalogueHostIndex(ProTourCatalogue.Event event, int season) {
+        return coursePool.size() + DevelopmentTourCatalogue.venues().size()
+                + ProTourCatalogue.selectedVenueIndex(event, masterSeed, season);
     }
 
     /**
@@ -1874,8 +1954,9 @@ public final class World {
     }
 
     /** A major draws the strongest active golfers across all tiers, deterministically (spec: event-prestige). */
-    private List<ProfessionalGolfer> majorField(LocalDate date, ScheduledTournament event) {
-        RankingSnapshot snapshot = ranking.rankingAsOf(date);
+    private List<ProfessionalGolfer> majorField(ScheduledTournament event) {
+        RankingSnapshot snapshot = ranking.rankingAsOf(
+                calendar.rankingDateFor(calendar.currentSeason(), event.week()));
         return activeGolfers.stream()
                 .filter(this::canEnterField)
                 .filter(id -> !committedThisWeek.contains(id)) // one event per week (spec: event-prestige)
@@ -1895,7 +1976,9 @@ public final class World {
      * ordered by their place in the season; catalogue events use permanent names; legacy events use the venue.
      */
     public String nameFor(ScheduledTournament event) {
-        if (event.catalogueId() != null) return DevelopmentTourCatalogue.forId(event.catalogueId()).name();
+        if (event.catalogueId() != null) return event.tier() == TourTier.PRO
+                ? ProTourCatalogue.forId(event.catalogueId()).name()
+                : DevelopmentTourCatalogue.forId(event.catalogueId()).name();
         Course course = coursePool.get(event.courseIndex());
         return EventNaming.name(event.prestige(), event.tier(), course, majorOrdinal(event), proEventOrdinal(event));
     }
@@ -1905,7 +1988,9 @@ public final class World {
      * a catalogue event's permanent geography, or a legacy Development host region.
      */
     public String locationFor(ScheduledTournament event) {
-        if (event.catalogueId() != null) return DevelopmentTourCatalogue.forId(event.catalogueId()).location();
+        if (event.catalogueId() != null) return event.tier() == TourTier.PRO
+                ? ProTourCatalogue.forId(event.catalogueId()).location()
+                : DevelopmentTourCatalogue.forId(event.catalogueId()).location();
         Course course = coursePool.get(event.courseIndex());
         return EventNaming.location(event.prestige(), event.tier(), course, majorOrdinal(event),
                 proEventOrdinal(event));
@@ -1913,7 +1998,13 @@ public final class World {
 
     /** The scene backdrop token for an event (spec: play-event imagery) — authored for curated Pro events, from the host course's environment for the Development tour. */
     public String courseTypeFor(ScheduledTournament event) {
-        if (event.catalogueId() != null) return DevelopmentTourCatalogue.forId(event.catalogueId()).classification().name();
+        if (event.catalogueId() != null) {
+            var classification = event.tier() == TourTier.PRO
+                    ? ProTourCatalogue.forId(event.catalogueId()).classification()
+                    : DevelopmentTourCatalogue.forId(event.catalogueId()).classification();
+            if (event.tier() == TourTier.PRO) hostIdentityFor(event); // validate pinned venue provenance
+            return classification.name();
+        }
         Course course = coursePool.get(event.courseIndex());
         return EventNaming.courseType(event.prestige(), event.tier(), course, majorOrdinal(event),
                 proEventOrdinal(event), coursePoolPolicy);
@@ -1965,6 +2056,8 @@ public final class World {
     public int currentWeek() {
         return calendar.currentWeek();
     }
+
+    public LocalDate currentDate() { return calendar.currentDate(); }
 
     public int activePopulationSize() {
         return activeGolfers.size();
@@ -2299,7 +2392,7 @@ public final class World {
             }
             case WIN_A_MAJOR -> current = stats.majorsWon();
             case WORLD_NUMBER_ONE -> {
-                current = ranking.rankingAsOf(calendar.currentDate()).positionOf(playerId)
+                current = ranking.rankingAsOf(calendar.rankingDate()).positionOf(playerId)
                         .map(p -> p == 1 ? 1L : 0L).orElse(0L);
                 target = 1;
             }
@@ -2393,7 +2486,7 @@ public final class World {
         if (stats.majorsWon() >= 1) {
             unlockAchievement(Achievement.MAJOR_MOMENT, season);
         }
-        if (ranking.rankingAsOf(calendar.currentDate()).positionOf(id).map(p -> p == 1).orElse(false)) {
+        if (ranking.rankingAsOf(calendar.rankingDate()).positionOf(id).map(p -> p == 1).orElse(false)) {
             unlockAchievement(Achievement.TOP_OF_THE_WORLD, season);
         }
         if (hallOfFameMembers.contains(id)) {
@@ -2478,7 +2571,9 @@ public final class World {
                 out.add(new PlayerScheduleEntry(event.tournamentId(), event.week(), event.tier(),
                         event.prestige(), !playerSitsOut(event), nameFor(event), locationFor(event),
                         courseTypeFor(event), event.puttingPolicy(),
-                        hostIdentity == null ? null : hostIdentity.name(), hostIdentity == null ? null : hostIdentity.region()));
+                        hostIdentity == null ? null : hostIdentity.name(), hostIdentity == null ? null : hostIdentity.region(),
+                        calendar.dateFor(calendar.currentSeason(), event.week()).toString(),
+                        event.catalogueId(), event.venueId()));
             }
         }
         return out;
@@ -2724,7 +2819,9 @@ public final class World {
         ScheduledTournament event = pendingEvent.built().event();
         CourseIdentity hostIdentity = hostIdentityFor(event);
         return Optional.of(new PendingEventScene(nameFor(event), locationFor(event), courseTypeFor(event),
-                hostIdentity == null ? null : hostIdentity.name(), hostIdentity == null ? null : hostIdentity.region()));
+                hostIdentity == null ? null : hostIdentity.name(), hostIdentity == null ? null : hostIdentity.region(),
+                calendar.dateFor(calendar.currentSeason(), event.week()).toString(),
+                event.catalogueId(), event.venueId()));
     }
 
     /** The pinned scheduled occurrence behind the pending event, for review identity and catalogue context. */
@@ -2733,7 +2830,8 @@ public final class World {
     }
 
     /** Descriptive context for a pending interactive event: display name, place, and course-type name. */
-    public record PendingEventScene(String name, String location, String courseType, String hostName, String hostRegion) {
+    public record PendingEventScene(String name, String location, String courseType, String hostName, String hostRegion,
+                                    String date, String catalogueId, String venueId) {
     }
 
     /** The event built for the player, plus the paused week's position, held while the event is in progress. */
@@ -2750,7 +2848,7 @@ public final class World {
     /** A golfer's current descriptive Career Narrative (REQ-244). */
     public CareerNarrative careerNarrativeOf(String golferId) {
         Career career = careers.get(golferId);
-        int position = ranking.rankingAsOf(calendar.currentDate()).positionOf(golferId).orElse(Integer.MAX_VALUE);
+        int position = ranking.rankingAsOf(calendar.rankingDate()).positionOf(golferId).orElse(Integer.MAX_VALUE);
         return media.careerNarrative(golferId, career.age(), career.seasons().size(),
                 career.statistics().wins(), position, calendar.currentSeason());
     }
@@ -2760,9 +2858,9 @@ public final class World {
         return golfers.get(golferId).player().identity().fullName();
     }
 
-    /** The current World Ranking as of the calendar date. */
+    /** The current World Ranking as of the playable-turn ranking clock. */
     public RankingSnapshot currentRanking() {
-        return ranking.rankingAsOf(calendar.currentDate());
+        return ranking.rankingAsOf(calendar.rankingDate());
     }
 
     /** A golfer's current tour tier, if they are an active member. */
