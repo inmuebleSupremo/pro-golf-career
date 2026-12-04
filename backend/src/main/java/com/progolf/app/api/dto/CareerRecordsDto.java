@@ -53,7 +53,8 @@ public record CareerRecordsDto(Summary summary, List<EventHistory> events) {
      * @param bestPosition the best finishing position achieved here
      * @param results      every result, ordered best-first (position, then score)
      */
-    public record EventHistory(String eventName, String location, String prestige, String tier, String tourTier,
+    public record EventHistory(String eventName, String catalogueId, String location, String prestige, String tier,
+                               String tourTier,
                                int appearances, int wins, int bestPosition, List<Result> results) {
     }
 

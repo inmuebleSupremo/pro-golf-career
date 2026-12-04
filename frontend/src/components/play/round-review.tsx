@@ -7,6 +7,7 @@ import { ArrowLeft, ArrowRight, ClipboardList, Flag, List, Save, X } from "lucid
 import { useQueryClient } from "@tanstack/react-query";
 
 import { AudioControls } from "@/components/play/audio-controls";
+import { TournamentEmblem } from "@/components/app/tournament-emblem";
 import { ExitConfirmationDialog } from "@/components/play/exit-confirmation-dialog";
 import { Button } from "@/components/ui/button";
 import { formatScore, scoreToneClass } from "@/components/play/play-shared";
@@ -294,12 +295,20 @@ export function RoundReviewScreen({
       <main className={styles.main}>
         <div className={styles.masthead}>
           <div className={styles.brand}>
-            <Flag aria-hidden="true" className={styles.brandFlag} />
-            <strong>{review.tournamentName}</strong>
-            <span>
-              {review.tourTier === "DEVELOPMENT" ? "Development Tour" : "Pro Tour"} ·{" "}
-              {review.location}
-            </span>
+            <TournamentEmblem
+              catalogueId={review.catalogueId}
+              sizes="(max-height: 440px) 0px, (max-width: 600px) 56px, (max-width: 900px) 72px, (max-height: 620px) 80px, (max-height: 759px) 100px, 120px"
+              className={styles.brandEmblem}
+              loading="eager"
+              fallback={<Flag aria-hidden="true" className={styles.brandFlag} />}
+            />
+            <div className={styles.brandText}>
+              <strong>{review.tournamentName}</strong>
+              <span>
+                {review.tourTier === "DEVELOPMENT" ? "Development Tour" : "Pro Tour"} ·{" "}
+                {review.location}
+              </span>
+            </div>
           </div>
           <div className={styles.headlineBlock}>
             <p className={styles.eyebrow}>

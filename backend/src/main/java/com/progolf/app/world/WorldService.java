@@ -1059,7 +1059,7 @@ public class WorldService {
         List<CareerRecordsDto.Result> results = new ArrayList<>(group.stream().map(WorldService::toResult).toList());
         results.sort(Comparator.comparingInt(CareerRecordsDto.Result::position)
                 .thenComparingInt(CareerRecordsDto.Result::scoreToPar));
-        return new CareerRecordsDto.EventHistory(name, latest.location(), latest.prestige(), latest.tier(),
+        return new CareerRecordsDto.EventHistory(name, latest.catalogueId(), latest.location(), latest.prestige(), latest.tier(),
                 latest.tourTier(), group.size(), wins, bestPosition, results);
     }
 

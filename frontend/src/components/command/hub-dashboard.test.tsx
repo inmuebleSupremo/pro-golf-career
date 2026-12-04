@@ -131,7 +131,9 @@ it("shows real event, golfer, season and all four weekly summaries with existing
   expect(html.match(/Sandbelt/g)).toHaveLength(1);
   expect(html.indexOf("West Bluff Open")).toBeLessThan(html.indexOf("Sandbelt"));
   expect(html.indexOf("Sandbelt")).toBeLessThan(html.indexOf("Development Tour"));
-  expect(html.indexOf("Development Tour")).toBeLessThan(html.indexOf("Host: Royal Bluff Golf Club"));
+  expect(html.indexOf("Development Tour")).toBeLessThan(
+    html.indexOf("Host: Royal Bluff Golf Club"),
+  );
   expect(html).not.toContain("This tournament is on your schedule");
   expect(html).toContain("career-hub-hero");
   expect(html).toContain("career-hub-week");
@@ -155,6 +157,22 @@ it("shows real event, golfer, season and all four weekly summaries with existing
   }
   expect(html).not.toContain("World Rank");
   expect(html).not.toContain("Hall of Fame");
+});
+
+it("adds a permanent emblem to the Next Event hero while retaining its event information", () => {
+  const overview = state.overview as { playerSchedule: { catalogueId?: string }[] };
+  overview.playerSchedule[0].catalogueId = "surrey-heath";
+  const html = renderToStaticMarkup(<HubDashboard id="career-1" />);
+  expect(html).toContain("/tournament-emblems/development/surrey-heath-invitational/256.webp");
+  expect(html).toContain('class="size-24 shrink-0 object-contain sm:size-28 lg:size-36"');
+  expect(html).toContain("(min-width: 1024px) 144px");
+  expect(html).toContain("grid-cols-[auto_minmax(0,1fr)]");
+  expect(html).toContain("contents sm:flex sm:min-w-0 sm:flex-col");
+  expect(html).toContain("col-span-2 text-xs font-bold");
+  expect(html).toContain("col-span-2 flex min-w-0 flex-col gap-1.5 text-sm");
+  expect(html).toContain("West Bluff Open");
+  expect(html).toContain("Host: Royal Bluff Golf Club");
+  expect(html).toContain("Career progression");
 });
 
 it("shows neutral first-career states and advancement without an event", () => {
@@ -184,9 +202,7 @@ it("keeps pending and finished tournament actions distinct", () => {
   expect(renderToStaticMarkup(<HubDashboard id="career-1" />)).toContain(
     'data-progression="continue"',
   );
-  expect(renderToStaticMarkup(<HubDashboard id="career-1" />)).toContain(
-    "Week 8",
-  );
+  expect(renderToStaticMarkup(<HubDashboard id="career-1" />)).toContain("Week 8");
   state.overview = {
     ...(state.overview as object),
     world: { season: 1, week: 6, hasPendingEvent: true, pendingEventFinished: true },
@@ -208,10 +224,38 @@ it("shows the current host separately and travels to the next entered tournament
       hostRegion: "Pinehurst region, North Carolina",
     },
     playerSchedule: [
-      { tournamentId: "1", name: "Sandhills Classic", location: "Pinehurst region, North Carolina, USA", tier: "DEVELOPMENT", entered: true, week: 2 },
-      { tournamentId: "2", name: "Available Open", location: "South Carolina, USA", tier: "DEVELOPMENT", entered: false, week: 3 },
-      { tournamentId: "3", name: "Later Open", location: "Arizona, USA", tier: "DEVELOPMENT", entered: true, week: 8 },
-      { tournamentId: "4", name: "Southeastern Invitational", location: "Georgia, USA", tier: "DEVELOPMENT", entered: true, week: 5 },
+      {
+        tournamentId: "1",
+        name: "Sandhills Classic",
+        location: "Pinehurst region, North Carolina, USA",
+        tier: "DEVELOPMENT",
+        entered: true,
+        week: 2,
+      },
+      {
+        tournamentId: "2",
+        name: "Available Open",
+        location: "South Carolina, USA",
+        tier: "DEVELOPMENT",
+        entered: false,
+        week: 3,
+      },
+      {
+        tournamentId: "3",
+        name: "Later Open",
+        location: "Arizona, USA",
+        tier: "DEVELOPMENT",
+        entered: true,
+        week: 8,
+      },
+      {
+        tournamentId: "4",
+        name: "Southeastern Invitational",
+        location: "Georgia, USA",
+        tier: "DEVELOPMENT",
+        entered: true,
+        week: 5,
+      },
     ],
   };
   const html = renderToStaticMarkup(<HubDashboard id="career-1" />);
@@ -233,8 +277,22 @@ it("shows no travel commitment when only unentered events follow a legacy curren
     world: { season: 1, week: 6, hasPendingEvent: true, pendingEventFinished: false },
     currentEvent: { name: "West Bluff Open", location: "Sandbelt", courseType: "LINKS" },
     playerSchedule: [
-      { tournamentId: "1", name: "West Bluff Open", location: "Sandbelt", tier: "DEVELOPMENT", entered: true, week: 6 },
-      { tournamentId: "2", name: "Available Open", location: "Ohio", tier: "DEVELOPMENT", entered: false, week: 7 },
+      {
+        tournamentId: "1",
+        name: "West Bluff Open",
+        location: "Sandbelt",
+        tier: "DEVELOPMENT",
+        entered: true,
+        week: 6,
+      },
+      {
+        tournamentId: "2",
+        name: "Available Open",
+        location: "Ohio",
+        tier: "DEVELOPMENT",
+        entered: false,
+        week: 7,
+      },
     ],
   };
   const html = renderToStaticMarkup(<HubDashboard id="career-1" />);
@@ -248,8 +306,22 @@ it("keeps an unfamiliar destination complete within the two compact Travel lines
   state.overview = {
     ...(state.overview as object),
     playerSchedule: [
-      { tournamentId: "1", name: "Current Open", location: "Sandbelt", tier: "DEVELOPMENT", entered: true, week: 6 },
-      { tournamentId: "2", name: "Later Open", location: "Old Coast, Eastern District, Newland", tier: "DEVELOPMENT", entered: true, week: 8 },
+      {
+        tournamentId: "1",
+        name: "Current Open",
+        location: "Sandbelt",
+        tier: "DEVELOPMENT",
+        entered: true,
+        week: 6,
+      },
+      {
+        tournamentId: "2",
+        name: "Later Open",
+        location: "Old Coast, Eastern District, Newland",
+        tier: "DEVELOPMENT",
+        entered: true,
+        week: 8,
+      },
     ],
   };
   const html = renderToStaticMarkup(<HubDashboard id="career-1" />);

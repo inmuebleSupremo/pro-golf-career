@@ -92,19 +92,45 @@
   min-height: 0;
 }
 .brand {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   justify-content: center;
+  gap: 0.75rem;
   min-width: 0;
   padding-right: 1.5rem;
   border-right: 2px solid var(--gold);
+}
+.brandText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  text-align: left;
+}
+.brand:has(.brandFlag) {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.brand:has(.brandFlag) .brandText {
   text-align: center;
 }
 .brandFlag {
   color: var(--gold);
   width: 2.4rem;
   height: 2.4rem;
+}
+.brandEmblem {
+  width: 7.5rem;
+  height: 7.5rem;
+  object-fit: contain;
+}
+.brand:has(.brandEmblem) strong {
+  font-size: clamp(1rem, 1.35vw, 1.45rem);
+}
+.brand:has(.brandEmblem) span {
+  margin-top: 0.35rem;
+  letter-spacing: 0.12em;
 }
 .brand strong {
   max-width: 100%;
@@ -486,6 +512,10 @@
 }
 
 @media (max-height: 620px) and (min-width: 901px) {
+  .brandEmblem {
+    width: 5rem;
+    height: 5rem;
+  }
   .brandFlag {
     width: 1.8rem;
     height: 1.8rem;
@@ -516,6 +546,10 @@
 
 /* Give the broadcast composition room at ordinary desktop heights without sacrificing the short mode. */
 @media (min-width: 901px) and (min-height: 621px) and (max-height: 759px) {
+  .brandEmblem {
+    width: 6.25rem;
+    height: 6.25rem;
+  }
   .main {
     padding-top: clamp(1.5rem, 7vh, 3rem);
   }
@@ -534,6 +568,9 @@
 
 /* The approved reference uses the taller desktop canvas for the result, standings and actions. */
 @media (min-width: 901px) and (min-height: 760px) {
+  .brand:has(.brandEmblem) strong {
+    font-size: clamp(1.3rem, 1.6vw, 1.7rem);
+  }
   .main {
     grid-template-rows: minmax(10rem, 0.52fr) minmax(0, 1fr) auto;
     gap: clamp(0.75rem, 2.5vh, 1.5rem);
@@ -644,6 +681,13 @@
 }
 
 @media (max-width: 900px) {
+  .brandEmblem {
+    width: 4.5rem;
+    height: 4.5rem;
+  }
+  .brand:has(.brandEmblem) strong {
+    font-size: 1.05rem;
+  }
   .header {
     min-height: 3rem;
     padding: 0.25rem 0.7rem;
@@ -756,6 +800,18 @@
 }
 
 @media (max-width: 600px) and (orientation: portrait) {
+  .brand {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .brandText {
+    text-align: center;
+  }
+  .brandEmblem {
+    width: 3.5rem;
+    height: 3.5rem;
+  }
   .leave span,
   .headerTitle {
     display: none;
@@ -835,6 +891,14 @@
 }
 
 @media (max-height: 440px) and (orientation: landscape) {
+  .brand {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .brandText {
+    text-align: center;
+  }
   .header {
     min-height: 2.5rem;
   }
@@ -846,6 +910,7 @@
     grid-template-columns: 24% 1fr;
   }
   .brandFlag,
+  .brandEmblem,
   .brand span,
   .context,
   .history {

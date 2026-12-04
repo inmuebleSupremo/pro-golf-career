@@ -510,6 +510,8 @@ type ScoringHighlight {
 "The player's complete history in one event, grouped by its stable name so recurring wins accumulate."
 type CareerEventHistory {
     eventName: String!
+    "Permanent event key for catalogued history; null for legacy and non-standard events."
+    catalogueId: String
     location: String!
     prestige: String!
     tier: String!

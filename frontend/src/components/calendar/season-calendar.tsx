@@ -14,8 +14,10 @@ import {
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { TournamentEmblem } from "@/components/app/tournament-emblem";
 import { useEnterEvent, useSkipEvent } from "@/lib/api/manage";
 import { eventPrestigeLabel, formatScore, ordinalPosition } from "@/lib/career/labels";
+import { tournamentEmblem } from "@/lib/career/tournament-emblem";
 
 export type Finisher = {
   position: number;
@@ -113,10 +115,19 @@ export function SeasonCalendar({
   const months = entries.map((entry) => monthKey(eventDate(entry)));
   const firstMonth = Math.min(...months);
   const lastMonth = Math.max(...months);
-  const currentEntry = entries.find((entry) => entry.week === currentWeek) ??
-    entries.find((entry) => entry.week > currentWeek) ?? entries[entries.length - 1];
-  const currentMonth = Math.min(lastMonth, Math.max(firstMonth,
-    monthKey(currentDate ? eventDate({ week: currentWeek, date: currentDate }) : eventDate(currentEntry))));
+  const currentEntry =
+    entries.find((entry) => entry.week === currentWeek) ??
+    entries.find((entry) => entry.week > currentWeek) ??
+    entries[entries.length - 1];
+  const currentMonth = Math.min(
+    lastMonth,
+    Math.max(
+      firstMonth,
+      monthKey(
+        currentDate ? eventDate({ week: currentWeek, date: currentDate }) : eventDate(currentEntry),
+      ),
+    ),
+  );
   const [month, setMonth] = useState(currentMonth);
   const [direction, setDirection] = useState(0);
   const reduce = useReducedMotion();
@@ -149,7 +160,9 @@ export function SeasonCalendar({
     <section className="border-border bg-surface flex flex-1 flex-col gap-2 rounded-xl border p-3 shadow-[var(--shadow-md)] lg:min-h-fit lg:p-4">
       <div className="flex shrink-0 items-center justify-between gap-3">
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-          <h2 className="text-2xl font-bold tracking-[-0.02em]">{MONTH_FULL[calendarMonth]} {year}</h2>
+          <h2 className="text-2xl font-bold tracking-[-0.02em]">
+            {MONTH_FULL[calendarMonth]} {year}
+          </h2>
           <span className="text-muted-foreground text-sm tabular-nums">
             {season != null ? `Season ${season} · ` : ""}
             {playedCount}/{entries.length} played
@@ -256,6 +269,7 @@ function MonthGrid({
   currentDate?: string | null;
   nextUpId: string | null;
 }) {
+  const [failedWednesdayMarks, setFailedWednesdayMarks] = useState<Set<string>>(() => new Set());
   const firstDow = mondayIndex(new Date(year, month, 1));
   const daysInMonth = new Date(year, month + 1, 0).getDate();
   const rows = monthGridRows(year, month);
@@ -264,12 +278,13 @@ function MonthGrid({
     return day >= 1 && day <= daysInMonth ? day : null;
   });
 
-  // Place each event by the cell index of its Thursday, spanning Thu–Sun.
+  // Place each event by its authoritative start date. Standard events span Thu–Sun;
+  // historical and non-standard dates retain their existing placement.
   const placed = entries
     .map((entry) => {
-      const thu = eventDate(entry);
-      if (thu.getFullYear() !== year || thu.getMonth() !== month) return null;
-      const startIndex = firstDow + thu.getDate() - 1;
+      const start = eventDate(entry);
+      if (start.getFullYear() !== year || start.getMonth() !== month) return null;
+      const startIndex = firstDow + start.getDate() - 1;
       const startCol = startIndex % 7;
       return {
         entry,
@@ -295,6 +310,27 @@ function MonthGrid({
   const covered = new Set<number>();
   for (const p of placed) for (let i = 0; i < p.span; i++) covered.add(p.startIndex + i);
 
+  // A standard Thursday may use the immediately preceding Wednesday for visual identity.
+  // Leave the event card on its actual start date and retain its inline mark in every other case.
+  const wednesdayMarks = new Map<number, CalendarEntry>();
+  const markedEvents = new Set<string>();
+  for (const p of placed) {
+    const start = eventDate(p.entry);
+    const previous = p.startIndex - 1;
+    if (
+      start.getDay() !== 4 ||
+      p.startCol !== 3 ||
+      days[previous] !== start.getDate() - 1 ||
+      covered.has(previous) ||
+      wednesdayMarks.has(previous) ||
+      failedWednesdayMarks.has(p.entry.tournamentId) ||
+      !tournamentEmblem(p.entry.catalogueId)
+    )
+      continue;
+    wednesdayMarks.set(previous, p.entry);
+    markedEvents.add(p.entry.tournamentId);
+  }
+
   // The Thu–Sun cells of the week the world is currently in — a faint "you are here".
   const currentThu = eventDate({ week: currentWeek, date: currentDate ?? undefined });
   const currentStart =
@@ -305,19 +341,20 @@ function MonthGrid({
   return (
     <div
       className="grid h-full"
-      style={{ gridTemplateRows: `repeat(${rows}, minmax(3rem, 1fr))` }}
+      style={{ gridTemplateRows: `repeat(${rows}, minmax(3.5rem, 1fr))` }}
       data-calendar-rows={rows}
     >
       {Array.from({ length: rows }, (_, row) => (
         <div key={row} className="relative grid min-h-0 grid-cols-7">
           {days.slice(row * 7, row * 7 + 7).map((day, col) => {
             const index = row * 7 + col;
+            const mark = wednesdayMarks.get(index);
             const inCurrentWeek =
               currentStart >= 0 && index >= currentStart && index < currentStart + 4;
             return (
               <div
                 key={col}
-                className={`border-border min-h-0 border-r border-b p-1 ${
+                className={`border-border relative min-h-0 border-r border-b p-1 ${
                   day === null
                     ? "bg-surface/40"
                     : inCurrentWeek && !covered.has(index)
@@ -326,9 +363,28 @@ function MonthGrid({
                 }`}
               >
                 {day !== null && !covered.has(index) ? (
-                  <span className="text-subtle-foreground text-xs font-medium tabular-nums">
+                  <span className="text-subtle-foreground relative z-10 text-xs font-medium tabular-nums">
                     {day}
                   </span>
+                ) : null}
+                {mark ? (
+                  <div
+                    className="pointer-events-none absolute inset-0 grid place-items-center"
+                    data-calendar-emblem-for={mark.tournamentId}
+                    aria-hidden="true"
+                  >
+                    <TournamentEmblem
+                      catalogueId={mark.catalogueId}
+                      sizes="(min-width: 1536px) 96px, 80px"
+                      className="size-24 max-h-[calc(100%-0.5rem)] max-w-[calc(100%-0.5rem)] object-contain"
+                      fallback={null}
+                      onFailure={() =>
+                        setFailedWednesdayMarks((previous) =>
+                          new Set(previous).add(mark.tournamentId),
+                        )
+                      }
+                    />
+                  </div>
                 ) : null}
               </div>
             );
@@ -347,6 +403,7 @@ function MonthGrid({
                   entry={p.entry}
                   currentWeek={currentWeek}
                   isNext={p.entry.tournamentId === nextUpId}
+                  showInlineEmblem={!markedEvents.has(p.entry.tournamentId)}
                 />
               </div>
             ))}
@@ -419,12 +476,14 @@ function EventChip({
   currentWeek,
   isNext,
   mobileAgenda = false,
+  showInlineEmblem = true,
 }: {
   id: string;
   entry: CalendarEntry;
   currentWeek: number;
   isNext: boolean;
   mobileAgenda?: boolean;
+  showInlineEmblem?: boolean;
 }) {
   const skip = useSkipEvent(id);
   const enter = useEnterEvent(id);
@@ -438,7 +497,18 @@ function EventChip({
     ? "text-muted-foreground break-words text-sm leading-snug"
     : "text-subtle-foreground truncate text-xs leading-tight";
   const cardHeight = mobileAgenda ? "" : "h-full";
-  const cardPadding = mobileAgenda ? "py-2" : "py-1";
+  const cardPadding = mobileAgenda ? "py-2" : "py-0";
+  const emblemSize = mobileAgenda ? "size-15" : "size-12";
+  const emblemSizes = mobileAgenda ? "60px" : "48px";
+  const emblem =
+    showInlineEmblem && tournamentEmblem(entry.catalogueId) ? (
+      <TournamentEmblem
+        catalogueId={entry.catalogueId}
+        sizes={emblemSizes}
+        className={`${emblemSize} shrink-0 object-contain`}
+        fallback={null}
+      />
+    ) : null;
   const locationTitle = entry.hostName
     ? `${entry.location} · ${entry.hostName}, ${entry.hostRegion}`
     : entry.location;
@@ -456,24 +526,49 @@ function EventChip({
         }
         disabled={pending}
         aria-label={entry.entered ? `Skip ${entry.name}` : `Enter ${entry.name}`}
-        className={`hover:border-primary/60 pointer-events-auto flex ${cardHeight} w-full items-center gap-2 rounded-md border px-2.5 ${cardPadding} text-left transition-colors disabled:opacity-60 ${tone} ${ring}`}
+        className={`hover:border-primary/60 pointer-events-auto flex ${cardHeight} w-full ${mobileAgenda ? "flex-col items-stretch gap-1" : "items-center gap-2"} rounded-md border px-2.5 ${cardPadding} text-left transition-colors disabled:opacity-60 ${tone} ${ring}`}
       >
-        <span className="flex min-w-0 flex-1 items-center gap-2">
-          {entry.entered ? (
-            <Check className="text-primary size-4 shrink-0" aria-hidden="true" />
-          ) : (
-            <Plus className="size-4 shrink-0" aria-hidden="true" />
-          )}
-          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span className={nameClass}>{entry.name}</span>
-            <span className={detailClass} title={locationTitle}>
-              {subtitle}
+        {mobileAgenda ? (
+          <>
+            <span className="flex w-full min-w-0 items-center gap-2">
+              {entry.entered ? (
+                <Check className="text-primary size-4 shrink-0" aria-hidden="true" />
+              ) : (
+                <Plus className="size-4 shrink-0" aria-hidden="true" />
+              )}
+              {emblem}
+              <span className={`min-w-0 flex-1 ${nameClass}`}>{entry.name}</span>
             </span>
-          </span>
-        </span>
-        <span className={`shrink-0 text-xs font-medium ${mobileAgenda ? "whitespace-nowrap" : ""}`}>
-          {entry.entered ? "Entered" : "Enter"}
-        </span>
+            <span className="flex w-full min-w-0 items-start justify-between gap-2">
+              <span className={`min-w-0 flex-1 ${detailClass}`} title={locationTitle}>
+                {subtitle}
+              </span>
+              <span className="shrink-0 text-xs font-medium whitespace-nowrap">
+                {entry.entered ? "Entered" : "Enter"}
+              </span>
+            </span>
+          </>
+        ) : (
+          <>
+            <span className="flex min-w-0 flex-1 items-center gap-2">
+              {entry.entered ? (
+                <Check className="text-primary size-4 shrink-0" aria-hidden="true" />
+              ) : (
+                <Plus className="size-4 shrink-0" aria-hidden="true" />
+              )}
+              {emblem}
+              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span className={nameClass}>{entry.name}</span>
+                <span className={detailClass} title={locationTitle}>
+                  {subtitle}
+                </span>
+              </span>
+            </span>
+            <span className="shrink-0 text-xs font-medium">
+              {entry.entered ? "Entered" : "Enter"}
+            </span>
+          </>
+        )}
       </button>
     );
   }
@@ -482,30 +577,58 @@ function EventChip({
   const won = entry.played && entry.result?.playerFinish?.position === 1;
   return (
     <div
-      className={`pointer-events-auto flex ${cardHeight} w-full items-center gap-2 rounded-md border px-2.5 ${cardPadding} ${
+      className={`pointer-events-auto flex ${cardHeight} w-full ${mobileAgenda ? "flex-col items-stretch gap-1" : "items-center gap-2"} rounded-md border px-2.5 ${cardPadding} ${
         entry.played
           ? "border-primary/40 bg-primary/[0.08]"
           : "border-border bg-surface/60 border-dashed"
       } ${ring}`}
     >
-      {won ? (
-        <Trophy className="text-gold size-4 shrink-0" aria-label="You won" />
-      ) : entry.played ? (
-        <CheckCircle2 className="text-primary size-4 shrink-0" aria-label="Completed" />
+      {mobileAgenda ? (
+        <>
+          <span className="flex w-full min-w-0 items-center gap-2">
+            {won ? (
+              <Trophy className="text-gold size-4 shrink-0" aria-label="You won" />
+            ) : entry.played ? (
+              <CheckCircle2 className="text-primary size-4 shrink-0" aria-label="Completed" />
+            ) : (
+              <CircleSlash2
+                className="text-subtle-foreground size-4 shrink-0"
+                aria-label="Skipped"
+              />
+            )}
+            {emblem}
+            <span className={`min-w-0 flex-1 ${nameClass}`}>{entry.name}</span>
+          </span>
+          <div className="flex w-full min-w-0 items-start justify-between gap-2">
+            <span className={`min-w-0 flex-1 ${detailClass}`} title={locationTitle}>
+              {subtitle}
+            </span>
+            <div className="shrink-0 whitespace-nowrap">
+              <ResultDisplay entry={entry} />
+            </div>
+          </div>
+        </>
       ) : (
-        <CircleSlash2 className="text-subtle-foreground size-4 shrink-0" aria-label="Skipped" />
+        <>
+          {won ? (
+            <Trophy className="text-gold size-4 shrink-0" aria-label="You won" />
+          ) : entry.played ? (
+            <CheckCircle2 className="text-primary size-4 shrink-0" aria-label="Completed" />
+          ) : (
+            <CircleSlash2 className="text-subtle-foreground size-4 shrink-0" aria-label="Skipped" />
+          )}
+          {emblem}
+          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <span className={nameClass}>{entry.name}</span>
+            <span className={detailClass} title={locationTitle}>
+              {subtitle}
+            </span>
+          </span>
+          <div className="border-border flex shrink-0 items-center justify-end border-l pl-2">
+            <ResultDisplay entry={entry} />
+          </div>
+        </>
       )}
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className={nameClass}>{entry.name}</span>
-        <span className={detailClass} title={locationTitle}>
-          {subtitle}
-        </span>
-      </span>
-      <div
-        className={`border-border flex shrink-0 items-center justify-end border-l pl-2 ${mobileAgenda ? "whitespace-nowrap" : ""}`}
-      >
-        <ResultDisplay entry={entry} />
-      </div>
     </div>
   );
 }
