@@ -389,15 +389,15 @@ function EventRow({
       >
         <span
           className={[
-            "grid size-10 shrink-0 place-items-center rounded-full",
+            "grid size-14 shrink-0 place-items-center rounded-full",
             decorated ? "bg-gold/15 text-gold" : "bg-surface-3 text-subtle-foreground",
           ].join(" ")}
           aria-hidden="true"
         >
           <TournamentEmblem
             catalogueId={event.catalogueId}
-            sizes="40px"
-            className="size-10 object-contain"
+            sizes="56px"
+            className="size-14 object-contain"
             fallback={decorated ? <Trophy className="size-5" /> : <Medal className="size-5" />}
           />
         </span>

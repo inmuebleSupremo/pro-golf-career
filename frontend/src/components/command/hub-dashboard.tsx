@@ -141,8 +141,8 @@ export function HubDashboard({ id }: { id: string }) {
             {event && tournamentEmblem(event.catalogueId) ? (
               <TournamentEmblem
                 catalogueId={event.catalogueId}
-                sizes="(min-width: 1024px) 128px, (min-width: 640px) 96px, 80px"
-                className="size-20 shrink-0 object-contain sm:size-24 lg:size-32"
+                sizes="(min-width: 1024px) 144px, (min-width: 640px) 112px, 96px"
+                className="size-24 shrink-0 object-contain sm:size-28 lg:size-36"
                 fallback={
                   <Flag className="text-muted-foreground size-10 shrink-0" aria-hidden="true" />
                 }

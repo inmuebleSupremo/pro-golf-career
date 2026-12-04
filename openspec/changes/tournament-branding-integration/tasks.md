@@ -15,3 +15,9 @@
 - [x] 3.1 Verify assets, all IDs, resolution selection, missing/unknown fallback, legacy and non-standard behavior, and relevant component behavior.
 - [x] 3.2 Run frontend typecheck, targeted lint and formatting, whitespace check and strict OpenSpec validation.
 - [x] 3.3 Update project status with implementation evidence and remaining owner browser checks. Leave Docker stopped and change active for owner acceptance.
+
+## 4. Owner-requested visual prominence correction
+
+- [x] 4.1 Enlarge emblems only in the four approved surfaces, with a bounded Schedule row adjustment and a local review identity layout adjustment. Keep approved artwork, catalogue mapping, text, statuses and fallbacks intact.
+- [x] 4.2 Update focused component and review CSS contract checks; run frontend typecheck, targeted lint and formatting, whitespace and strict change validation.
+- [ ] 4.3 Owner browser acceptance of the corrected sizes and layout at desktop, tablet and mobile widths, including the review near 1360 × 625. Keep the change active until separate closeout authorisation.

@@ -164,6 +164,8 @@ it("adds a permanent emblem to the Next Event hero while retaining its event inf
   overview.playerSchedule[0].catalogueId = "surrey-heath";
   const html = renderToStaticMarkup(<HubDashboard id="career-1" />);
   expect(html).toContain("/tournament-emblems/development/surrey-heath-invitational/256.webp");
+  expect(html).toContain('class="size-24 shrink-0 object-contain sm:size-28 lg:size-36"');
+  expect(html).toContain("(min-width: 1024px) 144px");
   expect(html).toContain("West Bluff Open");
   expect(html).toContain("Host: Royal Bluff Golf Club");
   expect(html).toContain("Career progression");

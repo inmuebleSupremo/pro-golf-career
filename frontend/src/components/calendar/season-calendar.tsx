@@ -318,7 +318,7 @@ function MonthGrid({
   return (
     <div
       className="grid h-full"
-      style={{ gridTemplateRows: `repeat(${rows}, minmax(3rem, 1fr))` }}
+      style={{ gridTemplateRows: `repeat(${rows}, minmax(3.5rem, 1fr))` }}
       data-calendar-rows={rows}
     >
       {Array.from({ length: rows }, (_, row) => (
@@ -451,9 +451,9 @@ function EventChip({
     ? "text-muted-foreground break-words text-sm leading-snug"
     : "text-subtle-foreground truncate text-xs leading-tight";
   const cardHeight = mobileAgenda ? "" : "h-full";
-  const cardPadding = mobileAgenda ? "py-2" : "py-1";
-  const emblemSize = mobileAgenda ? "size-10" : "size-8";
-  const emblemSizes = mobileAgenda ? "40px" : "32px";
+  const cardPadding = mobileAgenda ? "py-2" : "py-0";
+  const emblemSize = mobileAgenda ? "size-14" : "size-12";
+  const emblemSizes = mobileAgenda ? "56px" : "48px";
   const locationTitle = entry.hostName
     ? `${entry.location} · ${entry.hostName}, ${entry.hostRegion}`
     : entry.location;

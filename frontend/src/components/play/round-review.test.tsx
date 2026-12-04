@@ -148,7 +148,9 @@ describe("completed-round review", () => {
     expect(ordinaryRules).toContain("padding-top: clamp(0.5rem, 4vh, 1.5rem)");
     expect(tallRules).toContain("grid-template-rows: minmax(10rem, 0.52fr) minmax(0, 1fr) auto");
     expect(tallRules).toContain("font-size: clamp(7rem, 9.5vw, 10.5rem)");
-    expect(ordinaryRules).toContain(".brandEmblem {\n    width: 3.5rem;\n    height: 3.5rem;");
+    expect(ordinaryRules).toContain(".brandEmblem {\n    width: 6.25rem;\n    height: 6.25rem;");
+    expect(layoutCss).toContain("grid-template-columns: auto minmax(0, 1fr)");
+    expect(layoutCss).toContain(".brand:has(.brandFlag)");
     expect(layoutCss).toContain(".brandEmblem,\n  .brand span,");
     expect(tallRules).toContain("min-height: clamp(6.25rem, 14vh, 8.25rem)");
     expect(tallRules).toContain("min-height: clamp(17rem, 39vh, 23rem)");
@@ -168,6 +170,9 @@ describe("completed-round review", () => {
     expect(
       host.querySelector('img[src*="/tournament-emblems/pro/the-grandmaster-invitational/"]'),
     ).not.toBeNull();
+    expect(host.querySelector('img[src*="/tournament-emblems/"]')?.getAttribute("sizes")).toContain(
+      "(max-height: 759px) 100px",
+    );
     expect(host.textContent).toContain("Autumn Open");
     expect(host.textContent).toContain("Minnesota");
     expect(host.textContent).toContain("Round 2 awaits");

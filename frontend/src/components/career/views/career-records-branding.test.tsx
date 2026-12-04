@@ -73,6 +73,9 @@ it("uses recorded permanent identity and retains generic legacy record treatment
   const root = createRoot(host);
   act(() => root.render(<CareerRecordsView id="career" />));
   expect(host.querySelectorAll('img[src*="/tournament-emblems/"]')).toHaveLength(1);
+  expect(host.querySelector('img[src*="/tournament-emblems/"]')?.getAttribute("sizes")).toBe(
+    "56px",
+  );
   expect(host.textContent).toContain("Baja Peninsula Open");
   expect(host.textContent).toContain("Historical Open");
   const legacy = [...host.querySelectorAll("li")].find((item) =>

@@ -297,16 +297,18 @@ export function RoundReviewScreen({
           <div className={styles.brand}>
             <TournamentEmblem
               catalogueId={review.catalogueId}
-              sizes="(max-height: 440px) 0px, (max-width: 600px) 40px, (max-width: 900px) 48px, (max-height: 759px) 56px, 72px"
+              sizes="(max-height: 440px) 0px, (max-width: 600px) 56px, (max-width: 900px) 72px, (max-height: 620px) 80px, (max-height: 759px) 100px, 120px"
               className={styles.brandEmblem}
               loading="eager"
               fallback={<Flag aria-hidden="true" className={styles.brandFlag} />}
             />
-            <strong>{review.tournamentName}</strong>
-            <span>
-              {review.tourTier === "DEVELOPMENT" ? "Development Tour" : "Pro Tour"} ·{" "}
-              {review.location}
-            </span>
+            <div className={styles.brandText}>
+              <strong>{review.tournamentName}</strong>
+              <span>
+                {review.tourTier === "DEVELOPMENT" ? "Development Tour" : "Pro Tour"} ·{" "}
+                {review.location}
+              </span>
+            </div>
           </div>
           <div className={styles.headlineBlock}>
             <p className={styles.eyebrow}>

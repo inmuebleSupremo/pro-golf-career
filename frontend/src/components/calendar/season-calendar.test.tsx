@@ -74,6 +74,13 @@ it("keeps independent entry status beside a compact catalogue emblem", () => {
       card.querySelector('img[src*="/tournament-emblems/pro/baja-peninsula-open/"]'),
     ).not.toBeNull();
   }
+  expect([...cards].map((card) => card.querySelector("img")?.getAttribute("sizes"))).toEqual([
+    "48px",
+    "56px",
+  ]);
+  expect(host.querySelector("[data-calendar-rows]")?.getAttribute("style")).toContain(
+    "minmax(3.5rem, 1fr)",
+  );
   act(() => root.unmount());
 });
 
@@ -213,7 +220,7 @@ it("lets mobile cards grow for long names while retaining the compact desktop ca
   const desktopAction = desktop.querySelector<HTMLButtonElement>('button[aria-label^="Skip"]');
   const mobileAction = agenda.querySelector<HTMLButtonElement>('button[aria-label^="Skip"]');
   expect(desktopAction?.className).toContain("h-full");
-  expect(desktopAction?.className).toContain("py-1");
+  expect(desktopAction?.className).toContain("py-0");
   expect(mobileAction?.className).not.toContain("h-full");
   expect(mobileAction?.className).toContain("py-2");
   expect(mobileAction?.parentElement?.className).not.toContain("h-14");
