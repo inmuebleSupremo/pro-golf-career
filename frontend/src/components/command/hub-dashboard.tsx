@@ -137,7 +137,10 @@ export function HubDashboard({ id }: { id: string }) {
               <div className="from-surface/30 absolute inset-0 bg-gradient-to-t to-transparent" />
             </>
           )}
-          <div className="relative flex min-w-0 items-center gap-3 sm:gap-5">
+          <div className="relative grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 sm:flex sm:gap-5">
+            <p className="text-primary col-span-2 text-xs font-bold tracking-[0.16em] uppercase sm:hidden">
+              Next event
+            </p>
             {event && tournamentEmblem(event.catalogueId) ? (
               <TournamentEmblem
                 catalogueId={event.catalogueId}
@@ -148,15 +151,17 @@ export function HubDashboard({ id }: { id: string }) {
                 }
               />
             ) : null}
-            <div className="flex min-w-0 flex-col gap-2.5">
-              <p className="text-primary text-xs font-bold tracking-[0.16em] uppercase">
+            <div className="contents sm:flex sm:min-w-0 sm:flex-col sm:gap-2.5">
+              <p className="text-primary hidden text-xs font-bold tracking-[0.16em] uppercase sm:block">
                 Next event
               </p>
-              <h1 className="max-w-3xl text-2xl leading-tight font-bold tracking-[-0.025em] text-balance sm:text-3xl">
+              <h1
+                className={`${event && tournamentEmblem(event.catalogueId) ? "" : "col-span-2"} max-w-3xl min-w-0 text-2xl leading-tight font-bold tracking-[-0.025em] text-balance sm:text-3xl`}
+              >
                 {event?.name ?? (world.hasPendingEvent ? "Current event" : "No upcoming event")}
               </h1>
               {event && (
-                <div className="flex min-w-0 flex-col gap-1.5 text-sm">
+                <div className="col-span-2 flex min-w-0 flex-col gap-1.5 text-sm">
                   <p className="inline-flex items-start gap-2">
                     <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                     <span>{event.location}</span>
@@ -174,7 +179,7 @@ export function HubDashboard({ id }: { id: string }) {
                 </div>
               )}
               {eventMessage && (
-                <p className="text-muted-foreground max-w-xl text-sm">{eventMessage}</p>
+                <p className="text-muted-foreground col-span-2 max-w-xl text-sm">{eventMessage}</p>
               )}
             </div>
           </div>

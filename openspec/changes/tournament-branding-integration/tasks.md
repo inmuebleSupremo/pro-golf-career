@@ -20,4 +20,11 @@
 
 - [x] 4.1 Enlarge emblems only in the four approved surfaces, with a bounded Schedule row adjustment and a local review identity layout adjustment. Keep approved artwork, catalogue mapping, text, statuses and fallbacks intact.
 - [x] 4.2 Update focused component and review CSS contract checks; run frontend typecheck, targeted lint and formatting, whitespace and strict change validation.
-- [ ] 4.3 Owner browser acceptance of the corrected sizes and layout at desktop, tablet and mobile widths, including the review near 1360 × 625. Keep the change active until separate closeout authorisation.
+- [x] 4.3 Owner browser-accepted Central Hub desktop, Career Records and the between-round review including mobile. Preserve these presentations.
+
+## 5. Final targeted layout refinements
+
+- [x] 5.1 Place the desktop Schedule emblem in a free preceding Wednesday cell without changing the tournament card or date; retain the inline treatment across month boundaries, occupied cells, non-Thursday starts and image failure.
+- [x] 5.2 Rebalance mobile Schedule identity and metadata around a 60 px emblem, and give mobile Hub event details full width below its existing 96 px emblem and name. Preserve the approved Hub desktop layout.
+- [x] 5.3 Run focused frontend, typecheck, lint, formatting, whitespace and strict OpenSpec checks; record the owner-approved and pending surfaces in project status.
+- [ ] 5.4 Owner browser acceptance of the final desktop/mobile Schedule and mobile Hub layouts. Keep the change active until separate closeout authorisation.

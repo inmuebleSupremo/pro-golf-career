@@ -166,6 +166,10 @@ it("adds a permanent emblem to the Next Event hero while retaining its event inf
   expect(html).toContain("/tournament-emblems/development/surrey-heath-invitational/256.webp");
   expect(html).toContain('class="size-24 shrink-0 object-contain sm:size-28 lg:size-36"');
   expect(html).toContain("(min-width: 1024px) 144px");
+  expect(html).toContain("grid-cols-[auto_minmax(0,1fr)]");
+  expect(html).toContain("contents sm:flex sm:min-w-0 sm:flex-col");
+  expect(html).toContain("col-span-2 text-xs font-bold");
+  expect(html).toContain("col-span-2 flex min-w-0 flex-col gap-1.5 text-sm");
   expect(html).toContain("West Bluff Open");
   expect(html).toContain("Host: Royal Bluff Golf Club");
   expect(html).toContain("Career progression");

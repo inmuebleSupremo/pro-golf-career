@@ -10,12 +10,14 @@ export function TournamentEmblem({
   sizes,
   fallback,
   loading = "lazy",
+  onFailure,
 }: {
   catalogueId?: string | null;
   className: string;
   sizes: string;
   fallback: ReactNode;
   loading?: "lazy" | "eager";
+  onFailure?: () => void;
 }) {
   const [failedId, setFailedId] = useState<string | null>(null);
   const image = tournamentEmblem(catalogueId);
@@ -35,7 +37,10 @@ export function TournamentEmblem({
       width={1024}
       height={1024}
       className={className}
-      onError={() => setFailedId(catalogueId ?? null)}
+      onError={() => {
+        setFailedId(catalogueId ?? null);
+        onFailure?.();
+      }}
     />
   );
 }
