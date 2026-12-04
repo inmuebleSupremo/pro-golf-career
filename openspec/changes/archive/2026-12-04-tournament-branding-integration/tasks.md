@@ -27,4 +27,10 @@
 - [x] 5.1 Place the desktop Schedule emblem in a free preceding Wednesday cell without changing the tournament card or date; retain the inline treatment across month boundaries, occupied cells, non-Thursday starts and image failure.
 - [x] 5.2 Rebalance mobile Schedule identity and metadata around a 60 px emblem, and give mobile Hub event details full width below its existing 96 px emblem and name. Preserve the approved Hub desktop layout.
 - [x] 5.3 Run focused frontend, typecheck, lint, formatting, whitespace and strict OpenSpec checks; record the owner-approved and pending surfaces in project status.
-- [ ] 5.4 Owner browser acceptance of the final desktop/mobile Schedule and mobile Hub layouts. Keep the change active until separate closeout authorisation.
+- [x] 5.4 Owner browser-accepted the final desktop/mobile Schedule and mobile Hub layouts. The Surrey Heath Invitational's smaller inline mark in July 2027 was explicitly accepted: its preceding Wednesday lies outside the displayed month. The owner separately authorised documentation and specification closeout; browser acceptance is distinct from the focused automated checks above.
+
+## 6. Post-archive visual-evidence retention
+
+- [x] 6.1 Retain the seven unchanged owner-approved browser screenshots and their [provenance manifest](../../../../docs/frontend/design-references/tournament-branding-integration/README.md). The final mobile Hub, desktop Schedule and mobile Schedule captures show the last layout refinements. The July 2027 desktop Schedule capture covers both Wednesday placement and the accepted Surrey Heath month-boundary inline fallback.
+- [x] 6.2 Preserve the approved desktop Hub, Career Records, and desktop/mobile between-round captures from the preceding sizing-correction checkpoint as evidence for surfaces excluded from the final layout edits. Preserve the earlier between-round design concept and accepted browser reference separately; they do not depict the final branded rendering.
+- [x] 6.3 Verify all seven retained screenshot bytes against the supplied manifest's SHA-256 values and update `docs/project-status.md` with individual evidence links. This retention step is not a new browser or application acceptance run.
