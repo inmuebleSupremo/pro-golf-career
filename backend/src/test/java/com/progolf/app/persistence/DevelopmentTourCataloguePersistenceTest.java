@@ -14,7 +14,7 @@ class DevelopmentTourCataloguePersistenceTest {
     private static final WorldConfig STANDARD = new WorldConfig(8, 30, 1, 4, 12, 4, 1);
 
     @Test
-    void versionOneAndTwoJsonRoundTripsKeepTheirRespectiveHostNames() throws Exception {
+    void versionOneAndCurrentJsonRoundTripsKeepTheirRespectiveHostNames() throws Exception {
         var mapper = FilesystemSaveGameStore.persistenceMapper();
         World newWorld = World.create(47L, STANDARD);
         var event = newWorld.currentSchedule().stream()
@@ -40,8 +40,12 @@ class DevelopmentTourCataloguePersistenceTest {
         var mapper = FilesystemSaveGameStore.persistenceMapper();
         String json = mapper.writeValueAsString(world.snapshot());
         ObjectNode tree = (ObjectNode) mapper.readTree(json);
-        assertThat(tree.get("developmentCatalogueVersion").asInt()).isEqualTo(2);
+        assertThat(tree.get("developmentCatalogueVersion").asInt()).isEqualTo(3);
+        assertThat(tree.get("proCatalogueVersion").asInt()).isEqualTo(1);
+        assertThat(tree.get("proVenueRegistryVersion").asInt()).isEqualTo(1);
+        assertThat(tree.get("calendarPolicy").asText()).isEqualTo("ANNUAL_2026");
         assertThat(tree.withArray("schedule").toString()).contains("\"catalogueId\":");
+        assertThat(tree.withArray("schedule").toString()).contains("\"venueId\":");
         assertThat(json).doesNotContain("\"holes\":");
         WorldSnapshot persisted = mapper.readValue(json, WorldSnapshot.class);
         World restored = World.restore(111L, STANDARD, persisted);
@@ -59,8 +63,8 @@ class DevelopmentTourCataloguePersistenceTest {
         ObjectNode json = (ObjectNode) mapper.valueToTree(world.snapshot());
         json.remove("developmentCatalogueVersion");
         for (var event : json.withArray("schedule")) {
-            ((ObjectNode) event).remove("catalogueId");
             if ("DEVELOPMENT".equals(event.get("tier").asText())) {
+                ((ObjectNode) event).remove("catalogueId");
                 ((ObjectNode) event).put("courseIndex", 0);
             }
         }
@@ -71,5 +75,35 @@ class DevelopmentTourCataloguePersistenceTest {
         legacy.advanceSeason();
         assertThat(legacy.currentSchedule().stream().filter(e -> e.tier() == TourTier.DEVELOPMENT)
                 .map(e -> e.catalogueId()).toList()).containsOnlyNulls();
+    }
+
+    @Test
+    void preV6ProSnapshotWithoutNewKeysKeepsLegacyNamingAndCalendar() throws Exception {
+        World world = World.create(113L, STANDARD);
+        var mapper = FilesystemSaveGameStore.persistenceMapper();
+        ObjectNode json = (ObjectNode) mapper.valueToTree(world.snapshot());
+        json.remove("proCatalogueVersion");
+        json.remove("proVenueRegistryVersion");
+        json.remove("calendarPolicy");
+        json.put("developmentCatalogueVersion", DevelopmentTourCatalogue.CLASSIFICATION_NAMING_VERSION);
+        for (var event : json.withArray("schedule")) {
+            if ("PRO".equals(event.get("tier").asText())) {
+                ObjectNode occurrence = (ObjectNode) event;
+                occurrence.remove("catalogueId");
+                occurrence.remove("venueId");
+                occurrence.put("courseIndex", event.get("tournamentId").asInt() % STANDARD.coursePoolSize());
+            }
+        }
+        World legacy = World.restore(113L, STANDARD, mapper.treeToValue(json, WorldSnapshot.class));
+        assertThat(legacy.currentDate().toString()).isEqualTo("2026-01-01");
+        assertThat(legacy.currentSchedule().stream().filter(e -> e.tier() == TourTier.PRO).toList())
+                .allSatisfy(e -> {
+                    assertThat(e.catalogueId()).isNull();
+                    assertThat(e.venueId()).isNull();
+                    assertThat(legacy.nameFor(e)).isNotBlank();
+                });
+        legacy.advanceSeason();
+        assertThat(legacy.currentSchedule().stream().filter(e -> e.tier() == TourTier.PRO).toList())
+                .allSatisfy(e -> assertThat(e.catalogueId()).isNull());
     }
 }

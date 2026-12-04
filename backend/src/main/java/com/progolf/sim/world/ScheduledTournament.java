@@ -9,12 +9,12 @@ import java.util.Objects;
 /**
  * One tournament allocated in a season schedule (REQ-101/106): the week it is played, the tour tier whose
  * members contest it (for a major, the tier of its base competitive level — its field is cross-tour), the
- * course (by shared-pool or Development registry index) it is played on, its {@link EventPrestige},
- * unique occurrence id, and optional permanent catalogue identity.
+ * course (by shared-pool or tour venue-registry index) it is played on, its {@link EventPrestige},
+ * unique occurrence id, and optional permanent catalogue and venue identities.
  */
 public record ScheduledTournament(int week, TourTier tier, int courseIndex, EventPrestige prestige,
                                    long tournamentId, PinPlacementVersion pinPlacementVersion, PuttingPolicy puttingPolicy,
-                                   String catalogueId) {
+                                    String catalogueId, String venueId) {
 
     public ScheduledTournament {
         Objects.requireNonNull(tier, "tier");
@@ -27,10 +27,18 @@ public record ScheduledTournament(int week, TourTier tier, int courseIndex, Even
         }
     }
 
-    /** Historical schedules and Pro events have no Development catalogue identity. */
+    /** Historical schedules have no permanent catalogue or venue identity. */
     public ScheduledTournament(int week, TourTier tier, int courseIndex, EventPrestige prestige,
                                long tournamentId, PinPlacementVersion pinPlacementVersion, PuttingPolicy puttingPolicy) {
-        this(week, tier, courseIndex, prestige, tournamentId, pinPlacementVersion, puttingPolicy, null);
+        this(week, tier, courseIndex, prestige, tournamentId, pinPlacementVersion, puttingPolicy, null, null);
+    }
+
+    /** Development catalogue and historical source-compatible construction. */
+    public ScheduledTournament(int week, TourTier tier, int courseIndex, EventPrestige prestige,
+                               long tournamentId, PinPlacementVersion pinPlacementVersion, PuttingPolicy puttingPolicy,
+                               String catalogueId) {
+        this(week, tier, courseIndex, prestige, tournamentId, pinPlacementVersion, puttingPolicy,
+                catalogueId, null);
     }
 
     /** A regular tour event of the given tier (the common case). */

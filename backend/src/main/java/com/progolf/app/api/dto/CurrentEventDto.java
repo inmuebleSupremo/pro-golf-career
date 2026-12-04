@@ -5,5 +5,6 @@ package com.progolf.app.api.dto;
  * host course type (an {@code EnvironmentClassification} name), with optional procedural host details.
  * The course type drives the play screen's scene backdrop.
  */
-public record CurrentEventDto(String name, String location, String courseType, String hostName, String hostRegion) {
+public record CurrentEventDto(String name, String location, String courseType, String hostName, String hostRegion,
+                              String date, String catalogueId, String venueId) {
 }

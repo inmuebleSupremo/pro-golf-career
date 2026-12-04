@@ -96,6 +96,19 @@ class WorldGraphQlApiTest {
     // --- Read model ---
 
     @Test
+    void annualCalendarDatesAndCatalogueIdentityReachGraphQl() {
+        WorldSession session = worldService.create(OWNER, 303L, new WorldConfig(8, 30, 1, 4, 12, 4, 1));
+        worldService.createPlayer(OWNER, session.id(), "Calendar", "Api", Nationality.USA, 19,
+                Archetype.ALL_ROUNDER);
+        graphQlTester.document("query($id: ID!){ world(id: $id){ currentDate } playerSchedule(id: $id){ week date catalogueId venueId } playerCalendar(id: $id){ week date catalogueId venueId } }")
+                .variable("id", session.id()).execute()
+                .path("world.currentDate").entity(String.class).isEqualTo("2026-01-15")
+                .path("playerSchedule[0].date").entity(String.class).isEqualTo("2026-01-15")
+                .path("playerSchedule[0].catalogueId").entity(String.class).isEqualTo("carolina-gateway")
+                .path("playerCalendar[0].date").entity(String.class).isEqualTo("2026-01-15");
+    }
+
+    @Test
     void careerPreparationQueryAndMutationsExposeTheAuthoritativeLedger() {
         WorldSession session = worldService.create(OWNER, 208L, SMALL);
         worldService.createPlayer(OWNER, session.id(), "Prep", "Api", Nationality.USA, 19,

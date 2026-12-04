@@ -36,14 +36,18 @@ class DevelopmentTourCatalogueTest {
                 "19|Irish Midlands Open|County Kildare, Ireland|HEATHLAND|REGULAR|ROTATING",
                 "20|Fife Coast Championship|Fife, Scotland|LINKS|REGULAR|ROTATING",
                 "23|Pacific Coast Classic|Monterey, California, USA|LINKS|REGULAR|ROTATING",
-                "24|Coachella Valley Classic|California, USA|DESERT|REGULAR|ROTATING",
-                "25|Sonoran Invitational|Arizona, USA|DESERT|SIGNATURE|ROTATING",
-                "26|Rio Grande Valley Open|Albuquerque, New Mexico, USA|PARKLAND|REGULAR|ROTATING",
+                "26|Coachella Valley Classic|California, USA|DESERT|REGULAR|ROTATING",
+                "27|Sonoran Invitational|Arizona, USA|DESERT|SIGNATURE|ROTATING",
+                "28|Rio Grande Valley Open|Albuquerque, New Mexico, USA|PARKLAND|REGULAR|ROTATING",
                 "29|Development Tour Championship|Carolinas, USA|PARKLAND|TOUR_CHAMPIONSHIP|FIXED");
         assertThat(DevelopmentTourCatalogue.events()).extracting(DevelopmentTourCatalogue.Event::id)
                 .doesNotHaveDuplicates();
         assertThat(DevelopmentTourCatalogue.events()).filteredOn(e -> e.prestige() == EventPrestige.REGULAR).hasSize(16);
         assertThat(DevelopmentTourCatalogue.events()).filteredOn(e -> e.prestige() == EventPrestige.SIGNATURE).hasSize(3);
+        assertThat(DevelopmentTourCatalogue.events(2)).filteredOn(e ->
+                e.id().equals("coachella-valley") || e.id().equals("sonoran-invitational")
+                        || e.id().equals("rio-grande-valley"))
+                .extracting(DevelopmentTourCatalogue.Event::week).containsExactly(24, 25, 26);
     }
 
     @Test
@@ -190,7 +194,7 @@ class DevelopmentTourCatalogueTest {
         assertThat(world.currentSchedule().stream().filter(e -> e.tier() == TourTier.DEVELOPMENT)
                 .map(ScheduledTournament::courseIndex).toList()).doesNotHaveDuplicates();
         assertThat(world.currentSchedule().stream().filter(e -> e.tier() == TourTier.PRO)
-                .map(ScheduledTournament::catalogueId).toList()).containsOnlyNulls();
+                .map(ScheduledTournament::catalogueId).toList()).doesNotContainNull();
     }
 
     @Test
@@ -198,7 +202,7 @@ class DevelopmentTourCatalogueTest {
         World original = World.create(73L, SMALL_STANDARD);
         WorldSnapshot snapshot = original.snapshot();
         List<ScheduledTournament> oldSchedule = snapshot.schedule().stream().map(event ->
-                event.tier() == TourTier.PRO ? event : new ScheduledTournament(event.week(), event.tier(),
+                new ScheduledTournament(event.week(), event.tier(),
                         event.prestige() == EventPrestige.TOUR_CHAMPIONSHIP ? 0
                                 : (int) (event.tournamentId() % SMALL_STANDARD.coursePoolSize()),
                         event.prestige(), event.tournamentId(), event.pinPlacementVersion(), event.puttingPolicy()))
@@ -216,11 +220,13 @@ class DevelopmentTourCatalogueTest {
                 snapshot.playerActiveEquipmentDeal(), snapshot.playerPendingEquipmentDeals(),
                 snapshot.unlockedAchievements(), snapshot.majorsWonThisSeason(), snapshot.playerCareerRecords(),
                 snapshot.courseGeneratorVersion(), snapshot.defaultPinPlacementVersion(), snapshot.coursePoolPolicy(),
-                snapshot.careerPreparation(), null, null);
+                snapshot.careerPreparation(), null, null, null, null, null);
         World legacy = World.restore(73L, SMALL_STANDARD, legacySnapshot);
         assertThat(legacy.developmentCatalogueVersion()).isNull();
-        assertThat(legacy.currentSchedule().stream().filter(e -> e.tier() == TourTier.PRO).toList())
-                .isEqualTo(original.currentSchedule().stream().filter(e -> e.tier() == TourTier.PRO).toList());
+        assertThat(legacy.currentSchedule()).isEqualTo(oldSchedule);
+        assertThat(legacy.currentDate().toString()).isEqualTo("2026-01-01");
+        assertThat(legacy.currentSchedule().stream().map(ScheduledTournament::catalogueId).toList())
+                .containsOnlyNulls();
         var legacyRegular = legacy.currentSchedule().stream()
                 .filter(e -> e.tier() == TourTier.DEVELOPMENT && e.prestige() == EventPrestige.REGULAR)
                 .findFirst().orElseThrow();

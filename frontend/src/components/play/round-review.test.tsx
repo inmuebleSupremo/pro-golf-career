@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { readFileSync } from "node:fs";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -11,6 +12,8 @@ import {
   reviewLeaderContext,
   reviewPosition,
 } from "./round-review";
+
+const layoutCss = readFileSync("src/components/play/round-review.module.css", "utf8");
 
 const state = vi.hoisted(() => ({
   push: vi.fn(),
@@ -127,6 +130,29 @@ afterEach(() => {
 });
 
 describe("completed-round review", () => {
+  it("keeps the approved desktop sizing bands and the tablet layout boundary", () => {
+    // Source contract only: happy-dom cannot verify rendered geometry or visual fidelity.
+    const compact = layoutCss.indexOf("@media (max-height: 620px) and (min-width: 901px)");
+    const ordinary = layoutCss.indexOf(
+      "@media (min-width: 901px) and (min-height: 621px) and (max-height: 759px)",
+    );
+    const tall = layoutCss.indexOf("@media (min-width: 901px) and (min-height: 760px)");
+    const tablet = layoutCss.indexOf("@media (max-width: 900px)");
+    expect(compact).toBeGreaterThan(-1);
+    expect(ordinary).toBeGreaterThan(compact);
+    expect(tall).toBeGreaterThan(ordinary);
+    expect(tablet).toBeGreaterThan(tall);
+    const ordinaryRules = layoutCss.slice(ordinary, tall);
+    const tallRules = layoutCss.slice(tall, tablet);
+    expect(ordinaryRules).toContain("padding-top: clamp(1.5rem, 7vh, 3rem)");
+    expect(ordinaryRules).toContain("padding-top: clamp(0.5rem, 4vh, 1.5rem)");
+    expect(tallRules).toContain("grid-template-rows: minmax(10rem, 0.52fr) minmax(0, 1fr) auto");
+    expect(tallRules).toContain("font-size: clamp(7rem, 9.5vw, 10.5rem)");
+    expect(tallRules).toContain("min-height: clamp(6.25rem, 14vh, 8.25rem)");
+    expect(tallRules).toContain("min-height: clamp(17rem, 39vh, 23rem)");
+    expect(tallRules).toContain("min-width: clamp(13.5rem, 25vw, 27rem)");
+  });
+
   it("uses the approved family photograph only for the review background", () => {
     render();
     expect(host.querySelector('[data-testid="scene-image"]')?.getAttribute("data-src")).toBe(

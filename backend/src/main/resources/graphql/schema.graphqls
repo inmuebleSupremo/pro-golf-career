@@ -273,6 +273,8 @@ type WorldStatus {
     id: ID!
     season: Int!
     week: Int!
+    "Policy-resolved local date of the current playable week (YYYY-MM-DD)."
+    currentDate: String!
     activePopulation: Int!
     hasPendingEvent: Boolean!
     "Generator provenance pinned in this world's save."
@@ -361,6 +363,12 @@ type Golfer {
 type ScheduleEntry {
     tournamentId: Long!
     week: Int!
+    "Policy-resolved local commencement date (YYYY-MM-DD)."
+    date: String!
+    "Permanent event key where a catalogue applies; independent of tournamentId."
+    catalogueId: String
+    "Selected permanent venue key for new Pro catalogue events."
+    venueId: String
     tier: String!
     prestige: String!
     entered: Boolean!
@@ -400,6 +408,10 @@ enum CareerInboxKind {
 type CalendarEntry {
     tournamentId: Long!
     week: Int!
+    "Policy-resolved local commencement date (YYYY-MM-DD)."
+    date: String!
+    catalogueId: String
+    venueId: String
     tier: String!
     prestige: String!
     entered: Boolean!
@@ -889,6 +901,10 @@ type CurrentEvent {
     courseType: String!
     hostName: String
     hostRegion: String
+    "Policy-resolved local commencement date (YYYY-MM-DD)."
+    date: String!
+    catalogueId: String
+    venueId: String
 }
 
 "The geometry of a hole being played, for faithful 2D rendering (spec: web-hole-visualization). Distances in yards."

@@ -53,8 +53,11 @@ class WorldMarqueeVenueTest {
 
         world.advanceSeason();
 
-        // The same major (identified by its fixed week) and the same tour's championship return to the same course.
-        assertThat(majorVenuesByWeek(world.currentSchedule())).isEqualTo(majorsSeason1);
+        // Grandmaster is fixed; the other approved majors rotate their eligible hosts.
+        assertThat(majorVenuesByWeek(world.currentSchedule()).get(7)).isEqualTo(majorsSeason1.get(7));
+        for (int week : List.of(14, 21, 24)) {
+            assertThat(majorVenuesByWeek(world.currentSchedule()).get(week)).isNotEqualTo(majorsSeason1.get(week));
+        }
         assertThat(championshipVenuesByTier(world.currentSchedule())).isEqualTo(championshipsSeason1);
     }
 

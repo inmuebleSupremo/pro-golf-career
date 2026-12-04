@@ -8,5 +8,6 @@ package com.progolf.app.api.dto;
  */
 public record WorldStatusDto(String id, int season, int week, int activePopulation, boolean hasPendingEvent,
                              boolean pendingEventFinished, int courseGeneratorVersion, String pendingEventPhase,
-                             Long lastConfirmedReviewTournamentId, Integer lastConfirmedReviewRound) {
+                             Long lastConfirmedReviewTournamentId, Integer lastConfirmedReviewRound,
+                             String currentDate) {
 }
