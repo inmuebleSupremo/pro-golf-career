@@ -614,6 +614,14 @@ public final class PlayableEvent {
                 && result().winner().player().id().equals(player.player().id());
     }
 
+    /** The player's settled playoff outcome, inferred from their recorded final-round lead and actual winner. */
+    public synchronized String playerPlayoffOutcome() {
+        if (phase != Phase.DONE || !hadPlayoff || playerRounds.isEmpty()) return "NONE";
+        PlayerRoundRecord finalRound = playerRounds.getLast();
+        if (finalRound.roundNumber() != definition().format().rounds() || !finalRound.led()) return "NONE";
+        return wonViaPlayoff() ? "WON" : "LOST";
+    }
+
     /** After the final round: either the event is done, or the player is drawn into an interactive playoff. */
     private void finishFieldPlayOrPlayoff() {
         tournament.advance(); // ROUND_4 -> PLAYOFF or COMPLETED

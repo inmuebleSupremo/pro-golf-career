@@ -10,6 +10,7 @@ import com.progolf.app.api.dto.LeaderboardRowDto;
 import com.progolf.app.api.dto.NewsItemDto;
 import com.progolf.app.api.dto.RoundScorecardDto;
 import com.progolf.app.api.dto.RoundReviewDto;
+import com.progolf.app.api.dto.FinishedEventDto;
 import com.progolf.app.api.dto.SaveDto;
 import com.progolf.app.api.dto.ScheduleEntryDto;
 import com.progolf.app.api.dto.SeasonStatDto;
@@ -95,6 +96,7 @@ import com.progolf.sim.staff.StaffRole;
 import com.progolf.sim.statistics.SeasonStatistics;
 import com.progolf.sim.statistics.StatLine;
 import com.progolf.sim.tournament.LeaderboardEntry;
+import com.progolf.sim.tournament.TournamentResult;
 import com.progolf.sim.world.CareerGoalProgress;
 import com.progolf.sim.world.PlayerScheduleEntry;
 import com.progolf.sim.world.WorldConfig;
@@ -329,6 +331,41 @@ public final class ApiMapper {
                 "After R" + completed, review.playerGolferId(), latest.strokes(), latest.toPar(), player.score(),
                 player.position(), tied, Math.max(0, player.score() - leaderScore), leadMargin,
                 review.cutStatus().name(), checkpointState, rounds, mapList(board, ApiMapper::leaderboardRow));
+    }
+
+    /** Read-only projection of the settled sporting result, before World consumes it. */
+    public static FinishedEventDto finishedEvent(PlayableEvent event, TournamentResult result,
+                                                 World.PendingEventScene scene, ScheduledTournament scheduled,
+                                                 int season, String playerId, String milestone) {
+        TournamentResult.Finish player = result.finishingOrder().stream()
+                .filter(f -> f.golfer().player().id().equals(playerId)).findFirst().orElseThrow();
+        String winnerId = result.winner().player().id();
+        int winnerScore = result.finishingOrder().stream()
+                .filter(f -> f.golfer().player().id().equals(winnerId)).findFirst().orElseThrow().score();
+        List<LeaderboardEntry> board = event.leaderboard();
+        List<FinishedEventDto.Standing> standings = board.stream().map(row ->
+                new FinishedEventDto.Standing(row.position(), row.golfer().player().id(),
+                        row.golfer().player().identity().fullName(), row.score(), row.roundsPlayed(),
+                        board.stream().anyMatch(other -> other != row && other.position() == row.position()),
+                        result.finishingOrder().stream().filter(f -> f.golfer().player().id()
+                                .equals(row.golfer().player().id())).findFirst().orElseThrow().madeCut())).toList();
+        List<FinishedEventDto.Round> rounds = event.playerRounds().stream().map(round ->
+                new FinishedEventDto.Round(round.roundNumber(),
+                        round.holes().stream().mapToInt(hole -> hole.strokes()).sum(), round.scoreVsPar())).toList();
+        boolean won = winnerId.equals(playerId);
+        boolean tied = standings.stream().filter(row -> row.position() == player.position()).count() > 1;
+        Integer margin = won && board.size() > 1 && board.get(1).score() > player.score()
+                ? board.get(1).score() - player.score() : null;
+        Integer behind = !won && player.madeCut() && player.score() > winnerScore
+                ? player.score() - winnerScore : null;
+        return new FinishedEventDto(scheduled.tournamentId(), scheduled.catalogueId(), scene.name(),
+                scene.location(), scheduled.tier().name(), scheduled.prestige().name(), scene.courseType(),
+                scene.hostName(), scene.hostRegion(), season, scheduled.week(), event.definition().format().rounds(),
+                rounds, playerId, player.golfer().player().identity().fullName(), player.position(), tied,
+                won, player.madeCut(), player.score(), player.prize(), winnerId,
+                result.winner().player().identity().fullName(), winnerScore, margin, behind,
+                result.cutResult().applied(), result.cutResult().applied() ? result.cutResult().cutLineScore() : null,
+                event.playerPlayoffOutcome(), milestone, standings);
     }
 
     public static SaveDto save(SaveMetadata m) {

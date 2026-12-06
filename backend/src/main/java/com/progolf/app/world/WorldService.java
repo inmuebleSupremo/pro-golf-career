@@ -30,6 +30,7 @@ import com.progolf.app.api.dto.SeasonReviewDto;
 import com.progolf.app.api.dto.SeasonStatDto;
 import com.progolf.app.api.dto.WorldStatusDto;
 import com.progolf.app.api.dto.RoundReviewDto;
+import com.progolf.app.api.dto.FinishedEventDto;
 import com.progolf.app.api.dto.PinPlacementStatusDto;
 import com.progolf.app.persistence.SaveConflictException;
 import com.progolf.app.persistence.SaveNotFoundException;
@@ -1358,6 +1359,37 @@ public class WorldService {
             return ApiMapper.roundReview(review, world.currentEventScene().orElseThrow(),
                     world.currentScheduledTournament().orElseThrow(), checkpointState);
         }
+    }
+
+    /** Settled tournament facts while Finish Event is still pending; no career consumer runs on this read. */
+    public FinishedEventDto finishedEvent(String ownerId, String sessionId) {
+        World world = required(ownerId, sessionId).world();
+        synchronized (world) {
+            if (!world.playerEventAwaitingCompletion()) return null;
+            PlayableEvent event = world.playerEvent();
+            synchronized (event) {
+                TournamentResult result = event.result();
+                String playerId = requirePlayerId(world);
+                TournamentResult.Finish finish = result.finishingOrder().stream()
+                        .filter(f -> f.golfer().player().id().equals(playerId)).findFirst().orElseThrow();
+                String milestone = finishedEventMilestone(world, event, finish, playerId);
+                return ApiMapper.finishedEvent(event, result, world.currentEventScene().orElseThrow(),
+                        world.currentScheduledTournament().orElseThrow(), world.currentSeason(), playerId, milestone);
+            }
+        }
+    }
+
+    private static String finishedEventMilestone(World world, PlayableEvent event,
+                                                 TournamentResult.Finish finish, String playerId) {
+        boolean won = event.result().winner().player().id().equals(playerId);
+        CareerStatistics previous = world.careerOf(playerId).statistics();
+        if (won && event.definition().prestige().isMajor() && previous.majorsWon() == 0) return "FIRST_MAJOR";
+        if (won && previous.wins() == 0) return "FIRST_VICTORY";
+        int previousBest = world.playerCareerRecords().stream().mapToInt(CareerEventRecord::position)
+                .min().orElse(Integer.MAX_VALUE);
+        if (finish.madeCut() && previousBest != Integer.MAX_VALUE && finish.position() < previousBest)
+            return "CAREER_BEST";
+        return null;
     }
 
     /** Session-owned progression status used by the guarded review mutation and focused service checks. */
