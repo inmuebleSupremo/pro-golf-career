@@ -131,3 +131,14 @@ The capture's pixel dimensions are known; its exact CSS viewport dimensions, dev
 and operating-system scaling were not recorded. Neither reference is a runtime UI asset. The focused review
 test protects source-level desktop breakpoints and sizing rules; owner browser acceptance remains the evidence
 for the rendered composition.
+
+## Accepted broadcast end-of-event conclusion
+
+The [written design specification](design-references/broadcast-end-of-event/design-specification.md) controls
+the full-screen tournament conclusion. Keep its seven [original creative references and accepted browser
+captures](design-references/broadcast-end-of-event/README.md) distinct: concept data and artwork are illustrative,
+while the final Queen City desktop/mobile portrait and Prairie State desktop captures record the presentation
+accepted by the owner on 7 December 2026. Preserve the intermediate desktop scale, outcome and prestige
+treatments, approved emblem artwork and biome photography, player-inclusive standings, readable score and prize
+figures, and accessible Finish Event action. The prior between-round review and other branded surfaces retain
+their own accepted references. The reference guide records the limits of final browser coverage.

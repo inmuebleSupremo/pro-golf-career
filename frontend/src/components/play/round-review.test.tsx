@@ -13,7 +13,7 @@ import {
   reviewPosition,
 } from "./round-review";
 
-const layoutCss = readFileSync("src/components/play/round-review.module.css", "utf8");
+const layoutCss = readFileSync("src/components/play/round-review.module.css", "utf8").replace(/\r\n/g, "\n");
 
 const state = vi.hoisted(() => ({
   push: vi.fn(),

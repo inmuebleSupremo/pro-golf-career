@@ -3,6 +3,7 @@ package com.progolf.app.world;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.progolf.app.api.dto.CurrentEventDto;
+import com.progolf.app.api.dto.FinishedEventDto;
 import com.progolf.app.persistence.FilesystemSaveGameStore;
 import com.progolf.sim.player.Archetype;
 import com.progolf.sim.player.Nationality;
@@ -43,7 +44,32 @@ class WorldServiceFinishedEventReadTest {
                 service.advanceWeek(OWNER, id);
                 continue;
             }
+            assertThat(service.finishedEvent(OWNER, id)).as("projection is absent before DONE").isNull();
+            if (played == 0) {
+                service.simRound(OWNER, id);
+                assertThat(service.roundReview(OWNER, id)).as("first completed round enters REVIEW").isNotNull();
+                assertThat(service.finishedEvent(OWNER, id)).as("REVIEW cannot expose a final result").isNull();
+            }
             service.simEvent(OWNER, id); // "Sim to end" — event is now finished but still pending.
+
+            FinishedEventDto finished = service.finishedEvent(OWNER, id);
+            assertThat(finished).as("settled sporting result before career finalisation").isNotNull();
+            assertThat(finished.tournamentName()).isNotBlank();
+            assertThat(finished.scheduledRounds()).isPositive();
+            assertThat(finished.rounds()).hasSizeLessThanOrEqualTo(finished.scheduledRounds()).isNotEmpty();
+            assertThat(finished.standings()).extracting(FinishedEventDto.Standing::golferId)
+                    .contains(finished.playerGolferId(), finished.winnerGolferId());
+            assertThat(finished.standings().getFirst().golferId()).isEqualTo(finished.winnerGolferId());
+            assertThat(finished.prize()).isGreaterThanOrEqualTo(0);
+            assertThat(finished.playerScore()).isEqualTo(finished.rounds().stream()
+                    .mapToInt(FinishedEventDto.Round::toPar).sum());
+            if (!finished.madeCut()) {
+                assertThat(finished.rounds()).hasSizeLessThan(finished.scheduledRounds());
+                assertThat(finished.shotsBehindWinner()).isNull();
+            }
+            assertThat(service.finishedEvent(OWNER, id)).isEqualTo(finished);
+            assertThat(service.hasPendingEvent(OWNER, id)).isTrue();
+            assertThat(service.currentSituation(OWNER, id)).isNull();
 
             // The play page refetches here: a finished pending event reports no situation (→ show Finish).
             assertThat(service.currentSituation(OWNER, id))
@@ -62,6 +88,7 @@ class WorldServiceFinishedEventReadTest {
             assertThat(currentEvent.courseType()).isNotBlank();
 
             service.completeEvent(OWNER, id); // "Finish event" — resumes the week, autosaves.
+            assertThat(service.finishedEvent(OWNER, id)).isNull();
             played++;
         }
 

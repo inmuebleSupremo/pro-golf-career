@@ -116,6 +116,9 @@ type Query {
     "Authoritative completed-field-round facts; null unless a regulation-round review is pending."
     roundReview(id: ID!): RoundReview
 
+    "Settled sporting facts for a pending DONE event; null before its conclusion or after Finish Event."
+    finishedEvent(id: ID!): FinishedEvent
+
     "Presentation context for the paused player event — its name, place, and host course type; null when no event is pending."
     currentEvent(id: ID!): CurrentEvent
 
@@ -335,6 +338,63 @@ type CompletedReviewRound {
     strokes: Int!
     toPar: Int!
     holes: [HoleScore!]!
+}
+
+"A settled tournament result that has not yet been committed to the career."
+type FinishedEvent {
+    tournamentId: Long!
+    catalogueId: String
+    tournamentName: String!
+    location: String!
+    tourTier: String!
+    prestige: String!
+    courseType: String!
+    hostName: String
+    hostRegion: String
+    season: Int!
+    week: Int!
+    scheduledRounds: Int!
+    rounds: [FinishedEventRound!]!
+    playerGolferId: ID!
+    playerName: String!
+    playerPosition: Int!
+    tiedPosition: Boolean!
+    won: Boolean!
+    madeCut: Boolean!
+    "Relative to par over the player's completed participation, including a two-round missed cut."
+    playerScore: Int!
+    "Sporting prize allocation; not credited to the player's account until Finish Event."
+    prize: Float!
+    winnerGolferId: ID!
+    winnerName: String!
+    winnerScore: Int!
+    "Only for an outright player victory; null for a playoff or no comparable margin."
+    winningMargin: Int
+    "Only for a completed player finish below the winner; null for a missed cut or playoff tie."
+    shotsBehindWinner: Int
+    cutApplied: Boolean!
+    cutLineScore: Int
+    "NONE, WON or LOST for the player's confirmed playoff participation."
+    playoffOutcome: String!
+    "Optional recognition derived from the settled result and pre-Finish career history."
+    milestone: String
+    standings: [FinishedEventStanding!]!
+}
+
+type FinishedEventRound {
+    number: Int!
+    strokes: Int!
+    toPar: Int!
+}
+
+type FinishedEventStanding {
+    position: Int!
+    golferId: ID!
+    name: String!
+    score: Int!
+    roundsPlayed: Int!
+    tied: Boolean!
+    madeCut: Boolean!
 }
 
 enum SeasonAdvanceState { RUNNING COMPLETED COMPLETED_UNSAVED FAILED }

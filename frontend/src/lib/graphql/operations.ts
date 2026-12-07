@@ -936,6 +936,14 @@ export const PlayStateDocument = graphql(`
         strokes
       }
     }
+    finishedEvent(id: $id) {
+      tournamentId catalogueId tournamentName location tourTier prestige courseType hostName hostRegion
+      season week scheduledRounds playerGolferId playerName playerPosition tiedPosition won madeCut
+      playerScore prize winnerGolferId winnerName winnerScore winningMargin shotsBehindWinner
+      cutApplied cutLineScore playoffOutcome milestone
+      rounds { number strokes toPar }
+      standings { position golferId name score roundsPlayed tied madeCut }
+    }
     roundReview(id: $id) {
       tournamentId catalogueId tournamentName location tourTier prestige
       courseType hostName hostRegion formatRounds formatHasCut
