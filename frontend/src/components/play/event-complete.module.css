@@ -45,23 +45,24 @@
 .leave:focus-visible, .root summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 .layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(19rem, 23.5rem);
-  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr) clamp(23.5rem, 25.6vw, 31rem);
+  grid-template-rows: auto minmax(min-content, 1fr) auto auto;
   column-gap: clamp(1.25rem, 3vw, 2.6rem);
   row-gap: clamp(.4rem, 1.4vh, .85rem);
-  width: min(100%, 83rem);
+  width: min(100%, 92rem);
   margin-inline: auto;
   margin-block: auto;
   height: calc(100dvh - 3.2rem);
-  max-height: 43rem;
+  max-height: 50rem;
   min-height: 0;
+  overflow-y: auto;
   padding: clamp(.65rem, 1.8vh, 1.25rem) clamp(1rem, 2.3vw, 2rem) max(.65rem, env(safe-area-inset-bottom));
 }
 .identity { grid-column: 1; position: relative; display: flex; align-items: center; min-width: 0; min-height: 6.8rem; gap: clamp(.7rem, 1.7vw, 1.6rem); }
 .identityEmblem { flex: none; }
-.emblem { width: clamp(7rem, 9vw, 8.5rem); height: clamp(7rem, 9vw, 8.5rem); flex: none; object-fit: contain; filter: drop-shadow(0 10px 20px color-mix(in srgb, var(--background) 70%, transparent)); }
+.emblem { width: clamp(8rem, 9vw, 10rem); height: clamp(8rem, 9vw, 10rem); flex: none; object-fit: contain; filter: drop-shadow(0 10px 20px color-mix(in srgb, var(--background) 70%, transparent)); }
 .emblemFallback { width: 4.5rem; height: 4.5rem; color: var(--gold); }
-.major .emblem { width: clamp(10.5rem, 13vw, 13.5rem); height: clamp(10.5rem, 13vw, 13.5rem); }
+.major .emblem { width: clamp(10.5rem, 14vw, 15rem); height: clamp(10.5rem, 14vw, 15rem); }
 .championship .emblem { width: clamp(8rem, 11vw, 11rem); height: clamp(8rem, 11vw, 11rem); }
 .development .emblem { width: clamp(9rem, 13vw, 12rem); height: clamp(9rem, 13vw, 12rem); }
 .pro .emblem { width: clamp(8rem, 11vw, 10.5rem); height: clamp(8rem, 11vw, 10.5rem); }
@@ -69,24 +70,24 @@
 .missed .emblem { width: clamp(5rem, 8.5vw, 8rem); height: clamp(5rem, 8.5vw, 8rem); opacity: .8; }
 .identityText { min-width: 0; border-left: 2px solid var(--gold); padding-left: clamp(.7rem, 1.5vw, 1.4rem); }
 .missed .identityText { border-left-color: var(--border-strong); }
-.kicker, .heroLabel { display: block; font-size: .72rem; font-weight: 700; letter-spacing: .21em; text-transform: uppercase; color: var(--gold); }
+.kicker, .heroLabel { display: block; font-size: clamp(.75rem, .8vw, .95rem); font-weight: 700; letter-spacing: .21em; text-transform: uppercase; color: var(--gold); }
 .missed .kicker, .missed .heroLabel { color: var(--foreground); }
-.identity .identityTitle { margin: .2rem 0; max-width: 38rem; font-family: var(--font-newsreader), serif; font-size: clamp(1.45rem, 2.7vw, 2.7rem); font-weight: 600; line-height: 1.04; text-wrap: balance; overflow-wrap: anywhere; opacity: 1; }
-.identity p { margin: .3rem 0 0; opacity: .78; font-size: .78rem; overflow-wrap: anywhere; }
+.identity .identityTitle { margin: .2rem 0; max-width: 52rem; font-family: var(--font-newsreader), serif; font-size: clamp(1.9rem, 2.85vw, 3.4rem); font-weight: 600; line-height: 1.04; text-wrap: balance; overflow-wrap: anywhere; opacity: 1; }
+.identity p { margin: .3rem 0 0; opacity: .78; font-size: clamp(.8rem, .95vw, 1rem); overflow-wrap: anywhere; }
 .development .identity, .pro .identity, .signature .identity, .championship .identity { min-height: 4.7rem; }
 .development .identityEmblem, .pro .identityEmblem, .signature .identityEmblem, .championship .identityEmblem { display: none; }
 .development .identityText { padding-bottom: .3rem; }
 .pro .identityText { border-left-width: 1px; border-top: 1px solid var(--gold); padding-top: .45rem; }
 .signature .identityText { border-left-width: 3px; }
-.hero { grid-column: 1; position: relative; min-height: 0; display: flex; flex-direction: column; justify-content: safe center; align-items: flex-start; overflow-y: auto; scrollbar-width: thin; animation: reveal .6s var(--ease-out) both; }
+.hero { grid-column: 1; position: relative; min-height: 0; display: flex; flex-direction: column; justify-content: safe center; align-items: flex-start; overflow: visible; animation: reveal .6s var(--ease-out) both; }
 .victoryEmblem { position: absolute; left: 0; top: 50%; transform: translateY(-50%); }
-.victoryEmblem .emblem { width: clamp(9.5rem, 12vw, 11.5rem); height: clamp(9.5rem, 12vw, 11.5rem); }
-.development .victoryEmblem .emblem { width: clamp(10.5rem, 13vw, 12.5rem); height: clamp(10.5rem, 13vw, 12.5rem); }
-.signature .victoryEmblem .emblem { width: clamp(10.5rem, 13vw, 12.5rem); height: clamp(10.5rem, 13vw, 12.5rem); }
-.championship .victoryEmblem .emblem { width: clamp(11.5rem, 14vw, 13.5rem); height: clamp(11.5rem, 14vw, 13.5rem); }
+.victoryEmblem .emblem { width: clamp(14.5rem, min(16vw, 47vh), 19rem); height: clamp(14.5rem, min(16vw, 47vh), 19rem); }
+.development .victoryEmblem .emblem, .signature .victoryEmblem .emblem { width: clamp(15rem, min(16.7vw, 48vh), 20rem); height: clamp(15rem, min(16.7vw, 48vh), 20rem); }
+.championship .victoryEmblem .emblem { width: clamp(16rem, min(17.5vw, 49vh), 21rem); height: clamp(16rem, min(17.5vw, 49vh), 21rem); }
 .hero h1 { margin: .05rem 0 0; max-width: 100%; font-family: var(--font-newsreader), serif; font-size: clamp(3rem, 5.1vw, 5.1rem); font-weight: 600; font-style: italic; line-height: 1; letter-spacing: -.025em; text-wrap: balance; }
-.development .hero, .pro .hero, .signature .hero, .championship .hero { padding-left: clamp(10.5rem, 15vw, 13.2rem); }
-.championship .hero { padding-left: clamp(12rem, 16vw, 14rem); }
+.development .hero, .signature .hero { padding-left: clamp(16rem, min(17.8vw, 52vh), 21rem); }
+.pro .hero { padding-left: clamp(15.5rem, min(17vw, 50vh), 20rem); }
+.championship .hero { padding-left: clamp(17rem, min(18.5vw, 53vh), 22rem); }
 .development .hero h1, .pro .hero h1, .signature .hero h1, .major .hero h1, .championship .hero h1 { color: var(--gold); }
 .development .hero h1 { font-size: clamp(3.7rem, 5.5vw, 5.6rem); }
 .pro .hero h1 { font-size: clamp(3.6rem, 5.25vw, 5.35rem); font-style: normal; text-transform: uppercase; }
@@ -95,15 +96,17 @@
 .championship .hero h1 { font-size: clamp(3.8rem, 5.5vw, 5.7rem); }
 .missed .hero h1 { font-size: clamp(2.9rem, 4.4vw, 4.6rem); font-style: normal; }
 .ordinary .hero h1 { font-size: clamp(3rem, 4.7vw, 4.9rem); }
-.playerName { margin: .15rem 0 .3rem; font-size: clamp(.95rem, 1.4vw, 1.25rem); letter-spacing: .12em; text-transform: uppercase; overflow-wrap: anywhere; }
-.metricsDesktop { display: flex; width: 100%; max-width: 48rem; margin-top: .4rem; padding: .55rem 0 .45rem; border-top: 1px solid var(--gold); border-bottom: 1px solid var(--border-strong); }
+.playerName { margin: .15rem 0 .3rem; font-size: clamp(1.2rem, 1.3vw, 1.6rem); font-weight: 600; letter-spacing: .12em; text-transform: uppercase; overflow-wrap: anywhere; }
+.metricsDesktop { display: flex; flex-wrap: wrap; width: 100%; max-width: 52rem; margin-top: .4rem; padding: .55rem 0 .45rem; border-top: 1px solid var(--gold); border-bottom: 1px solid var(--border-strong); }
 .missed .metricsDesktop { border-top-color: var(--border-strong); }
-.metric { display: flex; flex: 1; flex-direction: column; justify-content: flex-start; min-width: 0; gap: .1rem; padding: 0 clamp(.55rem, 1.4vw, 1.25rem); border-left: 1px solid var(--gold); }
+.metric { display: flex; flex: 1 1 7rem; flex-direction: column; justify-content: flex-start; min-width: 7rem; gap: .1rem; padding: 0 clamp(.5rem, 1vw, 1rem); border-left: 1px solid var(--gold); }
 .metric:first-child { padding-left: 0; border-left: 0; }
-.metric > span { font-size: .66rem; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
-.metric strong { font-family: var(--font-newsreader), serif; font-size: clamp(2rem, 3.3vw, 3rem); font-weight: 600; line-height: 1.05; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.metric small { font-size: .67rem; line-height: 1.18; opacity: .8; overflow-wrap: anywhere; }
-.prizeMetric strong { color: var(--gold); font-size: clamp(1.6rem, 2.6vw, 2.45rem); }
+.metric > span { font-size: clamp(.72rem, .72vw, .88rem); font-weight: 700; letter-spacing: .11em; text-transform: uppercase; }
+.metric strong { font-family: var(--font-newsreader), serif; font-size: clamp(2rem, 3vw, 3.6rem); font-weight: 600; line-height: 1.05; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.metric strong.numericValue { white-space: nowrap; overflow-wrap: normal; }
+.metric small { font-size: clamp(.7rem, .72vw, .85rem); line-height: 1.18; opacity: .8; overflow-wrap: anywhere; }
+.prizeMetric { flex: 1.6 1 12rem; min-width: 12rem; }
+.prizeMetric strong { color: var(--gold); font-size: clamp(1.9rem, 2.5vw, 3rem); }
 .ordinary .prizeMetric strong, .strong .prizeMetric strong, .missed .prizeMetric strong { color: var(--foreground); }
 .metricsMobile { display: none; }
 .scoreLine { display: flex; align-items: end; gap: 1rem; }
@@ -117,29 +120,29 @@
 .prize span { font-size: .7rem; letter-spacing: .13em; text-transform: uppercase; }
 .prize strong { font-family: var(--font-newsreader), serif; font-size: 1.65rem; font-variant-numeric: tabular-nums; }
 .prize small { width: 100%; opacity: .72; font-size: .68rem; }
-.roundsDesktop { grid-column: 1; width: 100%; max-width: 48rem; min-width: 0; padding-top: .2rem; }
-.rounds h2, .standings h2 { display: flex; justify-content: space-between; gap: .5rem; margin: 0 0 .45rem; font-size: .72rem; letter-spacing: .18em; text-transform: uppercase; }
+.roundsDesktop { grid-column: 1; width: 100%; max-width: 53rem; min-width: 0; padding-top: .2rem; }
+.rounds h2, .standings h2 { display: flex; justify-content: space-between; gap: .5rem; margin: 0 0 .45rem; font-size: clamp(.82rem, .94vw, 1rem); letter-spacing: .18em; text-transform: uppercase; }
 .rounds h2 span { opacity: .75; font-weight: 400; letter-spacing: .04em; text-transform: none; }
 .roundGrid { display: flex; gap: .4rem; }
-.roundCell { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; min-width: 0; min-height: clamp(3.5rem, 8vh, 4.7rem); padding: .25rem; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--surface) 68%, transparent); text-align: center; }
-.roundCell span { font-size: .68rem; letter-spacing: .11em; text-transform: uppercase; }
-.roundCell strong { font-family: var(--font-newsreader), serif; font-size: clamp(1.4rem, 2.1vw, 2rem); line-height: 1; font-variant-numeric: tabular-nums; }
-.roundCell em { font-size: .7rem; font-style: normal; opacity: .78; white-space: nowrap; }
+.roundCell { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; min-width: 0; min-height: clamp(4rem, 9vh, 5.25rem); padding: .3rem; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--surface) 68%, transparent); text-align: center; }
+.roundCell span { font-size: clamp(.72rem, .82vw, .95rem); letter-spacing: .11em; text-transform: uppercase; }
+.roundCell strong { font-family: var(--font-newsreader), serif; font-size: clamp(1.5rem, 2.1vw, 2.25rem); line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.roundCell em { font-size: clamp(.72rem, .8vw, .9rem); font-style: normal; opacity: .78; white-space: nowrap; }
 .unplayed { opacity: .66; }
 .totalCell { flex: 1.2; border-color: var(--gold); background: color-mix(in srgb, var(--gold) 13%, var(--surface)); }
-.boardDesktop { grid-column: 2; grid-row: 2 / 4; min-height: 0; max-height: 100%; align-self: center; }
-.standings { display: flex; flex-direction: column; min-height: 0; max-height: min(62vh, 25rem); padding: .85rem .95rem; border: 1px solid color-mix(in srgb, var(--gold) 55%, var(--border-strong)); border-radius: var(--radius-lg); background: color-mix(in srgb, var(--background) 81%, transparent); backdrop-filter: blur(7px); box-shadow: var(--shadow-lg); }
-.major .standings { max-height: min(52vh, 22rem); }
+.boardDesktop { grid-column: 2; grid-row: 2 / 4; display: flex; flex-direction: column; justify-content: center; min-height: 0; max-height: 100%; padding-bottom: .35rem; }
+.standings { display: flex; flex-direction: column; flex-shrink: 1; min-height: 0; max-height: min(62vh, 31.25rem); padding: clamp(.85rem, 1.7vh, 1.15rem) clamp(.9rem, 1.4vw, 1.25rem); border: 1px solid color-mix(in srgb, var(--gold) 55%, var(--border-strong)); border-radius: var(--radius-lg); background: color-mix(in srgb, var(--background) 81%, transparent); backdrop-filter: blur(7px); box-shadow: var(--shadow-lg); }
+.major .standings { max-height: min(54vh, 29rem); }
 .missed .standings, .ordinary .standings, .strong .standings { border-color: var(--border-strong); }
 .standingsHead { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; padding-bottom: .45rem; border-bottom: 1px solid var(--border-strong); }
 .standingsHead h2 { margin: 0; }
-.standingsHead > span { font-size: .65rem; opacity: .7; white-space: nowrap; }
+.standingsHead > span { font-size: clamp(.7rem, .72vw, .85rem); opacity: .7; white-space: nowrap; }
 .boardRows { min-height: 0; margin: .4rem 0 0; padding: 0; overflow-y: auto; list-style: none; scrollbar-width: thin; }
 .boardRows li { list-style: none; }
-.boardRow { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr) auto; align-items: center; gap: .55rem; min-height: 2.15rem; padding: .2rem .35rem; border-bottom: 1px solid var(--border-strong); font-size: .8rem; font-variant-numeric: tabular-nums; }
+.boardRow { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr) auto; align-items: center; gap: .65rem; min-height: clamp(2.2rem, 4.65vh, 2.7rem); padding: .23rem .38rem; border-bottom: 1px solid var(--border-strong); font-size: clamp(.8rem, .94vw, .98rem); font-variant-numeric: tabular-nums; }
 .boardRow > span:first-child { font-weight: 700; }
 .boardRow > span:last-child { white-space: nowrap; }
-.boardRow small { display: block; font-size: .56rem; opacity: .72; }
+.boardRow small { display: block; font-size: .68rem; opacity: .72; }
 .boardName { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .playerRow { border-left: 2px solid var(--gold); background: color-mix(in srgb, var(--gold) 12%, transparent); }
 .missed .playerRow { border-left-color: var(--border-strong); background: color-mix(in srgb, var(--surface) 36%, transparent); }
@@ -148,7 +151,8 @@
 .pinnedPlayer { flex: none; margin-top: .35rem; border-top: 1px solid var(--gold); }
 .missed .pinnedPlayer { border-top-color: var(--border-strong); }
 .footer { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: .45rem; min-height: 2.8rem; }
-.root .finishButton { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; min-width: 15rem; min-height: 2.8rem; border: 1px solid var(--gold); border-radius: var(--radius-lg); background: color-mix(in srgb, var(--surface) 84%, var(--gold)); color: var(--foreground); font-family: var(--font-newsreader), serif; font-size: 1.12rem; font-weight: 600; box-shadow: var(--shadow-md); }
+.root .finishButton { display: inline-flex; align-items: center; justify-content: center; gap: .7rem; min-width: clamp(15rem, 16.2vw, 20rem); min-height: clamp(3rem, 6.2vh, 3.75rem); border: 1px solid var(--gold); border-radius: var(--radius-lg); background: color-mix(in srgb, var(--surface) 84%, var(--gold)); color: var(--foreground); font-family: var(--font-newsreader), serif; font-size: clamp(1.12rem, 1.35vw, 1.45rem); font-weight: 600; box-shadow: var(--shadow-md); }
+.finishArrow { width: clamp(1.125rem, 1.4vw, 1.5rem); height: clamp(1.125rem, 1.4vw, 1.5rem); }
 .development .finishButton, .pro .finishButton, .signature .finishButton, .major .finishButton, .championship .finishButton { background: var(--gold); color: var(--background); }
 .root .finishButton:hover { background: color-mix(in srgb, var(--gold) 30%, var(--surface)); color: var(--foreground); }
 .development .finishButton:hover, .pro .finishButton:hover, .signature .finishButton:hover, .major .finishButton:hover, .championship .finishButton:hover { background: color-mix(in srgb, var(--gold) 85%, var(--foreground)); color: var(--background); }
@@ -165,13 +169,15 @@
 
 @media (max-width: 950px) {
   .layout { grid-template-columns: minmax(0, 1fr) minmax(15rem, 33%); column-gap: 1rem; }
+  .victoryEmblem .emblem, .development .victoryEmblem .emblem, .signature .victoryEmblem .emblem, .championship .victoryEmblem .emblem { width: clamp(10.5rem, 13vw, 12.5rem); height: clamp(10.5rem, 13vw, 12.5rem); }
+  .development .hero, .pro .hero, .signature .hero, .championship .hero { padding-left: clamp(11.25rem, 15vw, 13.25rem); }
   .identity .identityTitle { font-size: clamp(1.3rem, 2.7vw, 2.2rem); }
   .hero h1, .major .hero h1, .championship .hero h1, .signature .hero h1 { font-size: clamp(3.1rem, 6.5vw, 6rem); }
   .boardRow { font-size: .76rem; }
 }
 @media (min-width: 701px) and (max-width: 950px) and (orientation: portrait) {
   .root { overflow-y: auto; }
-  .layout { display: flex; flex-direction: column; height: auto; max-height: none; min-height: calc(100dvh - 3.2rem); margin-block: 0; gap: 1rem; }
+  .layout { display: flex; flex-direction: column; height: auto; max-height: none; min-height: calc(100dvh - 3.2rem); margin-block: 0; gap: 1rem; overflow: visible; }
   .identity { width: 100%; }
   .development .identityEmblem, .pro .identityEmblem, .signature .identityEmblem, .championship .identityEmblem { display: block; }
   .victoryEmblem { display: none; }
@@ -187,7 +193,7 @@
   .root { overflow-y: auto; overscroll-behavior: contain; }
   .topbar { position: sticky; top: 0; z-index: 3; height: 2.8rem; padding: .2rem max(.8rem, env(safe-area-inset-left)); }
   .topbar > span:nth-child(2) { display: none; }
-  .layout { display: flex; flex-direction: column; height: auto; max-height: none; min-height: calc(100dvh - 2.8rem); margin-block: 0; gap: .8rem; padding: .8rem max(.85rem, env(safe-area-inset-right)) max(5.2rem, env(safe-area-inset-bottom)); }
+  .layout { display: flex; flex-direction: column; height: auto; max-height: none; min-height: calc(100dvh - 2.8rem); margin-block: 0; gap: .8rem; padding: .8rem max(.85rem, env(safe-area-inset-right)) max(5.2rem, env(safe-area-inset-bottom)); overflow: visible; }
   .identity { gap: .5rem; min-height: 0; }
   .development .identity, .pro .identity, .signature .identity, .championship .identity { padding-left: 0; min-height: 0; }
   .development .identityEmblem, .pro .identityEmblem, .signature .identityEmblem, .championship .identityEmblem { display: block; }
@@ -220,8 +226,12 @@
   .mobileDetails .rounds, .mobileDetails .standings { margin: 0 .65rem; }
   .mobileDetails .standings { padding: .5rem; max-height: 17rem; }
   .mobileDetails .roundCell { min-height: 3.6rem; }
+  .mobileDetails .roundCell strong { font-size: 1.4rem; }
+  .mobileDetails .rounds h2, .mobileDetails .standings h2 { font-size: .72rem; }
+  .mobileDetails .boardRow { min-height: 2.15rem; font-size: .76rem; }
   .footer { position: fixed; z-index: 4; left: 0; right: 0; bottom: 0; min-height: 4.3rem; padding: .55rem max(.85rem, env(safe-area-inset-right)) max(.55rem, env(safe-area-inset-bottom)); border-top: 1px solid var(--border-strong); background: color-mix(in srgb, var(--background) 96%, transparent); }
-  .footer .finishButton { width: 100%; min-width: 0; }
+  .footer .finishButton { width: 100%; min-width: 0; min-height: 2.8rem; font-size: 1.12rem; }
+  .finishArrow { width: 1.125rem; height: 1.125rem; }
   .scrim { background: linear-gradient(90deg, color-mix(in srgb, var(--background) 85%, transparent), color-mix(in srgb, var(--background) 45%, transparent)), linear-gradient(0deg, var(--background), transparent 75%); }
 }
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 1050px) {
@@ -241,30 +251,39 @@
   .footer button { min-height: 2.5rem; }
 }
 @media (max-height: 680px) and (min-width: 1051px) {
-  .identity .emblem { width: 7.2rem; height: 7.2rem; }
-  .major .identity .emblem { width: 10.5rem; height: 10.5rem; }
+  .identity .emblem { width: 8.5rem; height: 8.5rem; }
+  .major .identity .emblem { width: 11.5rem; height: 11.5rem; }
   .development .identity, .pro .identity, .signature .identity, .championship .identity { min-height: 4.2rem; }
-  .victoryEmblem .emblem { width: 9.5rem; height: 9.5rem; }
-  .development .victoryEmblem .emblem { width: 10.5rem; height: 10.5rem; }
-  .signature .victoryEmblem .emblem { width: 11rem; height: 11rem; }
-  .championship .victoryEmblem .emblem { width: 11.5rem; height: 11.5rem; }
-  .development .hero, .pro .hero, .signature .hero, .championship .hero { padding-left: 10.7rem; }
-  .development .hero { padding-left: 11.3rem; }
-  .signature .hero { padding-left: 11.8rem; }
-  .championship .hero { padding-left: 12.3rem; }
+  .victoryEmblem .emblem { width: clamp(14.5rem, min(16vw, 47vh), 19rem); height: clamp(14.5rem, min(16vw, 47vh), 19rem); }
+  .development .victoryEmblem .emblem, .signature .victoryEmblem .emblem { width: clamp(15rem, min(16.7vw, 48vh), 20rem); height: clamp(15rem, min(16.7vw, 48vh), 20rem); }
+  .championship .victoryEmblem .emblem { width: clamp(16rem, min(17.5vw, 49vh), 21rem); height: clamp(16rem, min(17.5vw, 49vh), 21rem); }
+  .development .hero, .signature .hero { padding-left: clamp(16rem, min(17.8vw, 52vh), 21rem); }
+  .pro .hero { padding-left: clamp(15.5rem, min(17vw, 50vh), 20rem); }
+  .championship .hero { padding-left: clamp(17rem, min(18.5vw, 53vh), 22rem); }
+  .identity .identityTitle { font-size: clamp(2rem, 3vw, 3rem); }
   .hero h1 { font-size: clamp(3.2rem, 4.6vw, 4.7rem); }
   .major .hero h1 { font-size: clamp(4rem, 5.3vw, 5.4rem); }
   .development .hero h1, .signature .hero h1 { font-size: clamp(3.8rem, 5vw, 5rem); }
   .pro .hero h1, .championship .hero h1 { font-size: clamp(3.6rem, 4.8vw, 4.9rem); }
   .playerName { margin: 0; }
   .metricsDesktop { margin-top: .35rem; padding-block: .45rem; }
-  .metric strong { font-size: 2.45rem; }
-  .prizeMetric strong { font-size: 2rem; }
+  .metric strong { font-size: clamp(2.4rem, 3.2vw, 3rem); }
+  .prizeMetric strong { font-size: clamp(2rem, 2.7vw, 2.6rem); }
+  .roundCell { min-height: 3.8rem; }
   .layout { row-gap: .25rem; column-gap: clamp(1rem, 3vw, 2rem); }
+}
+@media (min-width: 951px) and (max-width: 1180px) {
+  .layout { grid-template-columns: minmax(0, 1fr) minmax(18rem, 32%); }
+  .victoryEmblem .emblem, .development .victoryEmblem .emblem, .signature .victoryEmblem .emblem, .championship .victoryEmblem .emblem { width: clamp(12rem, 17vw, 14rem); height: clamp(12rem, 17vw, 14rem); }
+  .development .hero, .pro .hero, .signature .hero, .championship .hero { padding-left: clamp(13rem, 18vw, 15rem); }
+  .metric { flex-basis: 6rem; min-width: 6rem; }
+  .prizeMetric { flex-basis: 10rem; min-width: 10rem; }
+  .metric strong { font-size: clamp(2rem, 3vw, 2.5rem); }
+  .prizeMetric strong { font-size: clamp(1.7rem, 2.3vw, 2.1rem); }
 }
 @media (max-height: 520px) and (min-width: 1051px) {
   .root { overflow-y: auto; }
-  .layout { min-height: calc(100dvh - 3.2rem); height: auto; max-height: none; }
+  .layout { min-height: calc(100dvh - 3.2rem); height: auto; max-height: none; overflow: visible; }
 }
 @media (prefers-reduced-motion: reduce) {
   .hero, .development .identity, .pro .identity, .signature .identity, .major .identity, .championship .identity { animation: none; }

@@ -43,30 +43,38 @@ export function compactFinalRows(result: Pick<FinishedResult, "standings" | "pla
   return { rows: gap && player ? [...top, player] : top, gap };
 }
 
-function eventClassification(result: FinishedResult): string {
+export function eventClassification(result: Pick<FinishedResult, "prestige" | "tourTier">): string {
   if (result.prestige === "MAJOR") return "Major championship";
-  if (result.prestige === "TOUR_CHAMPIONSHIP") return "Pro Tour Championship";
+  if (result.prestige === "TOUR_CHAMPIONSHIP") return result.tourTier === "DEVELOPMENT" ? "Development Tour Championship" : "Pro Tour Championship";
   if (result.prestige === "SIGNATURE") return "Signature event";
   return result.tourTier === "DEVELOPMENT" ? "Development Tour" : "Pro Tour";
 }
 
-function sportingContext(result: FinishedResult): { label: string; value: string; detail?: string; copy: string } | null {
+export function conclusionVenue(result: Pick<FinishedResult, "hostName" | "hostRegion" | "location">): string | null {
+  const region = result.hostRegion || result.location;
+  if (!result.hostName) return region || null;
+  // Fixed catalogue hosts can carry the region as an exact suffix in their authoritative name.
+  if (!region || result.hostName.endsWith(` (${region})`)) return result.hostName;
+  return `${result.hostName} · ${region}`;
+}
+
+function sportingContext(result: FinishedResult): { label: string; value: string; detail?: string; copy: string; numeric?: boolean } | null {
   if (!result.madeCut) {
     if (!result.cutApplied || result.cutLineScore == null) return null;
     const outside = Math.max(0, result.playerScore - result.cutLineScore);
     const detail = `${outside} ${outside === 1 ? "shot" : "shots"} outside`;
-    return { label: "Cut line", value: formatScore(result.cutLineScore), detail,
+    return { label: "Cut line", value: formatScore(result.cutLineScore), detail, numeric: true,
       copy: `Cut line ${formatScore(result.cutLineScore)} · ${detail}` };
   }
   if (result.playoffOutcome === "WON") return { label: "Playoff", value: "Won", copy: "Won in a playoff" };
   if (result.playoffOutcome === "LOST") return { label: "Playoff", value: "Lost", copy: "Lost in a playoff" };
   if (result.won && result.winningMargin != null) {
     const shots = `${result.winningMargin} ${result.winningMargin === 1 ? "shot" : "shots"}`;
-    return { label: "Winning margin", value: String(result.winningMargin), detail: result.winningMargin === 1 ? "shot" : "shots", copy: `Won by ${shots}` };
+    return { label: "Winning margin", value: String(result.winningMargin), detail: result.winningMargin === 1 ? "shot" : "shots", copy: `Won by ${shots}`, numeric: true };
   }
   if (result.shotsBehindWinner != null) {
     const shots = `${result.shotsBehindWinner} ${result.shotsBehindWinner === 1 ? "shot" : "shots"}`;
-    return { label: "Behind winner", value: String(result.shotsBehindWinner), detail: `${result.shotsBehindWinner === 1 ? "shot" : "shots"} · ${result.winnerName}`,
+    return { label: "Behind winner", value: String(result.shotsBehindWinner), detail: `${result.shotsBehindWinner === 1 ? "shot" : "shots"} · ${result.winnerName}`, numeric: true,
       copy: `${shots} behind ${result.winnerName}` };
   }
   if (!result.won) return { label: "Champion", value: result.winnerName, copy: `Champion: ${result.winnerName}` };
@@ -142,6 +150,7 @@ export function EventComplete({ id, season, week, result }: { id: string; season
   const variant = result ? conclusionVariant(result) : "ordinary";
   const backdrop = roundReviewBackdrop(result?.courseType, result?.tournamentName, { season, round: result?.scheduledRounds ?? 1 });
   const context = result ? sportingContext(result) : null;
+  const venue = result ? conclusionVenue(result) : null;
   const prizeText = result ? new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(result.prize) : null;
 
   useEffect(() => {
@@ -183,23 +192,23 @@ export function EventComplete({ id, season, week, result }: { id: string; season
     </header>
     <div className={styles.layout}>
       <section className={styles.identity} aria-label="Tournament identity">
-        <div className={styles.identityEmblem}><TournamentEmblem catalogueId={result?.catalogueId} className={styles.emblem} sizes="(max-width: 700px) 112px, 220px" loading="eager" fallback={<Flag className={styles.emblemFallback} aria-hidden="true" />} /></div>
+        <div className={styles.identityEmblem}><TournamentEmblem catalogueId={result?.catalogueId} className={styles.emblem} sizes="(max-width: 700px) 112px, (max-width: 1050px) 200px, 14vw" loading="eager" fallback={<Flag className={styles.emblemFallback} aria-hidden="true" />} /></div>
         <div className={styles.identityText}>
           <span className={styles.kicker}>{result ? eventClassification(result) : "Event complete"}</span>
           <p className={styles.identityTitle}>{result?.tournamentName ?? "Tournament complete"}</p>
-          {result?.hostName || result?.location ? <p>{[result.hostName, result.hostRegion || result.location].filter(Boolean).join(" · ")}</p> : null}
+          {venue ? <p>{venue}</p> : null}
         </div>
       </section>
       <section className={styles.hero} aria-label="Your result">
-        {result?.won && variant !== "major" ? <div className={styles.victoryEmblem} aria-hidden="true"><TournamentEmblem catalogueId={result.catalogueId} className={styles.emblem} sizes="(max-width: 950px) 160px, 240px" loading="eager" fallback={<Flag className={styles.emblemFallback} aria-hidden="true" />} /></div> : null}
+        {result?.won && variant !== "major" ? <div className={styles.victoryEmblem} aria-hidden="true"><TournamentEmblem catalogueId={result.catalogueId} className={styles.emblem} sizes="(max-width: 950px) 160px, (max-width: 1050px) 240px, 17vw" loading="eager" fallback={<Flag className={styles.emblemFallback} aria-hidden="true" />} /></div> : null}
         <p className={styles.heroLabel}>{variant === "missed" ? "Tournament result" : variant === "ordinary" ? "Your finish" : "Your tournament"}</p>
         <h1>{result ? resultHeadline(result) : "Event complete"}</h1>
         {result ? <>
           <p className={styles.playerName}>{result.playerName}</p>
           <div className={styles.metricsDesktop} aria-label="Tournament result metrics">
-            <div className={styles.metric}><span>{result.madeCut ? "Final score" : "Score at elimination"}</span><strong>{formatScore(result.playerScore)}</strong></div>
-            {context ? <div className={styles.metric}><span>{context.label}</span><strong>{context.value}</strong>{context.detail ? <small>{context.detail}</small> : null}</div> : null}
-            <div className={`${styles.metric} ${styles.prizeMetric}`}><span>Tournament prize</span><strong>{prizeText}</strong><small>Credited after Finish Event</small></div>
+            <div className={styles.metric}><span>{result.madeCut ? "Final score" : "Score at elimination"}</span><strong className={styles.numericValue}>{formatScore(result.playerScore)}</strong></div>
+            {context ? <div className={styles.metric}><span>{context.label}</span><strong className={context.numeric ? styles.numericValue : undefined}>{context.value}</strong>{context.detail ? <small>{context.detail}</small> : null}</div> : null}
+            <div className={`${styles.metric} ${styles.prizeMetric}`}><span>Tournament prize</span><strong className={styles.numericValue}>{prizeText}</strong><small>Credited after Finish Event</small></div>
           </div>
           <div className={styles.metricsMobile}>
             <div className={styles.scoreLine}><strong>{formatScore(result.playerScore)}</strong><span>{result.madeCut ? "Final score" : "Score at elimination"}</span></div>
@@ -220,7 +229,7 @@ export function EventComplete({ id, season, week, result }: { id: string; season
       </> : null}
       <footer className={styles.footer}>
         {finishError ? <p role="alert" className={styles.finishError}>{finishError}</p> : null}
-        {recovery.state ? <FinishEventRecoveryPanel recovery={recovery} onManualRetry={() => void onFinish()} /> : <Button size="lg" className={styles.finishButton} onClick={onFinish} disabled={finishing || completedUnsaved}>{finishing ? "Finishing…" : <>Finish event <ArrowRight size={18} aria-hidden="true" /></>}</Button>}
+        {recovery.state ? <FinishEventRecoveryPanel recovery={recovery} onManualRetry={() => void onFinish()} /> : <Button size="lg" className={styles.finishButton} onClick={onFinish} disabled={finishing || completedUnsaved}>{finishing ? "Finishing…" : <>Finish event <ArrowRight className={styles.finishArrow} aria-hidden="true" /></>}</Button>}
       </footer>
     </div>
   </main>;

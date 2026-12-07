@@ -257,6 +257,29 @@ it("renders a major champion with the authoritative prize and one milestone", ()
   expect(host.querySelector('[aria-label="Tournament result metrics"]')?.children).toHaveLength(3);
 });
 
+it("keeps a Development championship label and large sporting figures intact", () => {
+  state.result = { ...finishedResult(), tournamentName: "Development Tour Championship",
+    tourTier: "DEVELOPMENT", prestige: "TOUR_CHAMPIONSHIP", madeCut: true, won: true,
+    playerPosition: 1, playerScore: 121, prize: 1200000, winningMargin: 30,
+    winnerGolferId: "player", winnerName: "Sam Okoye", winnerScore: 121 };
+  render();
+  expect(host.querySelector('[aria-label="Tournament identity"]')?.textContent).toContain("Development Tour Championship");
+  expect(host.querySelector('[aria-label="Tournament identity"]')?.textContent).not.toContain("Pro Tour Championship");
+  const values = [...host.querySelectorAll('[aria-label="Tournament result metrics"] strong')];
+  expect(values.map((value) => value.textContent)).toEqual(["+121", "30", "$1,200,000"]);
+  expect(values.every((value) => value.className.includes("numericValue"))).toBe(true);
+});
+
+it("does not repeat a fixed venue's embedded region in the conclusion identity", () => {
+  state.result = { ...finishedResult(), tournamentName: "The Grandmaster Invitational",
+    hostName: "Stone Moor Country Club (Augusta area, Georgia)",
+    hostRegion: "Augusta area, Georgia", location: "Georgia, USA" };
+  render();
+  const identity = host.querySelector('[aria-label="Tournament identity"]')?.textContent ?? "";
+  expect(identity).toContain("Stone Moor Country Club (Augusta area, Georgia)");
+  expect(identity).not.toContain("· Augusta area, Georgia");
+});
+
 it("keeps an event with missing optional identity details readable and finishable", () => {
   state.result = { ...finishedResult(), catalogueId: null, hostName: null, hostRegion: null,
     tournamentName: "The Long Running Winter Invitational Championship at North Coast" };
