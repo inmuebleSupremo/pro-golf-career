@@ -116,8 +116,6 @@ public final class ShotResolver {
         // Playing through a recovering injury widens dispersion (spec: shot-resolution injury-impairment).
         // Physical — applied raw, NOT softened by mental support — and neutral at 0.
         double injurySigmaMult = 1.0 + state.injuryImpairment() * SimConstants.INJURY_SIGMA_WEIGHT;
-        // Wind uncertainty is distinct from its deterministic endpoint displacement below.
-        double crossMult = 1.0 + Math.abs(crossWind) * SimConstants.CROSSWIND_SIGMA_WEIGHT * (1.0 - windResist);
         double lieMult = 1.0 + (1.0 - env.lieQuality()) * SimConstants.LIE_SIGMA_WEIGHT;
 
         // Equipment: forgiveness tightens dispersion, power extends reach (spec: equipment-influence).
@@ -129,6 +127,17 @@ public final class ShotResolver {
         double maxReach = club.baseCarry() * (SimConstants.REACH_FLOOR + SimConstants.REACH_SPAN * distanceNorm)
                 * equipmentReach * profile.effectiveCarryCapMultiplier();
         double shotDistance = Math.min(decision.targetDistance(), maxReach);
+        // Wind has less time to act on a short ball flight. The smooth exposure approaches the established
+        // response at ordinary carry lengths, and applies to mean carry, signed drift, and crosswind spread.
+        double windExposure = -StrictMath.expm1(-shotDistance / SimConstants.WIND_SHORT_EXPOSURE_YARDS);
+        // A pitch is a touch shot at greenside carry. Its extra control fades smoothly toward the existing
+        // wedge profile as the requested carry grows; reach and permanent attribute mapping stay unchanged.
+        double pitchControl = decision.shotFamily() == ShotFamily.PITCH
+                ? 1.0 - SimConstants.PITCH_SHORT_CONTROL_GAIN
+                        * StrictMath.exp(-shotDistance / SimConstants.PITCH_SHORT_CONTROL_YARDS)
+                : 1.0;
+        double crossMult = 1.0 + Math.abs(crossWind) * SimConstants.CROSSWIND_SIGMA_WEIGHT
+                * (1.0 - windResist) * windExposure;
         // Per-club dispersion: the driver sprays wider off the tee, a wedge is a precision club.
         double baseLateral = SimConstants.LATERAL_DISPERSION_FRACTION * shotDistance * club.lateralDispersion()
                 + SimConstants.LATERAL_DISPERSION_FLOOR;
@@ -146,19 +155,19 @@ public final class ShotResolver {
                 * (1.0 - attr.norm(club.lateralAttribute()));
         double sigmaLateral = baseLateral / lateralFactor / managementFactor
                 * strategyMult * pressureMult * fatigueSigmaMult * injurySigmaMult * crossMult * lieMult * equipmentDispersion
-                * profile.lateralDispersionMultiplier() * shapeExecution;
+                * profile.lateralDispersionMultiplier() * pitchControl * shapeExecution;
         // Feel (equipment) tightens distance dispersion — better proximity/touch (spec: equipment-influence);
         // neutral at 0.
         double sigmaDistance = baseDistanceDispersion / distanceFactor / managementFactor
                 * strategyMult * pressureMult * fatigueSigmaMult * injurySigmaMult * lieMult * equipmentDispersion
-                * (1.0 - state.equipmentFeel()) * profile.distanceDispersionMultiplier();
+                * (1.0 - state.equipmentFeel()) * profile.distanceDispersionMultiplier() * pitchControl;
 
         // Mean carry: bounded by reachable distance; reduced by headwind and fatigue; aided by distance skill.
         double meanCarry = shotDistance;
         if (headWind > 0) {
-            meanCarry -= headWind * (1.0 - windResist) * SimConstants.HEADWIND_MEAN_WEIGHT;
+            meanCarry -= headWind * (1.0 - windResist) * SimConstants.HEADWIND_MEAN_WEIGHT * windExposure;
         } else {
-            meanCarry += -headWind * SimConstants.TAILWIND_MEAN_WEIGHT;
+            meanCarry += -headWind * SimConstants.TAILWIND_MEAN_WEIGHT * windExposure;
         }
         meanCarry *= (1.0 - effectiveFatigue * SimConstants.FATIGUE_MEAN_WEIGHT);
         // A recovering injury also shortens carry (physical, not softened by mental support); neutral at 0.
@@ -189,7 +198,7 @@ public final class ShotResolver {
         double gDistance = rng.nextGaussian();
 
         // Deterministic wind drift is applied once, separately from wind uncertainty and ordinary execution error.
-        double windDrift = crossWind * (1.0 - windResist) * SimConstants.CROSSWIND_DRIFT_WEIGHT;
+        double windDrift = crossWind * (1.0 - windResist) * SimConstants.CROSSWIND_DRIFT_WEIGHT * windExposure;
         double lateral = decision.targetLateral() + windDrift + gLateral * sigmaLateral * errorMultiplier;
         double carry = meanCarry + meanAdjustment + gDistance * sigmaDistance * errorMultiplier;
 
@@ -416,7 +425,7 @@ public final class ShotResolver {
         double spin = clubInterpolation(base, 9000, 6200, 2500)
                 * StrictMath.sqrt(carryYards / (base * 0.91));
         if (family == ShotFamily.CONTROLLED) spin *= 0.90;
-        if (family == ShotFamily.PITCH) spin *= 0.80;
+        if (family == ShotFamily.PITCH) spin *= 1.05;
         spin *= 0.75 + 0.25 * environment.lieQuality();
         spin *= switch (lie) {
             case PRIMARY_ROUGH, FIRST_CUT -> 0.85;

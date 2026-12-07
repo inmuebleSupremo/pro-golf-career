@@ -72,6 +72,15 @@ public final class SimConstants {
     public static final double CROSSWIND_SIGMA_WEIGHT = 0.15;
     /** Deterministic lateral wind displacement, intentionally lower than the uncertainty calibration. */
     public static final double CROSSWIND_DRIFT_WEIGHT = 0.35;
+    /**
+     * Carry scale for short-shot wind exposure. A 15-yard carry receives 1-e^-1 of the established
+     * wind response; 5 yards receives ~28%, 30 yards ~86%, and 90 yards >99%. This keeps the existing
+     * long-shot calibration while avoiding an almost fixed yard offset on a greenside strike.
+     */
+    public static final double WIND_SHORT_EXPOSURE_YARDS = 15.0;
+    /** Extra pitch contact control is strongest on a greenside carry and fades through its upper reach. */
+    public static final double PITCH_SHORT_CONTROL_GAIN = 0.42;
+    public static final double PITCH_SHORT_CONTROL_YARDS = 20.0;
     /** Small skill-scaled execution cost for working the ball; no fixed carry penalty or new progression stat. */
     public static final double SHAPE_EXECUTION_SIGMA_WEIGHT = 0.22;
     /** Peak curve as a fraction of carry; it is zero at launch and authoritative first contact. */
