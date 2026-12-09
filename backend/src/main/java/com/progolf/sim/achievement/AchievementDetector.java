@@ -44,7 +44,7 @@ public final class AchievementDetector {
         }
 
         // Ace: the tee shot was the only stroke and it holed out.
-        if (shots.size() == 1 && holed(shots.get(0))) {
+        if (shots.size() == 1 && shots.get(0).holed()) {
             out.add(Achievement.ACE_IN_THE_HOLE);
         }
         // Albatross / double eagle: three under par on the hole.
@@ -59,7 +59,7 @@ public final class AchievementDetector {
         // (the previous shot's finishing surface — a non-hazard surface, so this is exact).
         for (int k = 1; k < shots.size(); k++) {
             ShotOutcome holingShot = shots.get(k);
-            if (!holed(holingShot)) {
+            if (!holingShot.holed()) {
                 continue;
             }
             ShotOutcome previous = shots.get(k - 1);
@@ -103,11 +103,6 @@ public final class AchievementDetector {
                 out.add(Achievement.SUNDAY_CHARGE);
             }
         }
-    }
-
-    /** Whether a shot holed out (finished in the cup, not via a penalty hazard). */
-    private static boolean holed(ShotOutcome shot) {
-        return !shot.hazardEntered() && shot.distanceRemaining() <= SimConstants.HOLED_THRESHOLD;
     }
 
     private static boolean bogeyFree(List<PlayedHole> holes) {
