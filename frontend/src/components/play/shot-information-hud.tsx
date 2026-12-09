@@ -2,11 +2,12 @@ import { canonicalRenderModel, type CanonicalPlayingGeometry } from "@/lib/play/
 import { formatShotDistance } from "@/lib/play/distance";
 import { humanize } from "@/lib/play/options";
 import type { Situation } from "@/components/play/play-shared";
+import { nextSportingStroke } from "@/lib/play/out-of-bounds-presentation";
 import { WindDisplay, type EffectiveWindDisplay } from "@/components/play/wind-display";
 
 import styles from "./shot-information-hud.module.css";
 
-type ShotContext = Pick<Situation, "holeNumber" | "par" | "shotNumber" | "distanceToPin" | "lie">;
+type ShotContext = Pick<Situation, "holeNumber" | "par" | "strokesThisHole" | "distanceToPin" | "lie">;
 
 /** One backend-authored shot readout shared by the full-hole, short-game and putting cameras. */
 export function ShotInformationHud({ situation, wind, geometry }: {
@@ -16,6 +17,7 @@ export function ShotInformationHud({ situation, wind, geometry }: {
 }) {
   const distance = formatShotDistance(situation.distanceToPin, situation.lie === "GREEN");
   const lie = humanize(situation.lie);
+  const stroke = nextSportingStroke(situation);
   const windUnit = wind.unit === "EFFECTIVE_YARDS" ? "effective yd" : wind.unit;
   const model = canonicalRenderModel(geometry);
 
@@ -27,11 +29,11 @@ export function ShotInformationHud({ situation, wind, geometry }: {
         <span className={styles.par}>Par {situation.par}</span>
       </div>
       <p className={styles.desktopShot}>
-        Shot {situation.shotNumber} <span aria-hidden="true">·</span>{" "}
+        Stroke {stroke} <span aria-hidden="true">·</span>{" "}
         <strong>{distance}</strong> to pin <span aria-hidden="true">·</span> {lie}
       </p>
       <p className={styles.mobileShot}>
-        <span>Shot {situation.shotNumber} <span aria-hidden="true">·</span> {lie}</span>
+        <span>Stroke {stroke} <span aria-hidden="true">·</span> {lie}</span>
         <span><strong>{distance}</strong> to pin</span>
       </p>
     </div>

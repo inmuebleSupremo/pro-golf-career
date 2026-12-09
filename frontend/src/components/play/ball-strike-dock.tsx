@@ -5,7 +5,8 @@ import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
-import { OutcomeNote, type Outcome, type ShotSelection, type Situation } from "@/components/play/play-shared";
+import { OobDockStatus, OutcomeNote, type Outcome, type ShotSelection, type Situation } from "@/components/play/play-shared";
+import { isOutOfBoundsOutcome } from "@/lib/play/out-of-bounds-presentation";
 import { buildBallStrikeIntent } from "@/lib/play/intent";
 import { expectedRangeReach, formatShotDistance, shotDistanceReadout, type ExpectedRangeReach } from "@/lib/play/distance";
 import type { Point } from "@/lib/play/hole-geometry";
@@ -111,11 +112,12 @@ export function BallStrikeDock({ situation, origin, aimPoint, onAimPoint, select
                   disabled={locked || !!onNextBall} onChange={(event) => onAimPoint({ ...aimPoint, y: Number(event.target.value) })} className="w-24" />
               </DockField>
             </div> : null}
-            {lastOutcome ? <div className="border-border border-t pt-3"><p className="text-subtle-foreground mb-2 text-xs">Previous shot</p><OutcomeNote outcome={lastOutcome} /></div> : null}
+            {lastOutcome ? <div className="border-border border-t pt-3"><p className="text-subtle-foreground mb-2 text-xs">Previous shot</p><OutcomeNote outcome={lastOutcome} situation={situation} /></div> : null}
           </div>
         </details>
       </div>
-      <p className="text-subtle-foreground min-h-4 min-w-0 truncate text-xs" title={displayStatus}>{displayStatus}</p>
+      {isOutOfBoundsOutcome(lastOutcome) ? <OobDockStatus outcome={lastOutcome} />
+        : <p className="text-subtle-foreground min-h-4 min-w-0 truncate text-xs" title={displayStatus}>{displayStatus}</p>}
       {directAim ? <p className="text-muted-foreground text-xs" aria-live="polite">{selectedClub?.label} · {humanize(technique)} · Approx. maximum carry: <strong className="text-foreground font-mono font-semibold tabular-nums">{selectedReach == null ? "—" : formatShotDistance(selectedReach)}</strong></p> : null}
       {review}
       <div className={cn("grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-end gap-2 md:flex",

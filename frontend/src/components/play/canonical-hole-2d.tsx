@@ -24,6 +24,7 @@ import { premiumDistantTrees, premiumSceneryWidth, premiumSurfacePrecedence, pre
 import { hasPrincipledGeometryProvenance, isParklandFamily, isWoodlandVariation } from "@/lib/play/play-presentation";
 import { scenicFrame } from "@/lib/play/stage-viewport";
 import { inPropertyClearing, isPremiumAimCoordinate, isPropertyPathCoordinate, premiumPropertyPlan } from "@/lib/play/premium-parkland-property";
+import { CourseLimitsOverlay, PreviousOobMarker } from "@/components/play/sporting-boundary";
 
 const W = 220;
 const H = 440;
@@ -85,7 +86,8 @@ const fills = (surface: string, kit: (typeof BIOME_KITS)[keyof typeof BIOME_KITS
 
 /** Canonical renderer: terrain and every visible shot point come from backend yard-space facts. */
 export function CanonicalHole2d({ hole, ball, className, aimPoint, onAimPoint, presentation = "polished", previewAspect,
-  unlitAudit = false, stageViewport, onPlaybackComplete, showAimMarker = true, showWind = true }: Hole2dProps) {
+  unlitAudit = false, stageViewport, onPlaybackComplete, showAimMarker = true, showWind = true,
+  previousOobContact, showCourseLimits = false }: Hole2dProps) {
   const geometry = hole.geometry!;
   const kit = BIOME_KITS[resolveBiome(hole.courseType)];
   const premiumParkland = isParklandFamily(hole)
@@ -385,6 +387,9 @@ export function CanonicalHole2d({ hole, ball, className, aimPoint, onAimPoint, p
     {polishedParkland ? <ParklandCanopies artId={artId} model={model} treeCanopies={treeCanopies} /> : null}
     {!premiumParkland && !premiumLinks && !premiumHeathland && !premiumDesert ? <path d={model.playableBoundaryPath} fill="none" stroke={polishedLinks ? LINKS_MATERIAL.duneContour : "rgba(255,255,255,.28)"}
       strokeWidth={polishedLinks ? ".8" : "1"} opacity={polishedLinks ? ".7" : undefined} pointerEvents="none" /> : null}
+    {showCourseLimits ? <CourseLimitsOverlay boundary={geometry.playableBoundary} project={model.project}
+      view={{ x: fullStage || premiumParkland ? visibleX : 0, y: 0,
+        width: fullStage || premiumParkland ? visibleWidth : W, height: viewHeight }} /> : null}
     <rect x={tee.x - 7} y={tee.y - 3} width="14" height="6" rx="2" fill={kit.tee}
       stroke={polishedParkland || premiumParkland ? PARKLAND_MATERIAL.markerOutline : undefined} strokeWidth={polishedParkland || premiumParkland ? ".7" : undefined} />
     <circle cx={cup.x} cy={cup.y} r="2" fill="#111" /><path d={`M${cup.x} ${cup.y} v-13 l7 2.5 -7 2.5z`} fill="#e23b3b" />
@@ -393,6 +398,9 @@ export function CanonicalHole2d({ hole, ball, className, aimPoint, onAimPoint, p
     {planningTarget ? <path d={`M${finalPoint.x} ${finalPoint.y} L${planningTarget.x} ${planningTarget.y}`}
       stroke="var(--accent)" strokeWidth="1" strokeDasharray="3 3" opacity=".8" pointerEvents="none" /> : null}
     {planningTarget ? <TargetMarker point={planningTarget} label="Selected target" outlined={polishedParkland || premiumParkland} /> : null}
+    <PreviousOobMarker contact={previousOobContact} project={model.project}
+      view={{ x: fullStage || premiumParkland ? visibleX : 0, y: 0,
+        width: fullStage || premiumParkland ? visibleWidth : W, height: viewHeight }} />
 
     {trace && contact ? <>
       {puttTracer && (polishedParkland || premiumParkland) ? <path d={puttTracer} stroke={PARKLAND_MATERIAL.traceShadow} strokeWidth="2.8" strokeDasharray="3 3" opacity=".5" /> : null}
