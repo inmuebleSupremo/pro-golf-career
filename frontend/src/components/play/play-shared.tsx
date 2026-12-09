@@ -1,5 +1,6 @@
 import { humanize } from "../../lib/play/options";
 import { formatShotDistance } from "../../lib/play/distance";
+import { isOutOfBoundsOutcome, nextSportingStroke, oobDockSummary } from "@/lib/play/out-of-bounds-presentation";
 
 /** Shared types, helpers, and presentational pieces used by both the play console and the end-of-event screen. */
 
@@ -188,9 +189,20 @@ export function Stat({ label, value }: { label: string; value: string }) {
   );
 }
 
-export function OutcomeNote({ outcome }: { outcome: Outcome }) {
+export function OutcomeNote({ outcome, situation }: { outcome: Outcome; situation?: Situation }) {
   const feedback = outcomeFeedback(outcome);
   const physicalPutt = outcome.physicalPutt != null;
+  if (isOutOfBoundsOutcome(outcome)) {
+    return <div className="grid min-w-0 grid-cols-1 gap-x-4 gap-y-2 text-sm min-[400px]:grid-cols-2">
+      <ResultValue label="Previous carry" value={formatShotDistance(outcome.carry)} />
+      <ResultValue label="Contact surface" value="Out of bounds" />
+      <ResultValue label="Penalty" value={`+${outcome.penaltyStrokes} ${outcome.penaltyStrokes === 1 ? "stroke" : "strokes"}`} />
+      <ResultValue label="Current lie" value={humanize(situation?.lie ?? outcome.settlement!.ball.lie)} />
+      <ResultValue label="Remaining to pin" value={formatShotDistance(situation?.distanceToPin ?? outcome.distanceRemaining)} />
+      {situation ? <ResultValue label="Next stroke" value={String(nextSportingStroke(situation))} /> : null}
+      <p className="text-subtle-foreground min-[400px]:col-span-2">Stroke and distance: replay from the previous ball position with one penalty stroke.</p>
+    </div>;
+  }
   return (
     <div className="grid min-w-0 grid-cols-1 gap-x-4 gap-y-2 text-sm min-[400px]:grid-cols-2">
       <ResultValue label={physicalPutt ? "Ball moved" : "Previous carry"} value={formatShotDistance(outcome.carry, physicalPutt)} />
@@ -204,6 +216,15 @@ export function OutcomeNote({ outcome }: { outcome: Outcome }) {
       ) : null}
     </div>
   );
+}
+
+export function OobDockStatus({ outcome }: { outcome: Outcome | null | undefined }) {
+  const summary = outcome && oobDockSummary(outcome);
+  if (!summary) return null;
+  return <div aria-live="polite" className="min-w-0 text-xs">
+    <p className="text-destructive font-medium">{summary.title}</p>
+    <p className="text-subtle-foreground">{summary.detail}</p>
+  </div>;
 }
 
 function ResultValue({ label, value }: { label: string; value: string }) {

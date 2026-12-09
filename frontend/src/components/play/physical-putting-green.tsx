@@ -11,6 +11,7 @@ import { usePhysicalPuttPlayback } from "./use-physical-putt-playback";
 import { aroundGreenProjector } from "@/lib/play/around-green";
 import { ShotMotionOverlay } from "./shot-motion-overlay";
 import { pointerWorldTarget } from "@/lib/play/canonical-geometry";
+import { PreviousOobMarker } from "./sporting-boundary";
 
 /** World-space putting SVG: terrain and slope data come from the authoritative hole. */
 export function PhysicalPuttingGreen({
@@ -28,6 +29,7 @@ export function PhysicalPuttingGreen({
   onAimPoint,
   showAimMarker = true,
   onTracePlaybackComplete,
+  previousOobContact,
 }: {
   hole: HoleGeom;
   ball: ResolvedShot | null;
@@ -43,6 +45,7 @@ export function PhysicalPuttingGreen({
   onAimPoint?: (point: Point) => void;
   showAimMarker?: boolean;
   onTracePlaybackComplete?: () => void;
+  previousOobContact?: Point | null;
 }) {
   const svgRef = useRef<SVGSVGElement>(null);
   const [measuredAspect, setMeasuredAspect] = useState<number | null>(null);
@@ -149,6 +152,7 @@ export function PhysicalPuttingGreen({
       <path d={`M${projector.project(aimPoint).x - 9} ${projector.project(aimPoint).y}h18M${projector.project(aimPoint).x} ${projector.project(aimPoint).y - 9}v18`}
         stroke="var(--accent)" strokeWidth="1" />
     </g> : null}
+    <PreviousOobMarker contact={previousOobContact} project={projector.project} view={scene} />
     {cupLocatorRadius ? <g aria-label="Cup location aid, not to scale" pointerEvents="none">
       <circle cx={cup.x} cy={cup.y} r={cupLocatorRadius} fill="none" stroke={premiumFamily ? "#f3eee1" : "var(--gold)"} strokeWidth="1.2" strokeDasharray="2 2" />
     </g> : null}

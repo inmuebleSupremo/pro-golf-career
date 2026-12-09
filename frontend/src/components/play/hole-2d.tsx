@@ -8,6 +8,8 @@ export interface Hole2dProps {
   readonly hole: HoleGeom;
   /** The last observable result, rendered only from its backend-authored trace. */
   readonly ball?: ResolvedShot | null;
+  readonly previousOobContact?: Point | null;
+  readonly showCourseLimits?: boolean;
   readonly className?: string;
   readonly aimPoint?: Point;
   readonly onAimPoint?: (point: Point) => void;

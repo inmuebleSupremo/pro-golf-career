@@ -31,6 +31,7 @@ export function StageHole({
   situation,
   pressure,
   playbackShot,
+  previousOobContact,
   phase,
   postHole,
   aimPoint,
@@ -39,6 +40,7 @@ export function StageHole({
   physicalAimDirection,
   onPhysicalAimDirection,
   showGreenReading,
+  showCourseLimits = false,
   fringePutting = false,
   onPhysicalPlaybackComplete,
   onTracePlaybackComplete,
@@ -51,6 +53,7 @@ export function StageHole({
   situation: Situation;
   pressure: number | null;
   playbackShot: ResolvedShot | null;
+  previousOobContact?: { x: number; y: number } | null;
   phase: SeqPhase;
   postHole: PostHoleSummary | null;
   aimPoint: { x: number; y: number };
@@ -59,6 +62,7 @@ export function StageHole({
   physicalAimDirection: { x: number; y: number };
   onPhysicalAimDirection: (direction: { x: number; y: number }) => void;
   showGreenReading: boolean;
+  showCourseLimits?: boolean;
   fringePutting?: boolean;
   onPhysicalPlaybackComplete: () => void;
   onTracePlaybackComplete?: () => void;
@@ -89,12 +93,15 @@ export function StageHole({
           className={cn("relative flex h-full w-full items-center justify-center", presentation === "premium" && "max-sm:overflow-hidden")}>
           {physicalPutting || aroundGreen ? (
             <PhysicalPuttingGreen hole={displayHole} ball={playbackShot} aimDirection={physicalAimDirection}
+              previousOobContact={previousOobContact}
               onAimDirection={onPhysicalAimDirection} showReading={showGreenReading}
               onPlaybackComplete={onPhysicalPlaybackComplete} presentation={aroundGreen ? "premium" : presentation} stageViewport={stageViewport}
               aroundGreen={aroundGreen} aimPoint={aimPoint} onAimPoint={onAimPoint} showAimMarker={showAimMarker}
               fringePutting={fringePutting}
               onTracePlaybackComplete={onTracePlaybackComplete} />
           ) : <Hole2d hole={displayHole} ball={playbackShot} className={cn("block max-h-full touch-manipulation", stageViewport ? "h-full w-full" : presentation === "premium" ? "h-full w-full max-sm:w-auto max-sm:max-w-none max-sm:shrink-0" : "w-auto", onAimPoint && "cursor-crosshair")}
+            previousOobContact={previousOobContact}
+            showCourseLimits={showCourseLimits}
             aimPoint={aimPoint} onAimPoint={onAimPoint} showAimMarker={showAimMarker}
             presentation={presentation} stageViewport={stageViewport} showWind={false}
             onPlaybackComplete={onTracePlaybackComplete} />}

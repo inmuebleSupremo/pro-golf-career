@@ -23,13 +23,15 @@ import { shotSubmissionFeedback } from "@/lib/play/shot-feedback";
 import { formatShotDistance } from "@/lib/play/distance";
 import { shotHudOverlapsCourseCentre, shotHudReservedTop, stackedShotHudPadding, type StageViewport } from "@/lib/play/stage-viewport";
 import { shotAimMarkerVisible, stagePlaybackState } from "@/lib/play/stage-playback-state";
-import { aroundGreenEligible } from "@/lib/play/around-green";
+import { aroundGreenEligible, selectPlayableView } from "@/lib/play/around-green";
 import { golfAudio } from "@/lib/play/golf-audio";
+import { isOutOfBoundsOutcome, previousOobContact } from "@/lib/play/out-of-bounds-presentation";
 import { ambienceFamily } from "@/lib/play/golf-audio-policy";
 import {
   formatScore,
   Leaderboard,
   OutcomeNote,
+  OobDockStatus,
   ROUNDS_PER_EVENT,
   Stat,
   scoreToneClass,
@@ -107,6 +109,20 @@ export function PlayMode({
   const setPhysicalAimDirection = (direction: { x: number; y: number }) =>
     setPhysicalAimState({ revision: situation.shotRevision, source: physicalAimSource, direction });
   const [showGreenReading, setShowGreenReading] = useState(false);
+  const [courseLimitsState, setCourseLimitsState] = useState({ holeNumber: situation.holeNumber, active: false });
+  const [previousCourseLimitsAvailability, setPreviousCourseLimitsAvailability] = useState(() =>
+    !!hole?.geometry && selectPlayableView(hole, hole.ball?.lie ?? situation.lie).view === "full-hole");
+  const showCourseLimits = courseLimitsState.holeNumber === situation.holeNumber && courseLimitsState.active;
+  const dismissCourseLimits = () => setCourseLimitsState((current) => ({ ...current, active: false }));
+  const toggleCourseLimits = () => {
+    setShowGreenReading(false);
+    setCourseLimitsState((current) => ({ holeNumber: situation.holeNumber,
+      active: current.holeNumber === situation.holeNumber ? !current.active : true }));
+  };
+  const toggleGreenReading = () => {
+    dismissCourseLimits();
+    setShowGreenReading((current) => !current);
+  };
   const [fringePuttSelection, setFringePuttSelection] = useState<{ revision: string; selected: boolean } | null>(null);
   const [parklandPresentation, setParklandPresentation] = useState<PlayPresentation | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -196,6 +212,14 @@ export function PlayMode({
   const stageFringePutting = seq.displaySituation.lie === "FRINGE" && (seq.playbackShot?.physicalPutt != null
     || fringePuttSelection?.revision === seq.displaySituation.shotRevision && fringePuttSelection.selected);
   const fullBleed = selectedPresentation === "premium" && !!seq.displayHole && layoutOverride !== "stacked";
+  const courseLimitsAvailable = !!dockHole?.geometry
+    && selectPlayableView(dockHole, dockHole.ball?.lie ?? dockSituation.lie).view === "full-hole";
+  if (previousCourseLimitsAvailability !== courseLimitsAvailable) {
+    setPreviousCourseLimitsAvailability(courseLimitsAvailable);
+    if (!courseLimitsAvailable) {
+      setCourseLimitsState((current) => current.active ? { ...current, active: false } : current);
+    }
+  }
   const interactionLocked = seq.locked || nonPuttSubmitting;
   const exitBusy = interactionLocked || puttSubmitting || foreground.hasPendingForegroundOperation;
   const toggle = (t: DrawerTab) => setTab((prev) => (prev === t ? null : t));
@@ -226,6 +250,8 @@ export function PlayMode({
             situation={seq.displaySituation}
             pressure={pressure}
             playbackShot={seq.playbackShot}
+            previousOobContact={previousOobContact(seq.lastOutcome,
+              nonPuttSubmitting || puttSubmitting || foreground.hasPendingForegroundOperation || !!seq.playbackShot)}
             phase={seq.phase}
             postHole={seq.postHole}
             aimPoint={displayAimPoint}
@@ -235,6 +261,8 @@ export function PlayMode({
             onPhysicalAimDirection={setPhysicalAimDirection}
             fringePutting={stageFringePutting}
             showGreenReading={showGreenReading}
+            showCourseLimits={showCourseLimits && courseLimitsAvailable && !nonPuttSubmitting && !puttSubmitting
+              && !foreground.hasPendingForegroundOperation && !seq.playbackShot}
             onPhysicalPlaybackComplete={seq.onPhysicalPlaybackComplete}
             onTracePlaybackComplete={seq.onTracePlaybackComplete}
             presentation={selectedPresentation}
@@ -266,18 +294,22 @@ export function PlayMode({
         usedCourseAim={aimState.usedCourseAim}
         onShot={onShotResolved}
         onSimJump={() => { golfAudio.stopEffects(); seq.onSimJump(); }}
+        onSimStart={dismissCourseLimits}
         lastOutcome={seq.lastOutcome}
         locked={interactionLocked}
-        onNonPuttSubmissionStart={() => setNonPuttSubmitting(true)}
+        onNonPuttSubmissionStart={() => { dismissCourseLimits(); setNonPuttSubmitting(true); }}
         onNonPuttSubmissionEnd={() => setNonPuttSubmitting(false)}
-        onPuttSubmissionStart={() => setPuttSubmitting(true)}
+        onPuttSubmissionStart={() => { dismissCourseLimits(); setPuttSubmitting(true); }}
         onPuttSubmissionEnd={() => setPuttSubmitting(false)}
         physicalAimDirection={physicalAimDirection}
         aroundGreen={aroundGreenEligible(dockHole, dockHole?.ball?.lie ?? dockSituation.lie)}
         physicalFringeEligible={physicalFringeOptionAvailable(dockHole, dockSituation.lie, selectedPresentation)}
         onFringePuttSelection={(selected) => setFringePuttSelection({ revision: dockSituation.shotRevision, selected })}
         showGreenReading={showGreenReading}
-        onToggleGreenReading={() => setShowGreenReading((current) => !current)}
+        onToggleGreenReading={toggleGreenReading}
+        showCourseLimits={showCourseLimits && courseLimitsAvailable}
+        courseLimitsAvailable={courseLimitsAvailable}
+        onToggleCourseLimits={toggleCourseLimits}
         floating={fullBleed}
       /></div>
       <div className="pointer-events-none absolute inset-0 z-30" aria-hidden={!tab}>
@@ -400,6 +432,7 @@ function ActionDock({
   usedCourseAim,
   onShot,
   onSimJump,
+  onSimStart,
   lastOutcome,
   locked,
   onNonPuttSubmissionStart,
@@ -412,6 +445,9 @@ function ActionDock({
   onFringePuttSelection,
   showGreenReading,
   onToggleGreenReading,
+  showCourseLimits,
+  courseLimitsAvailable,
+  onToggleCourseLimits,
   floating,
 }: {
   id: string;
@@ -422,6 +458,7 @@ function ActionDock({
   usedCourseAim: boolean;
   onShot: (outcome: Outcome, shotContext?: { hole: HoleGeom | null; situation: Situation }) => void;
   onSimJump: () => void;
+  onSimStart: () => void;
   lastOutcome: Outcome | null;
   /** True through every transitional phase — the controls are disabled so the sequence can't be broken. */
   locked: boolean;
@@ -435,6 +472,9 @@ function ActionDock({
   onFringePuttSelection: (selected: boolean) => void;
   showGreenReading: boolean;
   onToggleGreenReading: () => void;
+  showCourseLimits: boolean;
+  courseLimitsAvailable: boolean;
+  onToggleCourseLimits: () => void;
   floating: boolean;
 }) {
   const play = usePlayShot(id);
@@ -512,9 +552,12 @@ function ActionDock({
       statusText={lastShotText}
       extraDetails={hole?.effectiveWind ? <Detail label="Wind speed" value={`${hole.effectiveWind.magnitude} ${hole.effectiveWind.unit}`} /> : null}
       auxiliary={<div className="flex items-center gap-2">
+        {courseLimitsAvailable ? <CourseLimitsButton active={showCourseLimits}
+          onToggle={onToggleCourseLimits} disabled={controlsDisabled} /> : null}
         {aroundGreen ? <ReadGreenButton active={showGreenReading} onToggle={onToggleGreenReading}
           disabled={controlsDisabled} aroundGreen /> : null}
-        <SimMenu id={id} onShot={onSimShot} onSimJump={onSimJump} onError={setFormError} disabled={controlsDisabled} />
+        <SimMenu id={id} onShot={onSimShot} onSimJump={onSimJump} onSimStart={onSimStart}
+          onError={setFormError} disabled={controlsDisabled} />
       </div>}
       review={aroundGreenSlopeReview(aroundGreen)}
       onSubmit={async (intent) => {
@@ -545,11 +588,12 @@ function ActionDock({
                 {physicalRoute ? <Detail label="Neutral pace" value={`${physicalDefaultPace.toFixed(1)} ft`} /> : null}
                 {hole?.effectiveWind ? <Detail label="Wind speed" value={`${hole.effectiveWind.magnitude} ${hole.effectiveWind.unit}`} /> : null}
               </div>
-              {lastOutcome ? <div className="border-border border-t pt-3"><p className="text-subtle-foreground mb-2 text-xs">Previous shot</p><OutcomeNote outcome={lastOutcome} /></div> : null}
+              {lastOutcome ? <div className="border-border border-t pt-3"><p className="text-subtle-foreground mb-2 text-xs">Previous shot</p><OutcomeNote outcome={lastOutcome} situation={situation} /></div> : null}
             </div>
           </details>
         </div>
-        <p className="text-subtle-foreground min-h-4 min-w-0 truncate text-xs" title={lastShotText}>{lastShotText}</p>
+        {isOutOfBoundsOutcome(lastOutcome) ? <OobDockStatus outcome={lastOutcome} />
+          : <p className="text-subtle-foreground min-h-4 min-w-0 truncate text-xs" title={lastShotText}>{lastShotText}</p>}
         {physicalRoute ? <div className="grid min-w-0 gap-2 lg:grid-cols-[minmax(7rem,1fr)_minmax(12rem,2fr)_auto] lg:items-end">
           {physicalFringe ? <ShotTechniqueControl technique={technique} techniques={techniques}
             onTechnique={(value) => updateSelection({ technique: value })} disabled={controlsDisabled} />
@@ -566,7 +610,8 @@ function ActionDock({
           </DockField>
           <div className="flex flex-wrap items-center gap-2">
             <ReadGreenButton active={showGreenReading} onToggle={onToggleGreenReading} disabled={controlsDisabled} />
-            <SimMenu id={id} onShot={onSimShot} onSimJump={onSimJump} onError={setFormError} disabled={controlsDisabled} />
+            <SimMenu id={id} onShot={onSimShot} onSimJump={onSimJump} onSimStart={onSimStart}
+              onError={setFormError} disabled={controlsDisabled} />
             <Button size="lg" onClick={onPlay} disabled={play.isPending || putt.isPending || physicalPutt.isPending || controlsDisabled}>
               {physicalPutt.isPending ? "Playing…" : "Roll putt"}
             </Button>
@@ -574,7 +619,12 @@ function ActionDock({
         </div> : puttRoute ? <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-end gap-2 sm:grid-cols-[minmax(0,1fr)_auto_auto]">
           {situation.lie === "FRINGE" ? <ShotTechniqueControl technique={technique} techniques={techniques}
             onTechnique={(value) => updateSelection({ technique: value })} disabled={controlsDisabled} /> : <span className="text-muted-foreground text-xs">Putting from the green</span>}
-          <div className="col-start-2 row-start-2 sm:row-start-1"><SimMenu id={id} onShot={onSimShot} onSimJump={onSimJump} onError={setFormError} disabled={controlsDisabled} /></div>
+          <div className="col-start-2 row-start-2 flex flex-wrap items-center gap-2 sm:row-start-1">
+            {courseLimitsAvailable ? <CourseLimitsButton active={showCourseLimits}
+              onToggle={onToggleCourseLimits} disabled={controlsDisabled} /> : null}
+            <SimMenu id={id} onShot={onSimShot} onSimJump={onSimJump} onSimStart={onSimStart}
+              onError={setFormError} disabled={controlsDisabled} />
+          </div>
           <Button className="col-start-2 row-start-1 sm:col-start-3" size="lg" onClick={onPlay} disabled={putt.isPending || controlsDisabled}>{putt.isPending ? "Playing…" : "Putt"}</Button>
         </div> : null}
       </div>
@@ -600,16 +650,28 @@ export function ReadGreenButton({ active, onToggle, disabled, aroundGreen = fals
   </Button>;
 }
 
+export function CourseLimitsButton({ active, onToggle, disabled }: {
+  active: boolean; onToggle: () => void; disabled: boolean;
+}) {
+  return <Button variant="secondary" size="sm" onClick={onToggle} disabled={disabled}
+    aria-pressed={active} className={cn("text-xs", active && "border-info bg-info/10 text-info")}>
+    {active ? <EyeOff className="size-4" aria-hidden="true" /> : <Eye className="size-4" aria-hidden="true" />}
+    Course limits
+  </Button>;
+}
+
 function SimMenu({
   id,
   onShot,
   onSimJump,
+  onSimStart,
   onError,
   disabled,
 }: {
   id: string;
   onShot: (outcome: Outcome) => void;
   onSimJump: () => void;
+  onSimStart: () => void;
   onError: (message: string) => void;
   disabled?: boolean;
 }) {
@@ -627,6 +689,7 @@ function SimMenu({
     onSuccess: (result: T) => void,
   ) {
     onError("");
+    onSimStart();
     try {
       const result = await foreground.run({ label, presentation }, work);
       if (result !== undefined) onSuccess(result);

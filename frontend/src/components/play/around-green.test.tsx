@@ -107,7 +107,7 @@ describe("around the green in the existing tournament stage", () => {
       expect(markup).toContain("5.0 effective yd");
       expect(markup).toContain('aria-label="Shot and wind information"');
       expect(markup).toContain("border-border bg-background/80 rounded-xl border shadow-lg backdrop-blur-md");
-      expect(markup).toContain("Shot 3");
+      expect(markup).toContain("Stroke 3");
       expect(markup).toContain("to pin");
       expect(markup).toContain('style="top:82px"');
     }

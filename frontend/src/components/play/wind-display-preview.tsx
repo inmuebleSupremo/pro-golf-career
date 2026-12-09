@@ -32,7 +32,7 @@ export function WindDisplayPreview() {
           <h2 className="text-base font-bold">{fixture.name}</h2>
           <p className="text-muted-foreground mt-1 text-xs">{fixture.description}</p>
           <div className="mt-4"><ShotInformationHud
-            situation={{ holeNumber: 1, par: 4, shotNumber: 1, distanceToPin: 417, lie: "TEE_BOX" }}
+            situation={{ holeNumber: 1, par: 4, strokesThisHole: 0, distanceToPin: 417, lie: "TEE_BOX" }}
             wind={fixture.wind} geometry={previewGeometry} /></div>
         </article>)}
       </section>
