@@ -26,16 +26,16 @@ import com.progolf.sim.tournament.Tier;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-/** Bounded production-path check of the named Parkland and Links major venue recipes. */
+/** Bounded retained-legacy and new-preparation checks of the named Parkland and Links major venues. */
 class MajorStrategicGeometryRegressionTest {
     private static final long WORLD_SEED = 103L;
     private static final WorldConfig CONFIG = new WorldConfig(60, 30, 4, 24, 6, 4, 1);
 
     @Test
-    void namedMajorFirstAimsUseEffectiveTerrainAndFourIllustrativeRoundsRemainPlayable() {
+    void retainedLegacyMajorFirstAimsUseEffectiveTerrainAndFourIllustrativeRoundsRemainPlayable() {
         World world = World.create(WORLD_SEED, CONFIG);
         World restored = World.restore(WORLD_SEED, CONFIG, world.snapshot());
-        CourseSetup major = SetupDifficulty.forEvent(Tier.ELITE, EventPrestige.MAJOR);
+        CourseSetup major = SetupDifficulty.legacyForEvent(Tier.ELITE, EventPrestige.MAJOR);
         assertThat(major.widthScale()).isBetween(0.470, 0.472);
         for (String id : List.of("pro-grandmaster", "pro-seaside-open")) {
             ScheduledTournament event = world.currentSchedule().stream()
@@ -97,6 +97,32 @@ class MajorStrategicGeometryRegressionTest {
             assertThat(basePrimaryNonordinary).isPositive();
             assertThat(correctedPrimaryOrdinary).isPositive();
             assertThat(publishedPrimary).isPositive();
+        }
+    }
+
+    @Test
+    void newMajorUsesBaseTerrainAndIdentityStrategicCoordinatesAtBothNamedVenues() {
+        World world = World.create(WORLD_SEED, CONFIG);
+        CourseSetup major = SetupDifficulty.forEvent(Tier.ELITE, EventPrestige.MAJOR);
+        assertThat(major.widthScale()).isEqualTo(1.0);
+        assertThat(major.windScale()).isEqualTo(1.0);
+        for (String id : List.of("pro-grandmaster", "pro-seaside-open")) {
+            ScheduledTournament event = world.currentSchedule().stream()
+                    .filter(item -> id.equals(item.catalogueId())).findFirst().orElseThrow();
+            Course course = world.courseFor(event.courseIndex());
+            for (GeneratedHole hole : course.holes()) {
+                HoleModel model = hole.forRound(1, major, event.pinPlacementVersion(), event.puttingPolicy());
+                assertThat(model.geometry()).isSameAs(hole.geometry());
+                if (hole.par() <= 3) continue;
+                assertThat(model.effectiveArchitectureView().routePoints())
+                        .containsExactlyElementsOf(hole.architecturePlan().route().points());
+                BallState ball = new BallState(model.geometry().tee(), Surface.TEE_BOX);
+                BallStrikeIntent intent = (BallStrikeIntent) new StrategyPolicy(Strategy.BALANCED)
+                        .decideShotIntent(model, ball, model.startDistance(), Surface.TEE_BOX,
+                                Attributes.uniform(75), hole.par(), Environment.calm());
+                assertThat(model.geometry().surfaceAt(new Position2d(intent.aimPoint().x(), intent.aimPoint().y())))
+                        .isNotEqualTo(Surface.OUT_OF_BOUNDS);
+            }
         }
     }
 

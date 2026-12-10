@@ -1,65 +1,72 @@
 package com.progolf.sim.tournament;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.progolf.sim.course.CourseSetup;
+import com.progolf.sim.course.EnvironmentClassification;
+import com.progolf.sim.weather.PlayingConditions;
+import org.assertj.core.data.Offset;
 import org.junit.jupiter.api.Test;
 
-/** course-setup / event-prestige: setup difficulty rises with prestige and with tour-tier field strength. */
+/** New-event identity terrain and wind, with the exact retained pin and legacy formulas. */
 class SetupDifficultyTest {
 
-    /** A setup is "harder" when it tucks pins more (higher pinAggression) and plays tighter (lower widthScale). */
-    private static void assertHarder(CourseSetup harder, CourseSetup easier) {
-        assertThat(harder.pinAggression()).isGreaterThan(easier.pinAggression());
-        assertThat(harder.widthScale()).isLessThan(easier.widthScale());
-        assertThat(harder.windScale()).isGreaterThanOrEqualTo(easier.windScale());
-    }
-
     @Test
-    void prestigeRaisesDifficultyMonotonically() {
-        for (Tier tier : Tier.values()) {
-            CourseSetup regular = SetupDifficulty.forEvent(tier, EventPrestige.REGULAR);
-            CourseSetup signature = SetupDifficulty.forEvent(tier, EventPrestige.SIGNATURE);
-            CourseSetup major = SetupDifficulty.forEvent(tier, EventPrestige.MAJOR);
-            assertHarder(signature, regular);
-            assertHarder(major, signature);
+    void everySupportedCategoryKeepsItsPinFormulaAndUsesPermanentGeometryAndNaturalWind() {
+        for (Tier tier : Tier.values()) for (EventPrestige prestige : EventPrestige.values()) {
+            CourseSetup selected = SetupDifficulty.forEvent(tier, prestige);
+            CourseSetup legacy = SetupDifficulty.legacyForEvent(tier, prestige);
+            assertThat(selected.pinAggression()).isEqualTo(legacy.pinAggression());
+            assertThat(selected.widthScale()).isEqualTo(1.0);
+            assertThat(selected.windScale()).isEqualTo(1.0);
         }
     }
 
     @Test
-    void strongerTierGetsAHarderSetupAtTheSamePrestige() {
-        // A stronger-field tour is set up harder so it still scores near even par (field-strength normalization).
-        for (EventPrestige prestige : EventPrestige.values()) {
-            assertHarder(SetupDifficulty.forEvent(Tier.ELITE, prestige),
-                    SetupDifficulty.forEvent(Tier.PREMIER, prestige));
-            assertHarder(SetupDifficulty.forEvent(Tier.PREMIER, prestige),
-                    SetupDifficulty.forEvent(Tier.STANDARD, prestige));
-            assertHarder(SetupDifficulty.forEvent(Tier.STANDARD, prestige),
-                    SetupDifficulty.forEvent(Tier.DEVELOPMENT, prestige));
-        }
+    void configuredDevelopmentAndProPinOutputsRemainExact() {
+        assertPins(Tier.STANDARD, 1.697, 1.8905, 2.041, 2.213);
+        assertPins(Tier.ELITE, 2.041, 2.2345, 2.385, 2.557);
+    }
+
+    private static void assertPins(Tier tier, double regular, double signature, double championship, double major) {
+        assertThat(SetupDifficulty.forEvent(tier, EventPrestige.REGULAR).pinAggression())
+                .isCloseTo(regular, Offset.offset(1.0e-12));
+        assertThat(SetupDifficulty.forEvent(tier, EventPrestige.SIGNATURE).pinAggression())
+                .isCloseTo(signature, Offset.offset(1.0e-12));
+        assertThat(SetupDifficulty.forEvent(tier, EventPrestige.TOUR_CHAMPIONSHIP).pinAggression())
+                .isCloseTo(championship, Offset.offset(1.0e-12));
+        assertThat(SetupDifficulty.forEvent(tier, EventPrestige.MAJOR).pinAggression())
+                .isCloseTo(major, Offset.offset(1.0e-12));
     }
 
     @Test
-    void everyTourPlaysARealGolfCourseAndTheHardestMajorIsTighter() {
-        // No tour is set up so wide that the course stops asking questions of a golfer. The entry tour used
-        // to play at 1.45x width in pursuit of a "scores near even par" target, which removed the very
-        // difficulty that separates a good golfer from a poor one — and handed a strong golfer on a weak tour
-        // a -40 week. What separates the tours is the field, not the golf course.
-        for (Tier tier : Tier.values()) {
-            assertThat(SetupDifficulty.forEvent(tier, EventPrestige.REGULAR).widthScale())
-                    .as("%s regular width", tier)
-                    .isLessThanOrEqualTo(1.05);
-        }
-        assertThat(SetupDifficulty.forEvent(Tier.ELITE, EventPrestige.MAJOR).widthScale())
-                .isLessThan(1.0);
+    void legacyMajorRetainsOriginalLateralAndWindFactors() {
+        CourseSetup legacy = SetupDifficulty.legacyForEvent(Tier.ELITE, EventPrestige.MAJOR);
+        assertThat(legacy.widthScale()).isCloseTo(0.471, Offset.offset(1.0e-12));
+        assertThat(legacy.windScale()).isCloseTo(1.484, Offset.offset(1.0e-12));
+        assertThat(legacy.pinAggression())
+                .isEqualTo(SetupDifficulty.forEvent(Tier.ELITE, EventPrestige.MAJOR).pinAggression());
     }
 
     @Test
-    void theHardestEventStopsShortOfTheLeversLimit() {
-        // An Elite major is the hardest thing in the game. If it clamped, it would play identically to an
-        // Elite tour championship and to a Premier major, flattening the prestige ladder into a plateau.
-        var eliteMajor = SetupDifficulty.forEvent(Tier.ELITE, EventPrestige.MAJOR);
-        assertHarder(eliteMajor, SetupDifficulty.forEvent(Tier.ELITE, EventPrestige.TOUR_CHAMPIONSHIP));
-        assertHarder(eliteMajor, SetupDifficulty.forEvent(Tier.PREMIER, EventPrestige.MAJOR));
+    void preparationModeCannotClaimUncompressedTerrainWithOtherFactors() {
+        assertThatThrownBy(() -> new CoursePreparation(CoursePreparation.Mode.PERMANENT_UNCOMPRESSED,
+                new CourseSetup(2.557, 1.484, 1.0))).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new CoursePreparation(CoursePreparation.Mode.PERMANENT_UNCOMPRESSED,
+                new CourseSetup(2.557, 1.0, 0.471))).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void neutralEventWindStillRetainsWeatherAndVenueExposure() {
+        var weather = PlayingConditions.of(14.0, 90.0, 0.2, 20.0, 0.5);
+        var links = weather.environmentForHole(3, EnvironmentClassification.LINKS.exposure()
+                * SetupDifficulty.forEvent(Tier.ELITE, EventPrestige.MAJOR).windScale());
+        var parkland = weather.environmentForHole(3, EnvironmentClassification.PARKLAND.exposure()
+                * SetupDifficulty.forEvent(Tier.ELITE, EventPrestige.MAJOR).windScale());
+        assertThat(StrictMath.hypot(links.wind().x(), links.wind().y()))
+                .isGreaterThan(StrictMath.hypot(parkland.wind().x(), parkland.wind().y()));
+        assertThat(links.groundFirmness()).isEqualTo(weather.groundFirmness());
+        assertThat(parkland.groundFirmness()).isEqualTo(weather.groundFirmness());
     }
 }

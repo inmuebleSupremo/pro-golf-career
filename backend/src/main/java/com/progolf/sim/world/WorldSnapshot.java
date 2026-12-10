@@ -28,6 +28,7 @@ import com.progolf.sim.course.PinPlacementVersion;
 import com.progolf.sim.progression.CareerPreparation;
 import com.progolf.sim.play.PlayableEvent;
 import com.progolf.sim.tournament.Tournament;
+import com.progolf.sim.tournament.CoursePreparation;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -95,7 +96,8 @@ public record WorldSnapshot(
     /** Present only at a quiescent completed-round review; historical saves omit this field. */
     public record ReviewCheckpoint(long tournamentId, List<String> fieldGolferIds, int playerFieldIndex,
                                    List<Long> weekEventIds, int weekCursor, Set<String> committedThisWeek,
-                                   Tournament.ReviewSnapshot tournament, PlayableEvent.ReviewSnapshot playerEvent) {
+                                   Tournament.ReviewSnapshot tournament, PlayableEvent.ReviewSnapshot playerEvent,
+                                   CoursePreparation preparation) {
         public ReviewCheckpoint {
             fieldGolferIds = List.copyOf(fieldGolferIds);
             weekEventIds = List.copyOf(weekEventIds);

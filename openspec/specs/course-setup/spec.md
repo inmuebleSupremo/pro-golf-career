@@ -1,42 +1,64 @@
 # course-setup Specification
 
 ## Purpose
-An event's course setup difficulty (pin aggression, wind, effective width) is derived from its tour tier and event prestige, to normalize per-tier field scoring toward even par and scale marquee-event difficulty.
+Tournament preparation selects deterministic effective playing conditions while preserving permanent course architecture for new events and the original setup of an already-started legacy event. Tour tier and prestige retain their configured pin-aggression relationship without prescribing field scores.
 ## Requirements
 ### Requirement: Event Course Setup
 
-Every competitive event SHALL have a course setup that scales the difficulty of the course as it is played, expressed as at least three factors: **pin aggression** (how tucked laterally and how deep the flags are cut), **wind scale** (the severity of the event's wind/exposure), and **width scale** (the effective playing width of greens and fairways). A neutral setup (all factors at their identity value) SHALL reproduce the course's baseline difficulty and canonical geometry exactly. A more difficult setup SHALL tuck pins more aggressively, play windier, and narrow the effective greens and fairways; an easier setup SHALL do the reverse.
+Every competitive event SHALL select one deterministic course preparation when it begins and SHALL use that preparation through regulation rounds, cuts, playoffs and saved between-round reviews. Newly started tournaments in existing and new careers SHALL use their generated permanent course geometry without lateral compression: effective width scale SHALL equal `1.0`, and the active tee, route frame, fairway, green, hazards, rough, recovery territory and playable boundary SHALL have the same coordinates and polygons as the base course. No selective fairway mowing or replacement narrowing SHALL be applied by this policy. The event wind multiplier SHALL equal `1.0`; weather and venue exposure SHALL continue to affect play through their existing mechanisms. Configured pin aggression and deterministic pin placement SHALL remain in effect.
 
-For any active round or playoff, the setup-specific canonical geometry used to classify shot contact and settlement SHALL be the effective geometry of that hole. Any presentation or API projection of that playable hole SHALL use the same effective geometry, not its unscaled base geometry.
+A tournament already started under the retained legacy lateral preparation SHALL continue with its original exact setup until it completes. Its effective canonical geometry SHALL retain the existing width transform, with corresponding strategic coordinates, pins and projected terrain. For every active round or playoff under either mode, one setup-specific `HoleModel` geometry SHALL govern surface classification, shot contact and settlement, pin placement, strategy and gameplay presentation. A neutral setup SHALL retain the generated baseline behaviour. Tournament challenge SHALL not be defined by a required increase in field scoring average.
 
-#### Scenario: A harder setup raises scoring
+#### Scenario: New event preserves permanent terrain
 
-- **WHEN** the same field plays the same course under a harder setup versus a neutral one
-- **THEN** the field's scoring average SHALL be higher (more over par) under the harder setup
+- **WHEN** a newly started tournament binds a generated course under the new preparation
+- **THEN** its effective width and wind multipliers SHALL both be `1.0`
+- **AND THEN** its effective terrain polygons, playable boundary and base strategic coordinate frame SHALL equal the generated course's permanent values.
+
+#### Scenario: Started legacy event retains its setup
+
+- **WHEN** a tournament begun under legacy lateral preparation resumes after a review
+- **THEN** its remaining rounds and any playoff SHALL use the exact legacy factors and matching effective terrain selected for that tournament, rather than the new-event mapping.
 
 #### Scenario: Neutral setup is baseline
 
 - **WHEN** a hole is resolved under a neutral course setup
-- **THEN** the outcome and its canonical geometry SHALL match the course's baseline behaviour
+- **THEN** the outcome and its canonical geometry SHALL match the course's baseline behaviour.
 
 #### Scenario: Setup geometry is shared by resolution and presentation
 
-- **WHEN** a player event uses a non-neutral width setup
-- **THEN** a position's surface in the projected hole geometry SHALL equal the surface used by gameplay resolution for that position
+- **WHEN** a player event uses either the new uncompressed or retained legacy non-neutral setup
+- **THEN** a position's surface in the projected active hole geometry SHALL equal the surface used by gameplay classification and settlement.
 
 ### Requirement: Setup Derived From Tier and Prestige
 
-An event's course setup SHALL be derived deterministically from its tour tier and its event prestige. The **tour-tier** component SHALL normalize for field strength — a weaker-field tour SHALL receive an easier setup and a stronger-field tour a harder one — so that each tier's Regular events produce a field-scoring average near even par despite differing field skill. The **prestige** component SHALL add difficulty on top — Signature events harder than Regular, Majors hardest — so that marquee events play tougher regardless of tier.
+For a newly started tournament, the tier/prestige mapping SHALL retain the existing deterministic pin-aggression formula and outputs for every supported pair, while assigning width scale and event wind multiplier `1.0`. The configured Development and Pro category outputs, rounded to three decimal places, are:
 
-#### Scenario: Regular events across tiers normalize to even par
+| Category | Development pin aggression | Pro pin aggression |
+| --- | ---: | ---: |
+| Regular | 1.697 | 2.041 |
+| Signature | 1.891 | 2.235 |
+| Tour Championship | 2.041 | 2.385 |
+| Major | Not configured | 2.557 |
 
-- **WHEN** the Regular events of different tour tiers are each resolved with their own field
-- **THEN** every tier's Regular field-scoring average SHALL land near even par, rather than the weaker tours scoring far higher than the stronger ones
+The exact existing formula, including values with more than three decimal places, SHALL remain authoritative; the table SHALL NOT round implementation values. Prestige rewards and situational pressure remain governed by their own requirements. The setup policy SHALL NOT require tier-by-tier near-even field averages, narrower geometry, amplified wind or monotonic scoring averages as consequences of greater prestige. A retained legacy event SHALL use its frozen original mapping or explicitly recorded exact factors for continuation, not this new-event policy.
 
-#### Scenario: Prestige raises setup difficulty monotonically
+#### Scenario: Configured categories retain pin values
+
+- **WHEN** a newly started configured Development or Pro event selects preparation
+- **THEN** its pin aggression SHALL equal the prior formula's exact value for that tier and prestige
+- **AND THEN** its width and wind multipliers SHALL both equal `1.0`.
+
+#### Scenario: Unsupported category is not invented
+
+- **WHEN** the current catalogue contains no Development Major
+- **THEN** Package B SHALL NOT add one or change catalogue or calendar identity to fill the table.
+
+#### Scenario: Prestige does not dictate a score
 
 - **WHEN** events of the same tour tier but different prestige are compared
-- **THEN** the higher-prestige event SHALL have a harder course setup and a higher field-scoring average, with Majors the hardest
+- **THEN** the configured pin-aggression relationship MAY create more demanding valid pin choices
+- **AND THEN** neither a higher field-scoring average nor a narrower or windier permanent course SHALL be required.
 
 ### Requirement: Setup Applied Consistently Across Resolution Paths
 
@@ -49,18 +71,23 @@ The event's course setup SHALL be applied identically wherever the event is reso
 
 ### Requirement: Setup-Specific Pin Authority
 
-Course setup SHALL affect pin derivation and surface settlement through one identical effective canonical geometry. For a V5 pin, the width-scaled/otherwise setup-specific GREEN polygon used to validate the cup SHALL be the exact geometry returned by the active hole model for contact classification and presentation. Pin aggression may increase the frequency and degree of valid tucked locations, but SHALL never place a cup outside GREEN or inside the 2.0-yard excluded edge region.
+Course preparation SHALL affect pin derivation and surface settlement through one identical active canonical geometry. The existing deterministic pin draws and retained pin-placement policies SHALL remain. For a V5 pin, the GREEN polygon used to validate the cup SHALL be the exact polygon returned by the active hole model for contact classification and presentation: the permanent uncompressed polygon under new preparation, or the retained setup-specific polygon under legacy preparation. Pin aggression MAY increase the frequency and degree of valid tucked locations, but a V5 cup SHALL never be outside GREEN or inside the 2.0-yard excluded edge region. New preparation SHALL retain the configured pin-aggression values without retuning them.
 
-#### Scenario: Hard setup remains valid and challenging
+#### Scenario: Four-round new-event pins remain valid
 
-- **WHEN** an Elite Major or another harder supported setup derives V5 pins
-- **THEN** every cup SHALL satisfy the effective-GREEN invariants
-- **AND THEN** the setup SHALL retain more challenging valid pin placement than a regular/easier setup
+- **WHEN** each round's cup is derived for a newly prepared event on a supported generated course
+- **THEN** the deterministic draws and resolved cups SHALL repeat for the same course, event and round inputs
+- **AND THEN** each V5 cup SHALL satisfy the active uncompressed GREEN containment and 2.0-yard inset requirements.
+
+#### Scenario: Legacy pin policy continues
+
+- **WHEN** a started legacy event resumes with its retained setup and pin-placement policy
+- **THEN** its future cups SHALL derive from those original factors and the matching effective green, without reinterpreting earlier completed rounds.
 
 #### Scenario: Presentation and settlement share cup authority
 
-- **WHEN** a current playable hole is projected under a non-neutral setup
-- **THEN** its displayed cup and effective GREEN geometry SHALL be the same values used by authoritative shot settlement
+- **WHEN** a current playable hole is projected under either supported preparation mode
+- **THEN** its displayed cup and effective GREEN geometry SHALL be the same values used by authoritative shot settlement.
 
 ### Requirement: Effective strategic coordinates share setup-specific terrain authority
 
