@@ -9,16 +9,24 @@ import com.progolf.app.persistence.FilesystemSaveGameStore;
 import com.progolf.app.persistence.SaveConflictException;
 import com.progolf.app.persistence.SaveException;
 import com.progolf.app.persistence.SaveGame;
+import com.progolf.app.persistence.SaveEnvelope;
+import com.progolf.app.persistence.SaveCorruptedException;
 import com.progolf.sim.play.PlayableEvent;
 import com.progolf.sim.player.Archetype;
 import com.progolf.sim.player.Nationality;
 import com.progolf.sim.tournament.LeaderboardEntry;
+import com.progolf.sim.tournament.CoursePreparation;
 import com.progolf.sim.world.World;
 import com.progolf.sim.world.WorldConfig;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.util.HexFormat;
 import java.util.List;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -59,6 +67,24 @@ class WorldServiceRoundReviewCheckpointTest {
         return session.id();
     }
 
+    private void writeReviewEnvelope(SaveEnvelope original, int version,
+                                     java.util.function.Consumer<ObjectNode> change) throws Exception {
+        ObjectMapper json = new ObjectMapper();
+        ObjectNode payload = (ObjectNode) json.readTree(original.payload());
+        ObjectNode review = (ObjectNode) payload.path("snapshot").path("reviewCheckpoint");
+        change.accept(review);
+        String text = json.writeValueAsString(payload);
+        String checksum = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
+                .digest(text.getBytes(StandardCharsets.UTF_8)));
+        Files.writeString(directory.resolve(OWNER).resolve(SAVE + ".json"),
+                json.writeValueAsString(new SaveEnvelope(version, checksum, text)));
+    }
+
+    private SaveEnvelope reviewEnvelope() throws Exception {
+        return new ObjectMapper().readValue(Files.readString(directory.resolve(OWNER).resolve(SAVE + ".json")),
+                SaveEnvelope.class);
+    }
+
     @Test
     void explicitReviewSaveRestoresRoundEvidenceAndContinuesIdentically() throws IOException {
         WorldService service = service();
@@ -97,6 +123,10 @@ class WorldServiceRoundReviewCheckpointTest {
         assertThat(service.status(OWNER, id).lastConfirmedReviewRound()).isEqualTo(1);
         var stored = new FilesystemSaveGameStore(directory.toString()).load(OWNER, SAVE);
         assertThat(stored.snapshot().reviewCheckpoint()).isNotNull();
+        assertThat(stored.snapshot().reviewCheckpoint().preparation().mode())
+                .isEqualTo(CoursePreparation.Mode.PERMANENT_UNCOMPRESSED);
+        assertThat(stored.snapshot().reviewCheckpoint().preparation().setup().widthScale()).isEqualTo(1.0);
+        assertThat(stored.snapshot().reviewCheckpoint().preparation().setup().windScale()).isEqualTo(1.0);
         assertThat(stored.snapshot().reviewCheckpoint().playerEvent().playerRounds()).hasSize(1);
         long payloadBytes = savedBytes();
         assertThat(payloadBytes).isPositive().isLessThan(256L * 1024 * 1024);
@@ -112,6 +142,8 @@ class WorldServiceRoundReviewCheckpointTest {
                 .isEqualTo(stored.snapshot().reviewCheckpoint().playerEvent());
         assertThat(restored.world().snapshot().reviewCheckpoint().tournament())
                 .isEqualTo(stored.snapshot().reviewCheckpoint().tournament());
+        assertThat(restored.world().snapshot().reviewCheckpoint().preparation())
+                .isEqualTo(stored.snapshot().reviewCheckpoint().preparation());
 
         var identity = new PlayableEvent.ReviewIdentity(review.tournamentId(), review.completedRound());
         assertThat(restarted.beginNextRound(OWNER, restored.id(), identity))
@@ -167,6 +199,9 @@ class WorldServiceRoundReviewCheckpointTest {
         service.simRound(OWNER, id);
         assertThat(service.roundReview(OWNER, id).completedRound()).isEqualTo(3);
         service.saveCareer(OWNER, id);
+        assertThat(new FilesystemSaveGameStore(directory.toString()).load(OWNER, SAVE)
+                .snapshot().reviewCheckpoint().preparation().mode())
+                .isEqualTo(CoursePreparation.Mode.PERMANENT_UNCOMPRESSED);
         long roundThreeBytes = savedBytes();
         assertThat(roundThreeBytes).isLessThan(256L * 1024 * 1024);
         System.out.println("Review checkpoint fixture bytes: after R3=" + roundThreeBytes);
@@ -174,6 +209,79 @@ class WorldServiceRoundReviewCheckpointTest {
         String roundThreeId = roundThreeRestore.load(OWNER, SAVE).id();
         assertThat(roundThreeRestore.roundReview(OWNER, roundThreeId)).usingRecursiveComparison()
                 .ignoringFields("checkpointState").isEqualTo(service.roundReview(OWNER, id));
+    }
+
+    @Test
+    void descriptorFreeV6ReviewUsesFrozenLegacySetupAndRetainsItAfterV7Resave() throws Exception {
+        WorldService service = service();
+        String liveId = pendingReview(service);
+        service.saveCareer(OWNER, liveId);
+        SaveGame completed = new FilesystemSaveGameStore(directory.toString()).load(OWNER, SAVE);
+        writeReviewEnvelope(reviewEnvelope(), 6, review -> review.remove("preparation"));
+
+        WorldService restarted = service();
+        String restoredId = restarted.load(OWNER, SAVE).id();
+        var restored = restarted.get(OWNER, restoredId).world().snapshot().reviewCheckpoint();
+        assertThat(restored.preparation().mode()).isEqualTo(CoursePreparation.Mode.LEGACY_LATERAL);
+        assertThat(restored.preparation().setup().widthScale()).isNotEqualTo(1.0);
+        assertThat(restored.tournament()).isEqualTo(completed.snapshot().reviewCheckpoint().tournament());
+        assertThat(restored.playerEvent()).isEqualTo(completed.snapshot().reviewCheckpoint().playerEvent());
+
+        restarted.saveCareer(OWNER, restoredId);
+        assertThat(reviewEnvelope().formatVersion()).isEqualTo(7);
+        var savedLegacy = new FilesystemSaveGameStore(directory.toString()).load(OWNER, SAVE)
+                .snapshot().reviewCheckpoint().preparation();
+        assertThat(savedLegacy).isEqualTo(restored.preparation());
+        WorldService reloaded = service();
+        String reloadedId = reloaded.load(OWNER, SAVE).id();
+        assertThat(reloaded.get(OWNER, reloadedId).world().snapshot().reviewCheckpoint().preparation())
+                .isEqualTo(savedLegacy);
+
+        var firstReview = restarted.roundReview(OWNER, restoredId);
+        restarted.beginNextRound(OWNER, restoredId,
+                new PlayableEvent.ReviewIdentity(firstReview.tournamentId(), firstReview.completedRound()));
+        restarted.simRound(OWNER, restoredId);
+        assertThat(restarted.get(OWNER, restoredId).world().snapshot().reviewCheckpoint().preparation())
+                .isEqualTo(savedLegacy);
+        restarted.saveCareer(OWNER, restoredId);
+        assertThat(new FilesystemSaveGameStore(directory.toString()).load(OWNER, SAVE)
+                .snapshot().reviewCheckpoint().preparation()).isEqualTo(savedLegacy);
+
+        restarted.simEvent(OWNER, restoredId);
+        restarted.completeEvent(OWNER, restoredId);
+        assertThat(restarted.hasPendingEvent(OWNER, restoredId)).isFalse();
+        int weeks = 0;
+        while (!restarted.hasPendingEvent(OWNER, restoredId) && weeks++ < 40) {
+            restarted.advanceWeek(OWNER, restoredId);
+        }
+        assertThat(restarted.hasPendingEvent(OWNER, restoredId)).isTrue();
+        restarted.simRound(OWNER, restoredId);
+        assertThat(restarted.get(OWNER, restoredId).world().snapshot().reviewCheckpoint().preparation().mode())
+                .isEqualTo(CoursePreparation.Mode.PERMANENT_UNCOMPRESSED);
+    }
+
+    @Test
+    void v7RejectsMissingUnsupportedAndInconsistentReviewPreparation() throws Exception {
+        WorldService service = service();
+        String id = pendingReview(service);
+        service.saveCareer(OWNER, id);
+        SaveEnvelope original = reviewEnvelope();
+        FilesystemSaveGameStore store = new FilesystemSaveGameStore(directory.toString());
+
+        writeReviewEnvelope(original, 7, review -> review.remove("preparation"));
+        assertThatThrownBy(() -> store.load(OWNER, SAVE)).isInstanceOf(SaveCorruptedException.class);
+
+        writeReviewEnvelope(original, 7, review ->
+                ((ObjectNode) review.path("preparation")).put("mode", "UNSUPPORTED"));
+        assertThatThrownBy(() -> store.load(OWNER, SAVE)).isInstanceOf(SaveCorruptedException.class);
+
+        writeReviewEnvelope(original, 7, review ->
+                ((ObjectNode) review.path("preparation").path("setup")).put("windScale", 1.484));
+        assertThatThrownBy(() -> store.load(OWNER, SAVE)).isInstanceOf(SaveCorruptedException.class);
+
+        writeReviewEnvelope(original, 7, review ->
+                ((ObjectNode) review.path("preparation").path("setup")).put("pinAggression", 0.0));
+        assertThatThrownBy(() -> store.load(OWNER, SAVE)).isInstanceOf(SaveCorruptedException.class);
     }
 
     @Test

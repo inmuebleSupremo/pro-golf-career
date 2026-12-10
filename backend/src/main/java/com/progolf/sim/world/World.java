@@ -65,7 +65,6 @@ import com.progolf.sim.staff.StaffRole;
 import com.progolf.sim.staff.SupportTeam;
 import com.progolf.sim.course.Course;
 import com.progolf.sim.course.CourseIdentity;
-import com.progolf.sim.course.CourseSetup;
 import com.progolf.sim.course.CourseGenerator;
 import com.progolf.sim.course.PinPlacementVersion;
 import com.progolf.sim.course.CourseGenConstants;
@@ -112,7 +111,7 @@ import com.progolf.sim.tournament.EventPrestige;
 import com.progolf.sim.tournament.PrizeStructure;
 import com.progolf.sim.tournament.Tier;
 import com.progolf.sim.tournament.TournamentConstants;
-import com.progolf.sim.tournament.SetupDifficulty;
+import com.progolf.sim.tournament.CoursePreparation;
 import com.progolf.sim.tournament.Tournament;
 import com.progolf.sim.tournament.TournamentDefinition;
 import com.progolf.sim.tournament.TournamentFormat;
@@ -520,7 +519,8 @@ public final class World {
                     pendingEvent.built().playerFieldIndex(),
                     pendingEvent.weekEvents().stream().map(ScheduledTournament::tournamentId).toList(),
                     pendingEvent.cursor(), new LinkedHashSet<>(committedThisWeek),
-                    pendingEvent.built().tournament().reviewSnapshot(round), playable.reviewSnapshot());
+                    pendingEvent.built().tournament().reviewSnapshot(round), playable.reviewSnapshot(),
+                    pendingEvent.built().tournament().preparation());
         }
     }
 
@@ -549,7 +549,7 @@ public final class World {
         ScheduledTournament event = weekEvents.get(review.weekCursor());
         List<ProfessionalGolfer> field = review.fieldGolferIds().stream().map(golfers::get).toList();
         if (field.contains(null)) throw new IllegalArgumentException("missing saved review competitor");
-        BuiltEvent built = rebuildReviewEvent(event, field, review.playerFieldIndex());
+        BuiltEvent built = rebuildReviewEvent(event, field, review.playerFieldIndex(), review.preparation());
         int round = review.playerEvent().identity().completedRound();
         built.tournament().restoreReview(review.tournament(), round);
         PlayableEvent playable = PlayableEvent.restoreReview(built.tournament(), field.get(review.playerFieldIndex()),
@@ -560,7 +560,8 @@ public final class World {
     }
 
     /** Recreates pinned venue/format/weather and the confirmed field without entry or preparation side effects. */
-    private BuiltEvent rebuildReviewEvent(ScheduledTournament event, List<ProfessionalGolfer> field, int playerIndex) {
+    private BuiltEvent rebuildReviewEvent(ScheduledTournament event, List<ProfessionalGolfer> field, int playerIndex,
+                                         CoursePreparation savedPreparation) {
         int season = calendar.currentSeason();
         LocalDate date = calendar.dateFor(season, event.week());
         Course course = courseFor(event.courseIndex());
@@ -574,7 +575,9 @@ public final class World {
         double seasonPhase = weeksPerSeason > 1 ? (double) (event.week() - 1) / (weeksPerSeason - 1) : 0.0;
         TournamentWeather weather = weatherSystem.generate(season, event.tournamentId(), seasonPhase,
                 course.identity().classification(), format.rounds());
-        Tournament tournament = new Tournament(def, weather, SetupDifficulty.forEvent(tier, event.prestige()));
+        CoursePreparation preparation = savedPreparation == null
+                ? CoursePreparation.forLegacyReview(tier, event.prestige()) : savedPreparation;
+        Tournament tournament = new Tournament(def, weather, preparation);
         tournament.openRegistration();
         for (ProfessionalGolfer golfer : field) tournament.register(golfer);
         tournament.confirmField();
@@ -1324,10 +1327,8 @@ public final class World {
             }
         }
 
-        // The event's course setup scales difficulty by tour tier (normalizing field strength) and prestige
-        // (marquee events harder) — spec: course-setup. Applied by the tournament and the playable event alike.
-        CourseSetup setup = SetupDifficulty.forEvent(tier, def.prestige());
-        Tournament tournament = new Tournament(def, weather, setup);
+        // Select new preparation only when this event begins; future unresolved rounds share this choice.
+        Tournament tournament = new Tournament(def, weather, CoursePreparation.forNewEvent(tier, def.prestige()));
         tournament.openRegistration();
         for (ProfessionalGolfer g : field) {
             tournament.register(g);

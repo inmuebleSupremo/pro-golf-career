@@ -45,15 +45,15 @@ public class FilesystemSaveGameStore implements SaveGameStore {
     private static final Logger LOG = LoggerFactory.getLogger(FilesystemSaveGameStore.class);
 
     /**
-     * The current on-disk format version. V6 pins Pro catalogue, venue and annual-calendar provenance;
-     * older binaries must reject it rather than silently discarding that identity. V2 through V5 remain readable.
+     * V7 pins pending tournament preparation. Pre-Package-B V6 binaries reject it before reading the payload;
+     * V2 through V6 remain readable by this binary.
      *
      * <p>v2: every golfer carries a {@code potential} (spec: player-development). A v1 save has no ceiling
      * recorded for anyone, and one cannot be inferred after the fact — a golfer's talent is drawn at
      * generation, and their attributes today say nothing about how much headroom they were born with. Such a
      * save is rejected rather than loaded against a guessed ceiling.
      */
-    static final int FORMAT_VERSION = 6;
+    static final int FORMAT_VERSION = 7;
     /** The envelope stores the full snapshot as one string; 256 MiB allows roughly 11x the Season 5 payload. */
     static final int MAX_SAVE_STRING_LENGTH = 256 * 1024 * 1024;
     private static final int MIN_READABLE_FORMAT_VERSION = 2;
@@ -98,6 +98,10 @@ public class FilesystemSaveGameStore implements SaveGameStore {
     }
 
     private String write(String ownerId, String saveId, String expectedRevision, boolean conditional, SaveGame game) {
+        if (game.snapshot() != null && game.snapshot().reviewCheckpoint() != null
+                && game.snapshot().reviewCheckpoint().preparation() == null) {
+            throw new IllegalArgumentException("V7 review save requires selected tournament preparation");
+        }
         return withSlotLock(ownerId, saveId, target -> {
             if (conditional) {
                 boolean present = Files.isRegularFile(target);
@@ -180,7 +184,14 @@ public class FilesystemSaveGameStore implements SaveGameStore {
             throw new SaveCorruptedException(saveId);
         }
         try {
-            return new VersionedSave(mapper.readValue(envelope.payload(), SaveGame.class), sha256(bytes));
+            SaveGame game = mapper.readValue(envelope.payload(), SaveGame.class);
+            if (game.snapshot() != null && game.snapshot().reviewCheckpoint() != null) {
+                boolean hasPreparation = game.snapshot().reviewCheckpoint().preparation() != null;
+                if (hasPreparation != (envelope.formatVersion() == FORMAT_VERSION)) {
+                    throw new SaveCorruptedException(saveId, "invalid review preparation provenance");
+                }
+            }
+            return new VersionedSave(game, sha256(bytes));
         } catch (IOException e) {
             throw new SaveCorruptedException(saveId); // payload no longer deserializes to a SaveGame
         }

@@ -35,6 +35,7 @@ public final class Tournament {
     private final TournamentDefinition definition;
     private final TournamentWeather weather;
     private final CourseSetup setup;
+    private final CoursePreparation preparation;
     private final Map<HoleKey, HoleModel> holeModels = new ConcurrentHashMap<>();
     private final List<TournamentEntry> entries = new ArrayList<>();
     private final List<CompetitorStanding> standings = new ArrayList<>();
@@ -72,14 +73,24 @@ public final class Tournament {
      * tournament created without weather defaults to calm, and without a setup to the neutral setup.
      */
     public Tournament(TournamentDefinition definition, TournamentWeather weather, CourseSetup setup) {
+        this(definition, weather, new CoursePreparation(CoursePreparation.Mode.LEGACY_LATERAL, setup));
+    }
+
+    /** Uses one explicitly selected preparation for the whole event, including any playoff. */
+    public Tournament(TournamentDefinition definition, TournamentWeather weather, CoursePreparation preparation) {
         this.definition = Objects.requireNonNull(definition, "definition");
         this.weather = Objects.requireNonNull(weather, "weather");
-        this.setup = Objects.requireNonNull(setup, "setup");
+        this.preparation = Objects.requireNonNull(preparation, "preparation");
+        this.setup = preparation.setup();
     }
 
     /** The course setup this event plays under (spec: course-setup); neutral unless supplied. */
     public CourseSetup setup() {
         return setup;
+    }
+
+    public CoursePreparation preparation() {
+        return preparation;
     }
 
     public TournamentState state() {

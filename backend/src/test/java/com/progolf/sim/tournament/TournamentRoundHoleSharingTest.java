@@ -103,6 +103,30 @@ class TournamentRoundHoleSharingTest {
     }
 
     @Test
+    void selectedPreparationAppliesToRegulationAndPlayoffHoleModels() {
+        Course course = course(CourseGenConstants.V9_COASTAL_LINKS_GENERATOR_VERSION,
+                EnvironmentClassification.LINKS);
+        TournamentDefinition definition = new TournamentDefinition("Preparation Test", course, Tier.ELITE,
+                EventPrestige.MAJOR, new EntryRequirements(2, true), PrizeStructure.standard(),
+                TournamentFormat.standard(), LocalDate.of(2026, 6, 1), WORLD, 1, 7,
+                PinPlacementVersion.V5_EFFECTIVE_GREEN, PuttingPolicy.PHYSICAL_V1);
+        CoursePreparation prepared = CoursePreparation.forNewEvent(Tier.ELITE, EventPrestige.MAJOR);
+        Tournament newEvent = new Tournament(definition,
+                com.progolf.sim.weather.TournamentWeather.calm(), prepared);
+        assertThat(newEvent.preparation()).isEqualTo(prepared);
+        assertThat(newEvent.holeModel(7, 1).geometry()).isSameAs(course.holes().get(6).geometry());
+        assertThat(newEvent.holeModel(7, 91).geometry()).isSameAs(course.holes().get(6).geometry());
+
+        CoursePreparation legacy = CoursePreparation.forLegacyReview(Tier.ELITE, EventPrestige.MAJOR);
+        Tournament oldEvent = new Tournament(definition,
+                com.progolf.sim.weather.TournamentWeather.calm(), legacy);
+        assertThat(oldEvent.preparation()).isEqualTo(legacy);
+        assertThat(oldEvent.holeModel(7, 1).geometry()).isNotEqualTo(course.holes().get(6).geometry());
+        assertThat(oldEvent.holeModel(7, 91).geometry())
+                .isEqualTo(oldEvent.holeModel(7, 1).geometry());
+    }
+
+    @Test
     void concurrentRequestsReturnOneModelAndOneSurface() throws Exception {
         Tournament tournament = tournament(course(CourseGenConstants.V8_PRINCIPLED_ARCHITECTURE_GENERATOR_VERSION,
                 EnvironmentClassification.WOODLAND), PuttingPolicy.PHYSICAL_V1);
