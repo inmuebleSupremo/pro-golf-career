@@ -44,7 +44,8 @@ class WorldServiceRoundReviewCheckpointTest {
     }
 
     private String pendingReview(WorldService service) {
-        WorldSession session = service.create(OWNER, 11L, SMALL);
+        // This deterministic player survives the cut under the corrected strategic coordinates.
+        WorldSession session = service.create(OWNER, 12L, SMALL);
         service.createPlayer(OWNER, session.id(), "Review", "Golfer", Nationality.GBR, 19,
                 Archetype.POWER_HITTER);
         service.save(OWNER, session.id(), SAVE);

@@ -3,8 +3,7 @@ package com.progolf.sim.shot;
 import com.progolf.sim.core.Attributes;
 import com.progolf.sim.core.SeasonProfile;
 import com.progolf.sim.course.CourseGeometry;
-import com.progolf.sim.course.ArchitectureLandingZone;
-import com.progolf.sim.course.ArchitectureStrategyPlan;
+import com.progolf.sim.course.EffectiveArchitectureView;
 import com.progolf.sim.course.HoleSpatialPlan;
 import com.progolf.sim.course.LandingZone;
 import com.progolf.sim.course.LandingZoneRole;
@@ -37,9 +36,9 @@ public final class StrategicTargetPlanner {
         Objects.requireNonNull(lie, "lie");
         Objects.requireNonNull(attributes, "attributes");
         Objects.requireNonNull(environment, "environment");
-        ArchitectureStrategyPlan architecturePlan = hole.architectureStrategyPlan();
-        if (architecturePlan != null) {
-            return architectureOptions(architecturePlan, hole.geometry(), hole.cupPosition(), ball, remainingDistance,
+        EffectiveArchitectureView architectureView = hole.effectiveArchitectureView();
+        if (architectureView != null && !architectureView.landingOptions().isEmpty()) {
+            return architectureOptions(architectureView, hole.geometry(), hole.cupPosition(), ball, remainingDistance,
                     lie, attributes, environment);
         }
         HoleSpatialPlan plan = hole.strategicLandingPlan();
@@ -86,17 +85,17 @@ public final class StrategicTargetPlanner {
         }
     }
 
-    private static List<ShotGuidance.StrategicOption> architectureOptions(ArchitectureStrategyPlan plan,
+    private static List<ShotGuidance.StrategicOption> architectureOptions(EffectiveArchitectureView plan,
                                                                             CourseGeometry geometry, Position2d cup,
                                                                             BallState ball, double remainingDistance,
                                                                             Surface lie, Attributes attributes,
                                                                             Environment environment) {
         if (geometry == null || cup == null || !eligibleLie(lie) || remainingDistance <= 80.0) return List.of();
-        double progress = plan.route().projectDistance(ball.position());
+        double progress = plan.projectDistance(ball.position());
         Map<LandingZoneRole, Candidate> candidates = new EnumMap<>(LandingZoneRole.class);
-        for (ArchitectureLandingZone zone : plan.landingZones()) {
+        for (EffectiveArchitectureView.LandingOption zone : plan.landingOptions()) {
             if (zone.routeDistance() <= progress + FUTURE_ROUTE_BUFFER) continue;
-            Candidate candidate = candidateFor(zone.role(), zone.center(plan.route()), geometry, cup, ball.position(),
+            Candidate candidate = candidateFor(zone.role(), zone.center(), geometry, cup, ball.position(),
                     lie, attributes, environment);
             if (candidate != null) candidates.put(zone.role(), candidate);
         }

@@ -184,9 +184,8 @@ public record GeneratedHole(
                 hasWater, hasTrees, holeSeed));
     }
 
-    /** V3 progression target under the round's effective lateral setup; null keeps legacy green-centre behavior. */
+    /** Pre-architecture V3/V4 progression target; V5+ derives its effective view at RoundHole. */
     Position2d progressionTarget(Position2d ball, com.progolf.sim.shot.Strategy strategy, double widthScale) {
-        if (architecturePlan != null) return architecturePlan.progressionTarget(ball, strategy);
         if (spatialPlan == null) return null;
         return spatialPlan.withLateralScale(widthScale).progressionTarget(ball, strategy);
     }

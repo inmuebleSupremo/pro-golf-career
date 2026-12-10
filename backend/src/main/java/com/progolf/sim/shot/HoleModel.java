@@ -3,6 +3,7 @@ package com.progolf.sim.shot;
 import com.progolf.sim.spatial.ShotZoneProfile;
 import com.progolf.sim.course.CourseGeometry;
 import com.progolf.sim.course.ArchitectureStrategyPlan;
+import com.progolf.sim.course.EffectiveArchitectureView;
 import com.progolf.sim.course.HoleSpatialPlan;
 import com.progolf.sim.course.Position2d;
 import com.progolf.sim.course.GreenSurface;
@@ -63,8 +64,13 @@ public interface HoleModel {
         return null;
     }
 
-    /** Non-persistent V5 preview strategy derived from the exact selected architecture route. */
+    /** Base-course strategy provenance; playing consumers use {@link #effectiveArchitectureView()}. */
     default ArchitectureStrategyPlan architectureStrategyPlan() {
+        return null;
+    }
+
+    /** Setup-derived architecture coordinates for playing decisions; null on older or fixture holes. */
+    default EffectiveArchitectureView effectiveArchitectureView() {
         return null;
     }
 

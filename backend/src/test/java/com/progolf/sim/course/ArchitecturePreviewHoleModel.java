@@ -25,4 +25,7 @@ final class ArchitecturePreviewHoleModel implements HoleModel {
     }
     @Override public HoleSpatialPlan strategicLandingPlan() { return delegate.strategicLandingPlan(); }
     @Override public ArchitectureStrategyPlan architectureStrategyPlan() { return strategy; }
+    @Override public EffectiveArchitectureView effectiveArchitectureView() {
+        return new EffectiveArchitectureView(((RoundHole) delegate).hole().architecturePlan(), strategy, 1.0);
+    }
 }

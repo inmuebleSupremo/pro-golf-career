@@ -18,6 +18,7 @@ public final class RoundHole implements HoleModel {
     private final CourseSetup setup;
     private final CourseGeometry geometry;
     private final Position2d cup;
+    private final EffectiveArchitectureView effectiveArchitectureView;
     private final PuttingPolicy puttingPolicy;
     private transient volatile GreenSurface cachedGreenSurface;
 
@@ -38,6 +39,8 @@ public final class RoundHole implements HoleModel {
         this.pin = Objects.requireNonNull(pin, "pin");
         this.setup = Objects.requireNonNull(setup, "setup");
         this.geometry = hole.geometryForWidth(setup.widthScale());
+        this.effectiveArchitectureView = hole.architecturePlan() == null ? null
+                : new EffectiveArchitectureView(hole.architecturePlan(), hole.architectureStrategyPlan(), setup.widthScale());
         this.cup = cup == null ? new Position2d(geometry.greenCenter().x() + pin.lateralOffset(),
                 geometry.greenCenter().y() + pin.depthOffset()) : cup;
         this.puttingPolicy = Objects.requireNonNull(puttingPolicy, "puttingPolicy");
@@ -86,7 +89,13 @@ public final class RoundHole implements HoleModel {
 
     @Override
     public Position2d progressionTarget(Position2d ball, Strategy strategy) {
-        return hole.progressionTarget(ball, strategy, setup.widthScale());
+        return effectiveArchitectureView == null ? hole.progressionTarget(ball, strategy, setup.widthScale())
+                : effectiveArchitectureView.progressionTarget(ball, strategy);
+    }
+
+    @Override
+    public EffectiveArchitectureView effectiveArchitectureView() {
+        return effectiveArchitectureView;
     }
 
     @Override
@@ -96,7 +105,7 @@ public final class RoundHole implements HoleModel {
                 : hole.spatialPlan().withLateralScale(setup.widthScale());
     }
 
-    /** Generator 8 carries a route-derived landing plan; older retained generators deliberately return null. */
+    /** Base-course provenance only. Playing consumers use {@link #effectiveArchitectureView()}. */
     @Override
     public ArchitectureStrategyPlan architectureStrategyPlan() {
         return hole.architectureStrategyPlan();
