@@ -24,6 +24,15 @@ public final class CourseGenerator {
 
     /** Generates a course through one retained, explicitly selected implementation. */
     public static Course generate(SeedCoordinate coordinate, EnvironmentClassification classification, int version) {
+        return generate(coordinate, classification, version, null);
+    }
+
+    /** A stable catalogue venue key may influence only the permanent V10 architecture. */
+    public static Course generate(SeedCoordinate coordinate, EnvironmentClassification classification, int version,
+                                  String venueKey) {
+        if (version == CourseGenConstants.V10_STRATEGIC_ARCHITECTURE_GENERATOR_VERSION) {
+            return V10CourseGenerator.generate(coordinate, classification, venueKey);
+        }
         if (classification == EnvironmentClassification.HEATHLAND) {
             // Reuse the established Woodland architecture, retaining every old generator's exact output.
             // Only the new course identity is different; no second generator or geometry migration is needed.
@@ -51,7 +60,8 @@ public final class CourseGenerator {
                 || version == CourseGenConstants.V5_GENERATOR_VERSION
                 || version == CourseGenConstants.V5_REFINED_GENERATOR_VERSION
                 || version == CourseGenConstants.V8_PRINCIPLED_ARCHITECTURE_GENERATOR_VERSION
-                || version == CourseGenConstants.V9_COASTAL_LINKS_GENERATOR_VERSION;
+                || version == CourseGenConstants.V9_COASTAL_LINKS_GENERATOR_VERSION
+                || version == CourseGenConstants.V10_STRATEGIC_ARCHITECTURE_GENERATOR_VERSION;
     }
 
     /** Historical V1 implementation retained unchanged in behavior. */

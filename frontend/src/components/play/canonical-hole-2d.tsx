@@ -108,7 +108,7 @@ export function CanonicalHole2d({ hole, ball, className, aimPoint, onAimPoint, p
   const viewHeight = frame.height;
   const model = useMemo(() => canonicalRenderModel(geometry, { width: W, height: viewHeight, padding: PAD,
     safeTop: frame.safeTop, safeHeight: frame.safeHeight, center: premiumParkland || premiumLinks || premiumHeathland || premiumDesert,
-    openOcean: premiumLinks && hole.courseGeneratorVersion === 9 }),
+    openOcean: premiumLinks && (hole.courseGeneratorVersion === 9 || hole.courseGeneratorVersion === 10) }),
     [geometry, viewHeight, frame.safeTop, frame.safeHeight, premiumParkland, premiumLinks, premiumHeathland, premiumDesert,
       hole.courseGeneratorVersion]);
   const artId = useMemo(() => `${decorationId(hole.layoutSeed, geometry)}${fullStage ? "-v2" : ""}`,
@@ -163,7 +163,7 @@ export function CanonicalHole2d({ hole, ball, className, aimPoint, onAimPoint, p
   const linksRegions = useMemo(() => premiumLinks ? [...model.terrain].sort((a, b) =>
     premiumSurfacePrecedence(b.surface) - premiumSurfacePrecedence(a.surface)) : [], [premiumLinks, model]);
   const linksOcean = useMemo(() => {
-    if (!premiumLinks || hole.courseGeneratorVersion !== 9) return null;
+    if (!premiumLinks || (hole.courseGeneratorVersion !== 9 && hole.courseGeneratorVersion !== 10)) return null;
     const index = geometry.regions.findIndex((region) => region.surface === "WATER"
       && Math.max(...region.boundary.map((point) => point.x)) - Math.min(...region.boundary.map((point) => point.x)) > 600);
     if (index < 0) return null;

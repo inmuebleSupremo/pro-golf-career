@@ -7,7 +7,9 @@ export function hasPrincipledGeometryProvenance(hole: HoleGeom | null): boolean 
   return hole?.courseGeneratorVersion === 8
     && hole.canonicalGeometrySource === "GENERATOR_8_PRINCIPLED_ARCHITECTURE"
     || hole?.courseGeneratorVersion === 9
-    && hole.canonicalGeometrySource === "GENERATOR_9_COASTAL_LINKS";
+    && hole.canonicalGeometrySource === "GENERATOR_9_COASTAL_LINKS"
+    || hole?.courseGeneratorVersion === 10
+    && hole.canonicalGeometrySource === "GENERATOR_10_STRATEGIC_ARCHITECTURE";
 }
 
 /** Persisted family provenance keeps old Woodland (Heathland) distinct from new Woodland (Parkland). */
@@ -36,7 +38,7 @@ export function tournamentPresentationHole(hole: HoleGeom | null): HoleGeom | nu
   return defaultPlayPresentation(hostHole) === "premium" ? hostHole : hole;
 }
 
-/** Premium art is enabled only for supported live Generator 8 geometry; other saves retain Current. */
+/** Premium art follows supported canonical provenance; older or incomplete geometry retains Current. */
 export function defaultPlayPresentation(hole: HoleGeom | null): "polished" | "premium" {
   return hole
     && ((isParklandFamily(hole)

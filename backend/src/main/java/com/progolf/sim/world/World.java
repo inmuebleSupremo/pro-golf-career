@@ -382,7 +382,8 @@ public final class World {
             int venueIndex = index - proStart;
             ProTourCatalogue.Venue venue = ProTourCatalogue.venue(venueIndex);
             return proCourses.computeIfAbsent(venueIndex, ignored -> {
-                Course generated = CourseGenerator.generate(proVenueCoordinate(venueIndex), venue.classification(), courseGeneratorVersion);
+                Course generated = CourseGenerator.generate(proVenueCoordinate(venueIndex), venue.classification(),
+                        courseGeneratorVersion, venue.id());
                 return new Course(proVenueIdentity(venueIndex), generated.holes(), generated.generatorVersion(),
                         generated.designProfile(), generated.coursePlan(), generated.architecturePlan());
             });
@@ -391,7 +392,8 @@ public final class World {
         int venueIndex = index - coursePool.size();
         DevelopmentTourCatalogue.Venue venue = DevelopmentTourCatalogue.venue(venueIndex);
         return developmentCourses.computeIfAbsent(venueIndex, ignored -> {
-            Course generated = CourseGenerator.generate(developmentVenueCoordinate(venueIndex), venue.classification(), courseGeneratorVersion);
+            Course generated = CourseGenerator.generate(developmentVenueCoordinate(venueIndex), venue.classification(),
+                    courseGeneratorVersion, venue.id());
             return new Course(developmentVenueIdentity(venueIndex), generated.holes(), generated.generatorVersion(), generated.designProfile(),
                     generated.coursePlan(), generated.architecturePlan());
         });

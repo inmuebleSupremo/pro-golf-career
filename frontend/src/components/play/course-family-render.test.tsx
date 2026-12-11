@@ -16,6 +16,25 @@ import { defaultPlayPresentation, tournamentPresentationHole } from "@/lib/play/
 const cases = samples as readonly { identity: string; hole: HoleGeom }[];
 
 describe("actual Generator 8 course-family renders", () => {
+  it("uses the existing premium full-hole art for V10 family geometry and coastal Links", () => {
+    const coastal = coastalCourse.holes.find((entry) => entry.coastal)!.hole as HoleGeom;
+    for (const [source, marker] of [
+      [cases[0].hole, 'data-property-path-kind="active"'],
+      [coastal, 'data-links-open-ocean="true"'],
+      [heathlandCourse.holes[0].hole, "data-heathland-cap-band="],
+      [desertCourse.holes[0].hole, "data-desert-cap-band="],
+    ] as const) {
+      const hole: HoleGeom = { ...source, courseGeneratorVersion: 10,
+        canonicalGeometrySource: "GENERATOR_10_STRATEGIC_ARCHITECTURE" };
+      const presentation = defaultPlayPresentation(hole);
+      expect(presentation).toBe("premium");
+      const svg = renderToStaticMarkup(<Hole2d hole={hole} presentation={presentation}
+        stageViewport={{ width: 1600, height: 900, safeTop: 50, safeBottom: 150 }} />);
+      expect(svg).toContain(marker);
+      expect(hole.geometry).toBe(source.geometry);
+    }
+  });
+
   it("keeps supported hosts full-stage under unrelated curated event scenes", () => {
     for (const [scene, source] of [
       ["COASTAL", cases[0].hole],
