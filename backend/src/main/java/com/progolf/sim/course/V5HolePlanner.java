@@ -124,6 +124,14 @@ final class V5HolePlanner {
         return result;
     }
 
+    /** Reuses the bounded V8/V9 route pool without changing their historical selection policy. */
+    static List<HoleArchitecturePlan> v10Finalists(HoleBrief brief, CourseArchitectureProfile profile,
+                                                    double length, double fairwayHalf, long holeSeed) {
+        return candidates(brief, profile, length, fairwayHalf, holeSeed, true, true).stream()
+                .sorted(Comparator.comparingDouble(Candidate::score).reversed())
+                .limit(3).map(Candidate::plan).toList();
+    }
+
     private static List<FairwayWidthStation> stations(ArchitectureRoute route, double base,
                                                        CourseArchitectureProfile profile, int ordinal, Rng rng,
                                                        boolean refined, boolean principlesDriven) {

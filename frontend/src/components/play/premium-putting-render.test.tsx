@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import type { HoleGeom } from "@/lib/play/hole-geometry";
 import { PHYSICAL_BALL_RADIUS_YARDS, PHYSICAL_CUP_RADIUS_YARDS, cupDirectedLine, defaultPaceFeet, physicalPuttingProjector, physicalWorldMarkerRadius } from "@/lib/play/physical-putting";
 import { distanceToPolygon, premiumPuttingFamily, puttingDecoration, puttingPolygonPath } from "@/lib/play/premium-putting";
+import { defaultPlayPresentation } from "@/lib/play/play-presentation";
 import states from "@/lib/play/premium-putting-states.json";
 import { PhysicalPuttingGreen } from "./physical-putting-green";
 
@@ -24,6 +25,14 @@ function render(hole: HoleGeom, read: boolean) {
 }
 
 describe("premium putting production presentation", () => {
+  it("keeps V10 on the established physical-green presentation", () => {
+    const hole: HoleGeom = { ...cases[0].hole, courseGeneratorVersion: 10,
+      canonicalGeometrySource: "GENERATOR_10_STRATEGIC_ARCHITECTURE" };
+    expect(defaultPlayPresentation(hole)).toBe("premium");
+    expect(premiumPuttingFamily(hole, defaultPlayPresentation(hole))).toBe("parkland");
+    expect(render(hole, false)).toContain("Premium parkland putting terrain");
+  });
+
   it("extends each physical green beneath measured overlays on desktop and mobile", () => {
     for (const { hole } of cases) {
       for (const viewport of [

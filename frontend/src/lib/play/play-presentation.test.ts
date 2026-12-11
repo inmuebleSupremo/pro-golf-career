@@ -32,11 +32,12 @@ describe("normal play presentation", () => {
       { scene: "PARKLAND", family: "LINKS", biome: "LINKS", expected: "LINKS" },
     ];
     for (const { scene, family, biome, expected } of cases) {
-      for (const version of [8, 9]) {
+      for (const version of [8, 9, 10]) {
         const raw = { ...generator8Parkland, courseType: scene, courseFamily: family,
           canonicalBiome: biome, courseGeneratorVersion: version,
           canonicalGeometrySource: version === 8
-            ? "GENERATOR_8_PRINCIPLED_ARCHITECTURE" : "GENERATOR_9_COASTAL_LINKS",
+            ? "GENERATOR_8_PRINCIPLED_ARCHITECTURE" : version === 9
+              ? "GENERATOR_9_COASTAL_LINKS" : "GENERATOR_10_STRATEGIC_ARCHITECTURE",
           geometry: { ...generator8Parkland.geometry!, regions: [green] } };
         expect(defaultPlayPresentation(raw)).toBe("polished");
         const playable = tournamentPresentationHole(raw)!;
@@ -116,6 +117,16 @@ describe("normal play presentation", () => {
   it("uses V2 for authoritative Generator 8 Parkland geometry in production", () => {
     expect(defaultPlayPresentation(generator8Parkland)).toBe("premium");
     expect(playPresentation(generator8Parkland, "polished", false)).toBe("premium");
+  });
+
+  it("requires matching V10 provenance and valid geometry for the accepted full-hole art", () => {
+    const v10 = { ...generator8Parkland, courseGeneratorVersion: 10,
+      canonicalGeometrySource: "GENERATOR_10_STRATEGIC_ARCHITECTURE" };
+    expect(defaultPlayPresentation(v10)).toBe("premium");
+    expect(defaultPlayPresentation({ ...v10, canonicalGeometrySource: "GENERATOR_9_COASTAL_LINKS" }))
+      .toBe("polished");
+    expect(defaultPlayPresentation({ ...v10, geometry: { ...v10.geometry!, playableBoundary: [] } }))
+      .toBe("polished");
   });
 
   it("uses Premium Links only for supported Generator 8 Links holes", () => {

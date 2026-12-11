@@ -29,8 +29,10 @@ public final class CourseGenConstants {
     public static final int V8_PRINCIPLED_ARCHITECTURE_GENERATOR_VERSION = 8;
     /** Generator 8 architecture with course-level open coastline on newly generated Links courses. */
     public static final int V9_COASTAL_LINKS_GENERATOR_VERSION = 9;
+    /** Permanent strategic architecture for newly created careers. */
+    public static final int V10_STRATEGIC_ARCHITECTURE_GENERATOR_VERSION = 10;
     /** Generator selected for a newly created world. Restore always uses its persisted pin. */
-    public static final int CURRENT_GENERATOR_VERSION = V9_COASTAL_LINKS_GENERATOR_VERSION;
+    public static final int CURRENT_GENERATOR_VERSION = V10_STRATEGIC_ARCHITECTURE_GENERATOR_VERSION;
     /** @deprecated Use an explicit retained generator version. */
     @Deprecated(forRemoval = false)
     public static final int GENERATOR_VERSION = V1_GENERATOR_VERSION;

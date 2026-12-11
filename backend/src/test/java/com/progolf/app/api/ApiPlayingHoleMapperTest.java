@@ -8,6 +8,7 @@ import com.progolf.sim.core.SeedCoordinate;
 import com.progolf.sim.course.Course;
 import com.progolf.sim.course.CourseGeometry;
 import com.progolf.sim.course.CourseGenerator;
+import com.progolf.sim.course.CourseGenConstants;
 import com.progolf.sim.course.CourseSetup;
 import com.progolf.sim.course.EnvironmentClassification;
 import com.progolf.sim.course.GeneratedHole;
@@ -47,6 +48,22 @@ class ApiPlayingHoleMapperTest {
 
     private static Course course(long seed) {
         return CourseGenerator.generate(new SeedCoordinate(seed, 0, 0, 0, 0, 0, 0), CLASSIFICATION);
+    }
+
+    @Test
+    void generatorTenPublishesMatchingPresentationProvenanceWithoutChangingGeometry() {
+        Course course = CourseGenerator.generate(new SeedCoordinate(103L, 0, 0, 0, 0, 0, 0),
+                CLASSIFICATION, CourseGenConstants.V10_STRATEGIC_ARCHITECTURE_GENERATOR_VERSION);
+        GeneratedHole hole = course.holes().getFirst();
+        CourseGeometry geometry = hole.geometry();
+        PlayingHoleDto dto = ApiMapper.playingHole(hole, hole.pinFor(1), "PARKLAND", "PARKLAND",
+                course.generatorVersion(), new BallState(geometry.tee(), Surface.TEE_BOX), geometry,
+                geometry.greenCenter(), new WindVector(0, 0), PuttingPolicy.PHYSICAL_V1, null, "PARKLAND");
+        assertThat(dto.courseGeneratorVersion()).isEqualTo(10);
+        assertThat(dto.canonicalGeometrySource()).isEqualTo("GENERATOR_10_STRATEGIC_ARCHITECTURE");
+        assertThat(dto.geometry().playableBoundary()).hasSize(geometry.playableBoundary().size());
+        assertThat(dto.geometry().regions()).hasSize(geometry.regions().size());
+        assertThat(hole.geometry()).isSameAs(geometry);
     }
 
     @Test

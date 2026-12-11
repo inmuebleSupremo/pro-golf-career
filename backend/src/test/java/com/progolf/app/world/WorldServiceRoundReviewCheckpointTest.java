@@ -9,6 +9,7 @@ import com.progolf.app.persistence.FilesystemSaveGameStore;
 import com.progolf.app.persistence.SaveConflictException;
 import com.progolf.app.persistence.SaveException;
 import com.progolf.app.persistence.SaveGame;
+import com.progolf.app.persistence.SaveMetadata;
 import com.progolf.app.persistence.SaveEnvelope;
 import com.progolf.app.persistence.SaveCorruptedException;
 import com.progolf.sim.play.PlayableEvent;
@@ -16,12 +17,14 @@ import com.progolf.sim.player.Archetype;
 import com.progolf.sim.player.Nationality;
 import com.progolf.sim.tournament.LeaderboardEntry;
 import com.progolf.sim.tournament.CoursePreparation;
+import com.progolf.sim.course.CourseGenConstants;
 import com.progolf.sim.world.World;
 import com.progolf.sim.world.WorldConfig;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 import java.security.MessageDigest;
 import java.util.HexFormat;
 import java.util.List;
@@ -52,8 +55,22 @@ class WorldServiceRoundReviewCheckpointTest {
     }
 
     private String pendingReview(WorldService service) {
+        return pendingReview(service, false);
+    }
+
+    private String pendingReview(WorldService service, boolean retainedGenerator) {
         // This deterministic player survives the cut under the corrected strategic coordinates.
-        WorldSession session = service.create(OWNER, 12L, SMALL);
+        WorldSession session;
+        if (retainedGenerator) {
+            World historical = World.create(12L, SMALL, CourseGenConstants.V9_COASTAL_LINKS_GENERATOR_VERSION);
+            new FilesystemSaveGameStore(directory.toString()).save(OWNER, SAVE,
+                    new SaveGame(12L, SMALL, historical.snapshot(),
+                            new SaveMetadata(SAVE, Instant.EPOCH, historical.currentSeason(), historical.currentWeek(), null),
+                            null, null));
+            session = service.load(OWNER, SAVE);
+        } else {
+            session = service.create(OWNER, 12L, SMALL);
+        }
         service.createPlayer(OWNER, session.id(), "Review", "Golfer", Nationality.GBR, 19,
                 Archetype.POWER_HITTER);
         service.save(OWNER, session.id(), SAVE);
@@ -170,7 +187,8 @@ class WorldServiceRoundReviewCheckpointTest {
     @Test
     void laterCutReviewRestoresAndStaleNamedSaveIsRejectedWithoutClosingLiveSession() throws IOException {
         WorldService service = service();
-        String id = pendingReview(service);
+        // The fixed cut-survival fixture belongs to the retained V9 architecture, not the new V10 default.
+        String id = pendingReview(service, true);
         var first = service.roundReview(OWNER, id);
         service.beginNextRound(OWNER, id, new PlayableEvent.ReviewIdentity(first.tournamentId(), 1));
         service.simRound(OWNER, id);

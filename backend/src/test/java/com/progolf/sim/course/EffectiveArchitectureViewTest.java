@@ -77,7 +77,7 @@ class EffectiveArchitectureViewTest {
 
     @Test
     void evaluatorScreensLiteralEffectiveCentresAndRetainedVersionsDoNotDoubleScale() {
-        for (int version : List.of(1, 2, 3, 4, 5, 7, 8, 9)) {
+        for (int version : List.of(1, 2, 3, 4, 5, 7, 8, 9, 10)) {
             Course course = CourseGenerator.generate(SEED, EnvironmentClassification.PARKLAND, version);
             GeneratedHole hole = course.holes().stream().filter(h -> h.par() == 5).findFirst().orElseThrow();
             double width = 0.471;
@@ -114,26 +114,28 @@ class EffectiveArchitectureViewTest {
 
     @Test
     void humanGuidanceAndSimulatedDecisionReadTheSameActiveRoundHole() {
-        Course course = CourseGenerator.generate(SEED, EnvironmentClassification.LINKS, 9);
-        CourseSetup setup = new CourseSetup(2.5, 1.4, 0.471);
-        List<HoleToPlay> holes = course.holes().stream().map(hole ->
-                new HoleToPlay(hole.forRound(1, setup), hole.par(), Environment.calm())).toList();
-        PlayableRound round = new PlayableRound(Attributes.uniform(75), GolferState.fresh(), holes,
-                SEED, Strategy.BALANCED);
-        HoleModel model = round.currentHoleModel();
-        BallState ball = new BallState(model.geometry().tee(), Surface.TEE_BOX);
-        for (Strategy strategy : Strategy.values()) {
-            Position2d expected = ShotAim.forBall(model, ball, strategy).target();
-            AimPoint published = switch (strategy) {
-                case CONSERVATIVE -> round.situation().guidance().safe();
-                case BALANCED -> round.situation().guidance().primary();
-                case AGGRESSIVE -> round.situation().guidance().aggressive();
-            };
-            assertThat(published).isEqualTo(new AimPoint(expected.x(), expected.y()));
+        for (int version : List.of(9, 10)) {
+            Course course = CourseGenerator.generate(SEED, EnvironmentClassification.LINKS, version);
+            CourseSetup setup = version == 9 ? new CourseSetup(2.5, 1.4, 0.471) : CourseSetup.standard();
+            List<HoleToPlay> holes = course.holes().stream().map(hole ->
+                    new HoleToPlay(hole.forRound(1, setup), hole.par(), Environment.calm())).toList();
+            PlayableRound round = new PlayableRound(Attributes.uniform(75), GolferState.fresh(), holes,
+                    SEED, Strategy.BALANCED);
+            HoleModel model = round.currentHoleModel();
+            BallState ball = new BallState(model.geometry().tee(), Surface.TEE_BOX);
+            for (Strategy strategy : Strategy.values()) {
+                Position2d expected = ShotAim.forBall(model, ball, strategy).target();
+                AimPoint published = switch (strategy) {
+                    case CONSERVATIVE -> round.situation().guidance().safe();
+                    case BALANCED -> round.situation().guidance().primary();
+                    case AGGRESSIVE -> round.situation().guidance().aggressive();
+                };
+                assertThat(published).isEqualTo(new AimPoint(expected.x(), expected.y()));
+            }
+            assertThat(round.situation().guidance().strategicOptions()).isEqualTo(
+                    StrategicTargetPlanner.options(model, ball, model.startDistance(), Surface.TEE_BOX,
+                            Attributes.uniform(75), Environment.calm()));
         }
-        assertThat(round.situation().guidance().strategicOptions()).isEqualTo(
-                StrategicTargetPlanner.options(model, ball, model.startDistance(), Surface.TEE_BOX,
-                        Attributes.uniform(75), Environment.calm()));
     }
 
     private static Position2d scale(Position2d point, double width) {
