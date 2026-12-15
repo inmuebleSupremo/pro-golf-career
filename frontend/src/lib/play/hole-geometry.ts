@@ -1,3 +1,5 @@
+import type { RegisteredArtwork } from "./registered-image";
+
 /** Shared canonical yard-space point used by the play read model and SVG renderer. */
 export interface Point {
   readonly x: number;
@@ -6,6 +8,8 @@ export interface Point {
 
 /** The complete gameplay-bearing geometry supplied by the PlayingHole API. */
 export interface HoleGeom {
+  /** Explicit opt-in presentation metadata; absent from all ordinary career GraphQL responses. */
+  readonly artwork?: RegisteredArtwork;
   readonly holeNumber: number;
   readonly par: number;
   readonly length: number;

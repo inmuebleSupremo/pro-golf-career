@@ -89,3 +89,14 @@ export async function backendGraphql(accessToken: string, body: string): Promise
     cache: "no-store",
   });
 }
+
+
+/** Fixed-prefix authenticated transport for the explicitly enabled transient proof. */
+export function backendImageCourseProof(token: string, suffix: string, method: string, body?: unknown) {
+  if (!/^\/(?:[0-9a-f-]{36})(?:\/(?:shot|putt|sim-shot))?$/.test(suffix) && suffix !== "")
+    throw new Error("Invalid proof endpoint");
+  return fetch(backendUrl(`/dev/image-course-proof${suffix}`), {
+    method, headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+    body: method === "POST" ? JSON.stringify(body) : undefined, cache: "no-store",
+  });
+}

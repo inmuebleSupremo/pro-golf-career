@@ -1,0 +1,81 @@
+{
+  "sourceCommit": "3511e8a",
+  "sourceTag": "image-based-course-gate-a-2026-12-14",
+  "packageSha256": "08431ce225442b4ccf570acd46cce7525fed732bd4e6bf6211eab70b1f10bb31",
+  "packageId": "champions-bay-links-h7-gate-a-corrected",
+  "ownerAcceptance": "Gate A accepted for isolated application proof, 15 December 2026. Non-authoritative outside this development fixture.",
+  "assets": [
+    {
+      "id": "full-hole",
+      "url": "/fixtures/image-course-proof/full-hole.png",
+      "sha256": "86a92f95d3e17e9f9c708f8fbc4f7c38c64930784be6ee0b435cd3c214d57187",
+      "dimensions": [
+        1402,
+        1182
+      ],
+      "cropRectXYXY": [
+        0,
+        0,
+        1402,
+        1182
+      ]
+    },
+    {
+      "id": "short-game",
+      "url": "/fixtures/image-course-proof/short-game.png",
+      "sha256": "1a6960fe752967261f0a12272412babda3d6c791c2a32179510e28d27ee9ccaf",
+      "dimensions": [
+        280,
+        260
+      ],
+      "cropRectXYXY": [
+        575,
+        25,
+        855,
+        285
+      ]
+    },
+    {
+      "id": "putting",
+      "url": "/fixtures/image-course-proof/putting.png",
+      "sha256": "390d9022698be5226a23f760c30d31e8e769931eb4cbd6dd1b431ee383694831",
+      "dimensions": [
+        110,
+        100
+      ],
+      "cropRectXYXY": [
+        652,
+        103,
+        762,
+        203
+      ]
+    }
+  ],
+  "physicalGreen": {
+    "approachDirection": {
+      "x": 0.0,
+      "y": 1.0
+    },
+    "holeSeed": 99613,
+    "version": "V1"
+  },
+  "cupPolicy": {
+    "kind": "FIXED_EXPERIMENTAL",
+    "world": {
+      "x": 0.0,
+      "y": 572.0
+    },
+    "masterPixel": [
+      711,
+      152
+    ],
+    "seed": 99613,
+    "note": "Fixed experimental cup/flag explicitly permitted for isolated proof. No ordinary tournament pin changes."
+  },
+  "compatibilitySummary": {
+    "fairwayHalfWidth": 50,
+    "greenHalfWidth": 32,
+    "greenDepth": 57,
+    "source": "Gate A Ibp04GateAProbe metadata; geometry polygons remain authoritative."
+  }
+}

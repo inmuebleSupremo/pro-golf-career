@@ -1,0 +1,9 @@
+# Explicit local-development opt-in. Ordinary docker-compose.yml is unchanged.
+services:
+  backend:
+    environment:
+      SPRING_PROFILES_ACTIVE: image-course-proof
+      PROGOLF_IMAGE_COURSE_PROOF: "true"
+  frontend:
+    environment:
+      PROGOLF_IMAGE_COURSE_PROOF: "true"

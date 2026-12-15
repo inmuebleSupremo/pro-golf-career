@@ -1,0 +1,21 @@
+## Context and decisions
+
+Gate A is accepted for this isolated proof, including native image precision, generous dimensions, fixed baked markers and reduced close-view resolution. Source: Visual Lab commit `3511e8a`, tag `image-based-course-gate-a-2026-12-14`, corrected `ibp04-corrected/` package. The earlier blocked package and independent SG/PT images are not integration sources.
+
+The engine already consumes canonical geometry through `HoleModel`. `AuthoredHoleFactory` binds an explicit fixed cup through the existing `RoundHole`; a `GeneratedHole` is only a compatibility dimension carrier. Published provenance identifies authored source and has no generator-version claim. The immutable accepted physical grid is reconstructed/compared sample-by-sample; ordinary pin/setup generation remains unchanged.
+
+The app wrapper uses a separate in-memory service with no `WorldService`, career or persistence dependency. Both profile `image-course-proof` and explicit property `progolf.dev.image-course-enabled=true` are mandatory. Existing JWT authentication and user ownership apply. Sessions are bounded, expire after inactivity and have session-specific shot revisions. Exactly 18 ordinary round slots satisfy the existing lifecycle; six support holes are automatically simulated to reach slot 7, and all actions stop once slot 7 completes. Structural scores never masquerade as an authored property result. Prepared contexts use actual preceding shots, not fabricated settlements.
+
+A guarded same-origin BFF handles authentication/refresh; no browser calls the backend directly. The optional Play Mode transport leaves career-hook behaviour intact. Artwork metadata is present only on the proof page's hole. Existing view eligibility, playback freezing, score ceremony and physical putting remain. The proof exits after genuine hole completion; it never exposes slot 8.
+
+Registered image projection supplies one world/image map, inverse, uniform physical marker scale and safe-area fit. Full Hole uses the existing trace/limits overlays; Short Game and Putting reuse `PhysicalPuttingGreen`, its physical trajectories and actual Read green. Slope vectors respect image orientation. Baked flags remain, with an authoritative cup indicator and no duplicate flag. Off-crop targets/traces temporarily use registered Full Hole artwork without changing gameplay context; off-master positions expose unpainted space at exact coordinates. Image decode failure gives an explicit canonical fallback using the same projector. No pixel-colour success assertions.
+
+## Boundaries
+
+No source registry rollout into careers, saving, migration, production course replacement, new camera decision, new physics, premium-art enhancement, distribution service or procedural design work. Runtime assets/resources are repository-local; the Visual Lab is read-only provenance, not a runtime dependency. Default Compose/startup does not enable the proof. Only the owner performs Docker build/start and browser acceptance.
+
+## Validation and risks
+
+Retained implementation checks cover imported hashes, canonical data, physical field/cup, real strikes/putts/penalties/completion, activation/ownership/revision boundaries, image projection and safe-area calculations including 1360×625, context selection, renderer callbacks, failure disclosure and focused ordinary-path regressions. Evidence uses JVM/Spring MockMvc and frontend unit/SSR/DOM infrastructure, kept separate from browser acceptance.
+
+On 15 December 2026 the owner accepted the actual application playthrough at technical feasibility scope, reporting all three presentations, genuine shots, sound, five-stroke par completion and return to the fixture completion screen. Default-off browser reconfiguration, Read green inspection, reset/exit and the complete responsive/hazard/fallback matrix were not separately confirmed. Native close-view crops remain unsatisfactory for both graphical quality and cup identification/accurate play; IBP-02's high-resolution SG/PT artwork remains the artistic benchmark, subject to future correct registration. Fixed baked markers, fixture-specific authoring uncertainty and generous dimensions remain temporary proof conditions. No final production-content or general renderer approval is implied. See [acceptance.md](acceptance.md).

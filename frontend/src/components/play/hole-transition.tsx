@@ -5,6 +5,7 @@ import { AnimatePresence } from "motion/react";
 import { Flame } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { RegisteredImageHole } from "./registered-image-hole";
 import { Hole2d } from "@/components/play/hole-2d";
 import { PhysicalPuttingGreen } from "@/components/play/physical-putting-green";
 import { PostHoleOverlay, PreHoleOverlay } from "@/components/play/hole-overlays";
@@ -99,7 +100,9 @@ export function StageHole({
               aroundGreen={aroundGreen} aimPoint={aimPoint} onAimPoint={onAimPoint} showAimMarker={showAimMarker}
               fringePutting={fringePutting}
               onTracePlaybackComplete={onTracePlaybackComplete} />
-          ) : <Hole2d hole={displayHole} ball={playbackShot} className={cn("block max-h-full touch-manipulation", stageViewport ? "h-full w-full" : presentation === "premium" ? "h-full w-full max-sm:w-auto max-sm:max-w-none max-sm:shrink-0" : "w-auto", onAimPoint && "cursor-crosshair")}
+          ) : displayHole.artwork ? <RegisteredImageHole hole={displayHole} ball={playbackShot} aimPoint={aimPoint}
+            onAimPoint={onAimPoint} stageViewport={stageViewport} showAimMarker={showAimMarker} showCourseLimits={showCourseLimits}
+            previousOobContact={previousOobContact} onPlaybackComplete={onTracePlaybackComplete}/> : <Hole2d hole={displayHole} ball={playbackShot} className={cn("block max-h-full touch-manipulation", stageViewport ? "h-full w-full" : presentation === "premium" ? "h-full w-full max-sm:w-auto max-sm:max-w-none max-sm:shrink-0" : "w-auto", onAimPoint && "cursor-crosshair")}
             previousOobContact={previousOobContact}
             showCourseLimits={showCourseLimits}
             aimPoint={aimPoint} onAimPoint={onAimPoint} showAimMarker={showAimMarker}

@@ -53,6 +53,8 @@ import {
   useSimShot,
 } from "@/lib/api/play";
 
+import type { ImageProofActions } from "@/lib/play/image-proof-actions";
+
 type DrawerTab = "leaderboard" | "scorecard" | "details";
 const TABS: readonly DrawerTab[] = ["leaderboard", "scorecard", "details"];
 
@@ -73,6 +75,7 @@ export function PlayMode({
   playerGolferId,
   courseGeneratorVersion,
   layoutOverride,
+  proofActions,
 }: {
   id: string;
   event: CurrentEvent | null;
@@ -85,6 +88,8 @@ export function PlayMode({
   courseGeneratorVersion: number;
   /** Development evidence only: the same production stage with its previous stacked composition. */
   layoutOverride?: "stacked";
+  /** Explicit unsaved development fixture transport; omitted in ordinary careers. */
+  proofActions?: ImageProofActions;
 }) {
   const router = useRouter();
   const [tab, setTab] = useState<DrawerTab | null>(null);
@@ -181,6 +186,10 @@ export function PlayMode({
   // The client-side sequence: it owns what the stage shows and when the shot controls are locked, so the
   // between-hole ceremony (hole-out → score → wipe → intro) can play out over the server's instant advance.
   const seq = usePlaySequence({ situation, hole, scorecard, leaderboard, playerGolferId });
+  useEffect(() => {
+    if (proofActions?.complete && (seq.phase === "wipe"
+      || (seq.phase === "play" && !seq.locked))) proofActions.onComplete();
+  }, [proofActions, seq.phase, seq.locked, seq.lastOutcome]);
   const currentAudioFamily = ambienceFamily(seq.displayHole);
   useEffect(() => golfAudio.setFamily(currentAudioFamily), [currentAudioFamily]);
   const { dockSituation, dockHole, viewport: displayViewport, aimPoint: displayAimPoint } = stagePlaybackState({
@@ -208,7 +217,7 @@ export function PlayMode({
   const position = playerGolferId ? (leaderboard.find((r) => r.golfer.id === playerGolferId)?.position ?? null) : null;
   const showParklandPrototype = process.env.NODE_ENV === "development" && id !== "fixture-evidence"
     && isParklandFamily(seq.displayHole);
-  const selectedPresentation = playPresentation(seq.displayHole, parklandPresentation, showParklandPrototype);
+  const selectedPresentation = proofActions ? "premium" : playPresentation(seq.displayHole, parklandPresentation, showParklandPrototype);
   const stageFringePutting = seq.displaySituation.lie === "FRINGE" && (seq.playbackShot?.physicalPutt != null
     || fringePuttSelection?.revision === seq.displaySituation.shotRevision && fringePuttSelection.selected);
   const fullBleed = selectedPresentation === "premium" && !!seq.displayHole && layoutOverride !== "stacked";
@@ -220,7 +229,7 @@ export function PlayMode({
       setCourseLimitsState((current) => current.active ? { ...current, active: false } : current);
     }
   }
-  const interactionLocked = seq.locked || nonPuttSubmitting;
+  const interactionLocked = seq.locked || nonPuttSubmitting || !!proofActions && (puttSubmitting || proofActions.complete);
   const exitBusy = interactionLocked || puttSubmitting || foreground.hasPendingForegroundOperation;
   const toggle = (t: DrawerTab) => setTab((prev) => (prev === t ? null : t));
 
@@ -237,7 +246,7 @@ export function PlayMode({
         position={position}
         tab={tab}
         onToggle={toggle}
-        onLeave={() => setConfirmLeave(true)}
+        onLeave={() => proofActions ? void proofActions.exit() : setConfirmLeave(true)}
         leaveDisabled={exitBusy}
       /></div>
 
@@ -287,6 +296,7 @@ export function PlayMode({
       <div ref={dockRef} className={cn(fullBleed && "relative z-20 mt-auto shrink-0")}><ActionDock
         key={`${dockSituation.holeNumber}-${dockSituation.shotNumber}-${dockSituation.shotRevision}`}
         id={id}
+        proofActions={proofActions}
         situation={dockSituation}
         hole={dockHole}
         aimPoint={displayAimPoint}
@@ -449,6 +459,7 @@ function ActionDock({
   courseLimitsAvailable,
   onToggleCourseLimits,
   floating,
+  proofActions,
 }: {
   id: string;
   situation: Situation;
@@ -476,6 +487,7 @@ function ActionDock({
   courseLimitsAvailable: boolean;
   onToggleCourseLimits: () => void;
   floating: boolean;
+  proofActions?: ImageProofActions;
 }) {
   const play = usePlayShot(id);
   const putt = usePlayPutt(id);
@@ -528,15 +540,17 @@ function ActionDock({
     const shotContext = { hole, situation };
     onPuttSubmissionStart();
     try {
+      const physicalIntent = { direction: physicalAimDirection, intendedRollFeet: paceFeet, expectedShotRevision: situation.shotRevision };
       const submission = physicalRoute
-        ? (await physicalPutt.mutateAsync({ direction: physicalAimDirection, intendedRollFeet: paceFeet,
-          expectedShotRevision: situation.shotRevision })).playPhysicalPutt
+        ? proofActions ? await proofActions.putt(physicalIntent) : (await physicalPutt.mutateAsync(physicalIntent)).playPhysicalPutt
         : (await putt.mutateAsync(situation.shotRevision)).playPutt;
       if (submission.stale || !submission.outcome) {
+        proofActions?.commit();
         setFormError("That shot plan is stale. Choose the target again.");
         return;
       }
       onShot(submission.outcome, shotContext);
+      proofActions?.commit();
     } catch (error) {
       setFormError(shotSubmissionFeedback(error));
     } finally {
@@ -556,16 +570,17 @@ function ActionDock({
           onToggle={onToggleCourseLimits} disabled={controlsDisabled} /> : null}
         {aroundGreen ? <ReadGreenButton active={showGreenReading} onToggle={onToggleGreenReading}
           disabled={controlsDisabled} aroundGreen /> : null}
-        <SimMenu id={id} onShot={onSimShot} onSimJump={onSimJump} onSimStart={onSimStart}
+        <SimMenu id={id} proofActions={proofActions} onShot={onSimShot} onSimJump={onSimJump} onSimStart={onSimStart}
           onError={setFormError} disabled={controlsDisabled} />
       </div>}
       review={aroundGreenSlopeReview(aroundGreen)}
       onSubmit={async (intent) => {
         onNonPuttSubmissionStart();
         try {
-          const submission = (await play.mutateAsync(intent)).playShot;
-          if (submission.stale || !submission.outcome) throw new Error("That shot plan is stale. Choose the target again.");
+          const submission = proofActions ? await proofActions.strike(intent) : (await play.mutateAsync(intent)).playShot;
+          if (submission.stale || !submission.outcome) { proofActions?.commit(); throw new Error("That shot plan is stale. Choose the target again."); }
           onShot(submission.outcome, { hole, situation });
+          proofActions?.commit();
         } finally { onNonPuttSubmissionEnd(); }
       }} />;
   }
@@ -610,7 +625,7 @@ function ActionDock({
           </DockField>
           <div className="flex flex-wrap items-center gap-2">
             <ReadGreenButton active={showGreenReading} onToggle={onToggleGreenReading} disabled={controlsDisabled} />
-            <SimMenu id={id} onShot={onSimShot} onSimJump={onSimJump} onSimStart={onSimStart}
+            <SimMenu id={id} proofActions={proofActions} onShot={onSimShot} onSimJump={onSimJump} onSimStart={onSimStart}
               onError={setFormError} disabled={controlsDisabled} />
             <Button size="lg" onClick={onPlay} disabled={play.isPending || putt.isPending || physicalPutt.isPending || controlsDisabled}>
               {physicalPutt.isPending ? "Playing…" : "Roll putt"}
@@ -622,7 +637,7 @@ function ActionDock({
           <div className="col-start-2 row-start-2 flex flex-wrap items-center gap-2 sm:row-start-1">
             {courseLimitsAvailable ? <CourseLimitsButton active={showCourseLimits}
               onToggle={onToggleCourseLimits} disabled={controlsDisabled} /> : null}
-            <SimMenu id={id} onShot={onSimShot} onSimJump={onSimJump} onSimStart={onSimStart}
+            <SimMenu id={id} proofActions={proofActions} onShot={onSimShot} onSimJump={onSimJump} onSimStart={onSimStart}
               onError={setFormError} disabled={controlsDisabled} />
           </div>
           <Button className="col-start-2 row-start-1 sm:col-start-3" size="lg" onClick={onPlay} disabled={putt.isPending || controlsDisabled}>{putt.isPending ? "Playing…" : "Putt"}</Button>
@@ -667,6 +682,7 @@ function SimMenu({
   onSimStart,
   onError,
   disabled,
+  proofActions,
 }: {
   id: string;
   onShot: (outcome: Outcome) => void;
@@ -674,6 +690,7 @@ function SimMenu({
   onSimStart: () => void;
   onError: (message: string) => void;
   disabled?: boolean;
+  proofActions?: ImageProofActions;
 }) {
   const simShot = useSimShot(id);
   const simHole = useSimHole(id);
@@ -700,7 +717,13 @@ function SimMenu({
 
   // A single simmed shot plays back like a manual one; simming a hole/round/event jumps past whole holes, so it
   // skips the between-hole ceremony and greets the landed hole with its intro.
-  const items: { label: string; run: () => void }[] = [
+  const items: { label: string; run: () => void }[] = proofActions ? [
+    { label: "Sim this shot", run: () => void simulate("Simulating proof shot", "none", () => proofActions.simShot(), result => {
+      if (result.stale || !result.outcome) { proofActions.commit(); throw new Error("Stale proof shot"); }
+      onShot(result.outcome);
+      proofActions.commit();
+    }) },
+  ] : [
     { label: "Sim this shot", run: () => void simulate("Simulating shot", "none", () => simShot.mutateAsync(), (result) => onShot(result.simShot)) },
     { label: "Sim to end of hole", run: () => void simulate("Simulating hole", "none", () => simHole.mutateAsync(), onSimJump) },
     { label: "Sim to end of round", run: () => void simulate("Simulating round", "immediate", () => simRound.mutateAsync(), onSimJump) },
@@ -818,8 +841,8 @@ function DetailsTab({ event, scorecard, courseGeneratorVersion, hole }: {
       {event ? <Stat label="Scene biome" value={humanize(event.courseType)} /> : null}
       {scorecard ? <Stat label="Round" value={`${scorecard.roundNumber} of ${ROUNDS_PER_EVENT}`} /> : null}
       {scorecard ? <Stat label="Hole" value={`${scorecard.currentHole} of 18`} /> : null}
-      <Stat label="Saved world generator" value={`${courseGeneratorVersion}`} />
-      {hole ? <Stat label="Active course generator" value={hole.courseGeneratorVersion == null ? "Unavailable" : `${hole.courseGeneratorVersion}`} /> : null}
+      <Stat label="Saved world generator" value={hole?.artwork ? "Not applicable — unsaved proof" : `${courseGeneratorVersion}`} />
+      {hole ? <Stat label="Active course generator" value={hole.artwork ? "Authored fixture" : hole.courseGeneratorVersion == null ? "Unavailable" : `${hole.courseGeneratorVersion}`} /> : null}
       {hole ? <div className="col-span-2"><Stat label="Canonical course biome" value={humanize(hole.canonicalBiome ?? event?.courseType ?? "unknown")} /></div> : null}
       {hole ? <div className="col-span-2"><Stat label="Hole layout seed" value={hole.layoutSeed} /></div> : null}
       {hole ? <div className="col-span-2"><Stat label="Geometry source" value={hole.geometry ? `${hole.canonicalGeometrySource ?? "Backend canonical"} · ${hole.geometry.regions.length} regions` : "Unavailable"} /></div> : null}

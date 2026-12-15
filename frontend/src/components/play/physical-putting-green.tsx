@@ -11,6 +11,9 @@ import { usePhysicalPuttPlayback } from "./use-physical-putt-playback";
 import { aroundGreenProjector } from "@/lib/play/around-green";
 import { ShotMotionOverlay } from "./shot-motion-overlay";
 import { pointerWorldTarget } from "@/lib/play/canonical-geometry";
+import { RegisteredImageBackground } from "./registered-image-background";
+import { registeredImageProjector, exactPolygonPath, type ImageProjector } from "@/lib/play/registered-image";
+import { projectCanonicalFlow } from "@/lib/play/canonical-geometry";
 import { PreviousOobMarker } from "./sporting-boundary";
 
 /** World-space putting SVG: terrain and slope data come from the authoritative hole. */
@@ -82,26 +85,30 @@ export function PhysicalPuttingGreen({
     const sceneWidth = frame.height * stageAspect;
     return { x: (width - sceneWidth) / 2, y: -frame.safeTop, width: sceneWidth, height: frame.height };
   }, [premiumFamily, stageAspect, frame.height, frame.safeTop, stageViewport]);
-  const cameraScene = useMemo(() => aroundGreen && stageViewport
+  const cameraScene = useMemo(() => (aroundGreen || hole.artwork) && stageViewport
     ? { x: scene.x, y: scene.y + frame.safeTop, width: scene.width, height: frame.safeHeight }
-    : scene, [aroundGreen, stageViewport, scene, frame.safeTop, frame.safeHeight]);
+    : scene, [aroundGreen, hole.artwork, stageViewport, scene, frame.safeTop, frame.safeHeight]);
   const cupDistanceFeet = Math.hypot(hole.geometry!.cup.x - origin.x, hole.geometry!.cup.y - origin.y) * 3;
   const basePadding = cupDistanceFeet >= 45 ? 6 : cupDistanceFeet >= 15 ? 3.5 : 2;
   const safeSceneWidth = Math.min(PHYSICAL_PUTTING_PRESENTATION.width, scene.width);
   const horizontalSpan = Math.abs(hole.geometry!.cup.x - origin.x);
   const neededVerticalSpan = horizontalSpan * PHYSICAL_PUTTING_PRESENTATION.width / Math.max(40, safeSceneWidth - 40);
   const visualPadding = premiumFamily ? Math.max(basePadding, (neededVerticalSpan - cupDistanceFeet / 3) / 2) : undefined;
-  const projector = useMemo(() => aroundGreen
+  const projector = useMemo(() => hole.artwork
+    ? registeredImageProjector(hole.artwork, aroundGreen ? "short-game" : "putting", cameraScene,
+      [origin, hole.geometry!.cup, ...(aroundGreen && aimPoint ? [aimPoint] : []),
+       ...(shotTrace ? [shotTrace.contact.position, shotTrace.finalPoint, ...(shotTrace.airbornePath ?? []).map(p=>p.position), ...(shotTrace.groundPath ?? []).map(p=>p.position)] : []),
+       ...trajectory.map(p=>p.position)]) : aroundGreen
     ? aroundGreenProjector(hole, cameraScene, fringePutting ? undefined : aimPoint, shotTrace)
     : physicalPuttingProjector(origin, hole.geometry!.cup, green, visualPadding),
-  [aroundGreen, hole, cameraScene, fringePutting, aimPoint, shotTrace, origin, green, visualPadding]);
+  [aroundGreen, hole, cameraScene, fringePutting, aimPoint, shotTrace, trajectory, origin, green, visualPadding]);
   const traversedTrajectory = physicalTraversedTrajectory(trajectory, elapsed);
   const moving = trajectory.length ? physicalTrajectoryPoint(trajectory, elapsed) : origin;
   const ballPoint = projector.project(moving);
   const cup = projector.project(hole.geometry!.cup);
   const originPoint = projector.project(origin);
   const path = traversedTrajectory.length > 1 ? traversedTrajectory.map((sample, index) => `${index === 0 ? "M" : "L"}${projector.project(sample.position).x} ${projector.project(sample.position).y}`).join(" ") : null;
-  const greenPath = puttingPolygonPath(green, projector);
+  const greenPath = hole.artwork ? exactPolygonPath(green, projector.project) : puttingPolygonPath(green, projector);
   const aimEnd = projector.project(physicalAimGuideEndpoint(origin, aimDirection,
     Math.hypot(hole.geometry!.cup.x - origin.x, hole.geometry!.cup.y - origin.y)));
   const cupMarkerRadius = Math.max(aroundGreen ? 2.5 : 0, physicalWorldMarkerRadius(PHYSICAL_CUP_RADIUS_YARDS, projector.pixelsPerYard));
@@ -133,14 +140,14 @@ export function PhysicalPuttingGreen({
   return <svg ref={svgRef} viewBox={`${scene.x} ${scene.y} ${scene.width} ${scene.height}`} className={premiumFamily ? "absolute inset-0 block h-full w-full touch-manipulation" : "block max-h-full max-w-full"} role="img"
     aria-label={fringePutting ? "Physical fringe putt: click or tap to choose a starting line"
       : aroundGreen ? "Around the green: click or tap to aim a short-game shot" : "Physical putting green: choose a starting line by clicking the green"} onPointerDown={chooseLine}>
-    {premiumFamily ? <PremiumPuttingTerrain hole={hole} projector={projector} family={premiumFamily} id={clipId} greenPath={greenPath} scene={scene} aroundGreen={aroundGreen}/>
+    {hole.artwork ? <RegisteredImageBackground hole={hole} projector={projector as ImageProjector}/> : premiumFamily ? <PremiumPuttingTerrain hole={hole} projector={projector} family={premiumFamily} id={clipId} greenPath={greenPath} scene={scene} aroundGreen={aroundGreen}/>
       : <rect width={PHYSICAL_PUTTING_PRESENTATION.width} height={PHYSICAL_PUTTING_PRESENTATION.height} fill={PHYSICAL_PUTTING_SVG_STYLE.canvasFill} />}
     <defs><clipPath id={clipId}><path d={greenPath} /></clipPath></defs>
     {!premiumFamily ? <><path d={greenPath} fill={PHYSICAL_PUTTING_SVG_STYLE.greenFill} fillOpacity=".62" stroke="var(--border-strong)" strokeWidth="2" />
       <path d={greenPath} fill="none" stroke="var(--foreground)" strokeOpacity=".18" strokeWidth=".8" /></> : null}
-    {(showReading || premiumFamily) ? <GreenReading samples={hole.physicalGreen?.slopeSamples ?? []}
+    {(showReading || premiumFamily) && (!hole.artwork || showReading) ? <GreenReading samples={hole.physicalGreen?.slopeSamples ?? []}
       contours={hole.physicalGreen?.contours ?? []} projector={projector} clipId={clipId} premium={!!premiumFamily}
-      showArrows={showReading} scene={aroundGreen ? cameraScene : undefined} /> : null}
+      showArrows={showReading} scene={aroundGreen ? cameraScene : undefined} registered={!!hole.artwork} /> : null}
     {path ? <path d={path} fill="none" stroke={premiumFamily ? "#eef6e5" : "var(--foreground)"} strokeWidth="1.5" strokeOpacity=".72" pointerEvents="none" /> : null}
     {(!aroundGreen || fringePutting) && physicalAimGuideVisible(trajectory.length > 0) ? <g aria-label="Submitted starting direction">
       <line x1={originPoint.x} y1={originPoint.y} x2={aimEnd.x} y2={aimEnd.y} stroke={premiumFamily ? "#132c1b" : PHYSICAL_PUTTING_SVG_STYLE.guideOutline} strokeWidth="4" strokeLinecap="round" strokeOpacity=".7" pointerEvents="none" />
@@ -159,7 +166,7 @@ export function PhysicalPuttingGreen({
     <g aria-label={aroundGreen ? "Cup marker at authoritative pin" : "Physical cup opening, 4.25 inches"}>
       {premiumFamily ? <ellipse cx={cup.x + 1.2} cy={cup.y + 1.7} rx={Math.max(2, cupMarkerRadius * 1.3)} ry={Math.max(1.3, cupMarkerRadius * .8)} fill="#223e23" opacity=".38" pointerEvents="none"/> : null}
       <circle cx={cup.x} cy={cup.y} r={cupMarkerRadius} fill={premiumFamily ? "#0c1811" : PHYSICAL_PUTTING_SVG_STYLE.cupFill} stroke={premiumFamily ? "#c8d9b0" : "var(--gold)"} strokeWidth={Math.max(.6, cupMarkerRadius * .22)} pointerEvents="none" />
-      {premiumFamily ? <g pointerEvents="none" opacity=".86" aria-label="Flag anchored at cup">
+      {premiumFamily && !hole.artwork?.bakedMarkers ? <g pointerEvents="none" opacity=".86" aria-label="Flag anchored at cup">
         <path d={`M${cup.x} ${cup.y} v ${-flagHeight}`} stroke="#f3eee1" strokeWidth={Math.min(1.5, flagScale)}/>
         <path d={`M${cup.x} ${cup.y - flagHeight} l ${flagWidth} ${flagHalfHeight} ${-flagWidth} ${flagHalfHeight} Z`} fill="#e45d48"/>
       </g> : null}
@@ -169,7 +176,7 @@ export function PhysicalPuttingGreen({
     </g> : null}
     {!shotTrace ? <g aria-label={aroundGreen ? "Ball marker at authoritative lie" : "Golf ball, 1.68 inches"}>
       {premiumFamily ? <ellipse cx={ballPoint.x + 1} cy={ballPoint.y + 1.3} rx={Math.max(1.5, ballMarkerRadius * 1.2)} ry={Math.max(.8, ballMarkerRadius * .65)} fill="#142d1d" opacity=".48" pointerEvents="none"/> : null}
-      <circle cx={ballPoint.x} cy={ballPoint.y} r={ballMarkerRadius} fill={premiumFamily ? `url(#${clipId}-ball)` : PHYSICAL_PUTTING_SVG_STYLE.ballFill} pointerEvents="none" />
+      <circle cx={ballPoint.x} cy={ballPoint.y} r={ballMarkerRadius} fill={premiumFamily && !hole.artwork ? `url(#${clipId}-ball)` : PHYSICAL_PUTTING_SVG_STYLE.ballFill} pointerEvents="none" />
     </g> : null}
     {shotTrace ? <ShotMotionOverlay trace={shotTrace} project={projector.project}
       contact={projector.project(shotTrace.contact.position)} finalPoint={projector.project(shotTrace.finalPoint)}
@@ -180,7 +187,7 @@ export function PhysicalPuttingGreen({
   </svg>;
 }
 
-export function GreenReading({ samples, contours, projector, clipId, premium, showArrows, scene }: {
+export function GreenReading({ samples, contours, projector, clipId, premium, showArrows, scene, registered = false }: {
   samples: NonNullable<HoleGeom["physicalGreen"]>["slopeSamples"];
   contours: NonNullable<HoleGeom["physicalGreen"]>["contours"];
   projector: PhysicalPuttingProjector;
@@ -188,6 +195,7 @@ export function GreenReading({ samples, contours, projector, clipId, premium, sh
   premium: boolean;
   showArrows: boolean;
   scene?: { x: number; y: number; width: number; height: number };
+  registered?: boolean;
 }) {
   const sampled = visibleSlopeSamples(samples, projector, scene);
   const readableSamples = premium ? [...sampled.reduce((cells, sample) => {
@@ -208,7 +216,9 @@ export function GreenReading({ samples, contours, projector, clipId, premium, sh
       const point = projector.project(sample.position);
       const severity = Math.min(1, sample.slope / .04);
       const magnitude = 8 + severity * 8;
-      const end = { x: point.x + sample.downhillX * magnitude, y: point.y - sample.downhillY * magnitude };
+      const flow = registered ? projectCanonicalFlow(sample.position, { x: sample.downhillX, y: sample.downhillY }, projector.project) : null;
+      const end = flow ? { x: point.x + flow.x * magnitude, y: point.y + flow.y * magnitude }
+        : { x: point.x + sample.downhillX * magnitude, y: point.y - sample.downhillY * magnitude };
       return <g key={index} opacity={premium ? ".64" : ".85"} pointerEvents="none">
         <circle cx={point.x} cy={point.y} r={1.4 + severity * 1.8} fill={premium ? "#b9dd9d" : "var(--info)"} opacity=".5" />
         {sample.slope > 0.002 ? <path d={`M${point.x} ${point.y} L${end.x} ${end.y}`} stroke={premium ? "#b9dd9d" : "var(--info)"} strokeWidth={1.25 + severity} markerEnd={`url(#downhill-arrow-${clipId})`} /> : null}
