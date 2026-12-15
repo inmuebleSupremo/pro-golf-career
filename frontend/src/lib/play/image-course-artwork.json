@@ -1,0 +1,28 @@
+{
+  "id": "champions-bay-links-h7-gate-a-corrected",
+  "worldYardsPerNativePixel": 0.6097859247835314,
+  "teePixel": [703, 1090],
+  "cupPixel": [711, 152],
+  "views": {
+    "full-hole": {
+      "url": "/fixtures/image-course-proof/full-hole.png",
+      "width": 1402,
+      "height": 1182,
+      "cropOrigin": [0, 0]
+    },
+    "short-game": {
+      "url": "/fixtures/image-course-proof/short-game.png",
+      "width": 280,
+      "height": 260,
+      "cropOrigin": [575, 25]
+    },
+    "putting": {
+      "url": "/fixtures/image-course-proof/putting.png",
+      "width": 110,
+      "height": 100,
+      "cropOrigin": [652, 103]
+    }
+  },
+  "bakedMarkers": true,
+  "sourceCommit": "3511e8a"
+}
