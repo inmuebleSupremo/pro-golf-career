@@ -46,6 +46,17 @@ function input(id: string, value: string) {
 }
 
 function select(id: string, value: string) {
+  if (id === "nationality") {
+    if (host.querySelector("#nationality")?.getAttribute("aria-expanded") !== "true") {
+      act(() => host.querySelector<HTMLButtonElement>("#nationality")!.click());
+    }
+    act(() =>
+      host
+        .querySelector<HTMLButtonElement>(`[role="radio"][data-value="${value}"]`)!
+        .dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1 })),
+    );
+    return;
+  }
   const element = host.querySelector<HTMLSelectElement>(`#${id}`)!;
   act(() => {
     element.value = value;
@@ -115,7 +126,8 @@ describe("golfer creation steps", () => {
     await click("Back");
     expect(host.querySelector<HTMLInputElement>("#firstName")?.value).toBe("Bez");
     expect(host.querySelector<HTMLInputElement>("#lastName")?.value).toBe("Inga");
-    expect(host.querySelector<HTMLSelectElement>("#nationality")?.value).toBe("GBR");
+    expect(host.querySelector("#nationality")?.getAttribute("data-value")).toBe("GBR");
+    expect(host.querySelector("#nationality img")?.getAttribute("src")).toBe("/flags/gb.svg");
     expect(host.querySelector<HTMLInputElement>("#startAge")?.value).toBe("21");
   });
 
@@ -148,6 +160,9 @@ describe("golfer creation steps", () => {
     expect(host.textContent).toContain("Club Champion · Mental Fortress · United Kingdom · Age 21");
     expect(host.textContent).toContain("Begins on the Development tour");
     expect(host.querySelectorAll(".golfer-creation__summary-card")).toHaveLength(4);
+    expect(
+      host.querySelector('.golfer-creation__summary-card img[src="/flags/gb.svg"]'),
+    ).not.toBeNull();
     expect(state.create).not.toHaveBeenCalled();
 
     await click("Back to setup");
@@ -206,4 +221,25 @@ describe("golfer creation steps", () => {
     expect(state.create.mock.calls[1][0]).toEqual(state.create.mock.calls[0][0]);
     expect(state.push).toHaveBeenCalledWith("/career/world-two");
   });
+});
+
+it("keeps nationality validation accessible and carries a flagged home nation through confirmation", async () => {
+  input("firstName", "Bez");
+  input("lastName", "Inga");
+  await click("Next: Career setup");
+  const control = host.querySelector<HTMLButtonElement>("#nationality")!;
+  expect(control.getAttribute("data-invalid")).toBe("true");
+  expect(control.getAttribute("aria-describedby")).toBe("nationality-error");
+  act(() => control.click());
+  expect(host.querySelector('[role="radiogroup"]')?.getAttribute("aria-invalid")).toBe("true");
+  select("nationality", "NIR");
+  expect(control.querySelector("img")?.getAttribute("src")).toBe("/flags/gb-nir.svg");
+  await click("Next: Career setup");
+  choose("Playing-style archetype", "Mental Fortress");
+  await click("Create golfer");
+  expect(host.textContent).toContain("Northern Ireland");
+  expect(
+    host.querySelector('.golfer-creation__summary-card img[src="/flags/gb-nir.svg"]'),
+  ).not.toBeNull();
+  expect(state.create).not.toHaveBeenCalled();
 });

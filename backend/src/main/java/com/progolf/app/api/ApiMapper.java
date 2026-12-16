@@ -117,7 +117,7 @@ public final class ApiMapper {
 
     /** A golfer's identity for a leaderboard/reference row: stable id + full name. */
     public static GolferDto golfer(ProfessionalGolfer g) {
-        return new GolferDto(g.id(), g.player().identity().fullName());
+        return new GolferDto(g.id(), g.player().identity().fullName(), g.player().identity().nationality().name(), g.player().identity().compactName());
     }
 
     public static ScheduleEntryDto schedule(PlayerScheduleEntry e) {
@@ -349,7 +349,7 @@ public final class ApiMapper {
                         row.golfer().player().identity().fullName(), row.score(), row.roundsPlayed(),
                         board.stream().anyMatch(other -> other != row && other.position() == row.position()),
                         result.finishingOrder().stream().filter(f -> f.golfer().player().id()
-                                .equals(row.golfer().player().id())).findFirst().orElseThrow().madeCut())).toList();
+                                .equals(row.golfer().player().id())).findFirst().orElseThrow().madeCut(), row.golfer().player().identity().nationality().name())).toList();
         List<FinishedEventDto.Round> rounds = event.playerRounds().stream().map(round ->
                 new FinishedEventDto.Round(round.roundNumber(),
                         round.holes().stream().mapToInt(hole -> hole.strokes()).sum(), round.scoreVsPar())).toList();

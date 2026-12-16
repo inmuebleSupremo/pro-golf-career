@@ -5,5 +5,6 @@ package com.progolf.app.api.dto;
  * decayed ranking value as of now. Enriches {@code sim.ranking.RankingStanding} with the golfer's name
  * (resolved in WorldService).
  */
-public record RankingRowDto(int position, String golferId, String name, double rankingValue) {
+public record RankingRowDto(int position, String golferId, String name, double rankingValue, String nationality) {
+    public RankingRowDto(int position, String golferId, String name, double rankingValue) { this(position, golferId, name, rankingValue, null); }
 }

@@ -230,7 +230,7 @@ class WorldServiceRoundReviewCheckpointTest {
     }
 
     @Test
-    void descriptorFreeV6ReviewUsesFrozenLegacySetupAndRetainsItAfterV7Resave() throws Exception {
+    void descriptorFreeV6ReviewUsesFrozenLegacySetupAndRetainsItAfterV8Resave() throws Exception {
         WorldService service = service();
         String liveId = pendingReview(service);
         service.saveCareer(OWNER, liveId);
@@ -246,7 +246,7 @@ class WorldServiceRoundReviewCheckpointTest {
         assertThat(restored.playerEvent()).isEqualTo(completed.snapshot().reviewCheckpoint().playerEvent());
 
         restarted.saveCareer(OWNER, restoredId);
-        assertThat(reviewEnvelope().formatVersion()).isEqualTo(7);
+        assertThat(reviewEnvelope().formatVersion()).isEqualTo(8);
         var savedLegacy = new FilesystemSaveGameStore(directory.toString()).load(OWNER, SAVE)
                 .snapshot().reviewCheckpoint().preparation();
         assertThat(savedLegacy).isEqualTo(restored.preparation());

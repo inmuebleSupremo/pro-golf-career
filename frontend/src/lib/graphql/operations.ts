@@ -356,6 +356,7 @@ export const HallOfFameDocument = graphql(`
     hallOfFame(id: $id) {
       golferId
       name
+      nationality
       season
       score
       careerWins
@@ -370,6 +371,7 @@ export const WorldRankingsDocument = graphql(`
       position
       golferId
       name
+      nationality
       rankingValue
     }
   }
@@ -603,6 +605,8 @@ export const PlayerCalendarDocument = graphql(`
         winner {
           position
           name
+          golferId
+          nationality
           score
           madeCut
           earnings
@@ -610,6 +614,8 @@ export const PlayerCalendarDocument = graphql(`
         topThree {
           position
           name
+          golferId
+          nationality
           score
           madeCut
           earnings
@@ -617,6 +623,8 @@ export const PlayerCalendarDocument = graphql(`
         playerFinish {
           position
           name
+          golferId
+          nationality
           score
           madeCut
           earnings
@@ -918,7 +926,7 @@ export const PlayStateDocument = graphql(`
       position
       golfer {
         id
-        name
+        name nationality compactName
       }
       score
       roundsPlayed
@@ -942,7 +950,7 @@ export const PlayStateDocument = graphql(`
       playerScore prize winnerGolferId winnerName winnerScore winningMargin shotsBehindWinner
       cutApplied cutLineScore playoffOutcome milestone
       rounds { number strokes toPar }
-      standings { position golferId name score roundsPlayed tied madeCut }
+      standings { position golferId name nationality score roundsPlayed tied madeCut }
     }
     roundReview(id: $id) {
       tournamentId catalogueId tournamentName location tourTier prestige
@@ -951,7 +959,7 @@ export const PlayStateDocument = graphql(`
       standingsLabel playerGolferId roundStrokes roundToPar cumulativeToPar
       position tiedPosition strokesBehind leadMargin cutStatus checkpointState
       completedRounds { roundNumber strokes toPar holes { holeNumber par strokes } }
-      leaderboard { position golfer { id name } score roundsPlayed }
+      leaderboard { position golfer { id name nationality compactName } score roundsPlayed }
     }
   }
 `);
@@ -967,7 +975,7 @@ export const RoundReviewDocument = graphql(`
       position tiedPosition strokesBehind leadMargin cutStatus
       checkpointState
       completedRounds { roundNumber strokes toPar holes { holeNumber par strokes } }
-      leaderboard { position golfer { id name } score roundsPlayed }
+      leaderboard { position golfer { id name nationality compactName } score roundsPlayed }
     }
   }
 `);
@@ -1238,6 +1246,29 @@ export const CompleteEventDocument = graphql(`
       season
       week
       hasPendingEvent
+    }
+  }
+`);
+
+export const GolferProfileDocument = graphql(`
+  query GolferProfile($id: ID!, $golferId: ID!) {
+    golferProfile(id: $id, golferId: $golferId) {
+      golferId name compactName nationality age hometown tour retired handedness
+      worldRanking tourStanding tourSeasonPoints tourStandingTied wins majors careerEarnings playingCharacteristics
+      recentResults { eventName season week position score madeCut withdrawn earnings }
+    }
+  }
+`);
+
+export const HistoricalResultsDocument = graphql(`
+  query HistoricalResults($id: ID!, $season: Int!) {
+    historicalResults(id: $id, season: $season) {
+      tournamentId name season week
+      result {
+        winner { position golferId name nationality score madeCut earnings }
+        topThree { position golferId name nationality score madeCut earnings }
+        playerFinish { position golferId name nationality score madeCut earnings }
+      }
     }
   }
 `);

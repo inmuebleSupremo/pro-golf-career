@@ -1,3 +1,4 @@
+import { GolferProfileProvider } from "@/components/career/golfer-profile";
 import { CommandShell } from "@/components/command/command-shell";
 
 /*
@@ -13,5 +14,5 @@ export default async function CareerLayout({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  return <CommandShell id={id}>{children}</CommandShell>;
+  return <CommandShell id={id}><GolferProfileProvider id={id}>{children}</GolferProfileProvider></CommandShell>;
 }

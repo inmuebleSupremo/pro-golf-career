@@ -45,15 +45,16 @@ public class FilesystemSaveGameStore implements SaveGameStore {
     private static final Logger LOG = LoggerFactory.getLogger(FilesystemSaveGameStore.class);
 
     /**
-     * V7 pins pending tournament preparation. Pre-Package-B V6 binaries reject it before reading the payload;
-     * V2 through V6 remain readable by this binary.
+     * V8 protects durable identity migration provenance and new sporting nationality identifiers.
+     * V2 through V7 remain readable. V7+ review checkpoints require preparation provenance.
+     * Older binaries reject V8 before they can drop identity metadata and repeat migration.
      *
      * <p>v2: every golfer carries a {@code potential} (spec: player-development). A v1 save has no ceiling
      * recorded for anyone, and one cannot be inferred after the fact — a golfer's talent is drawn at
      * generation, and their attributes today say nothing about how much headroom they were born with. Such a
      * save is rejected rather than loaded against a guessed ceiling.
      */
-    static final int FORMAT_VERSION = 7;
+    static final int FORMAT_VERSION = 8;
     /** The envelope stores the full snapshot as one string; 256 MiB allows roughly 11x the Season 5 payload. */
     static final int MAX_SAVE_STRING_LENGTH = 256 * 1024 * 1024;
     private static final int MIN_READABLE_FORMAT_VERSION = 2;
@@ -187,7 +188,7 @@ public class FilesystemSaveGameStore implements SaveGameStore {
             SaveGame game = mapper.readValue(envelope.payload(), SaveGame.class);
             if (game.snapshot() != null && game.snapshot().reviewCheckpoint() != null) {
                 boolean hasPreparation = game.snapshot().reviewCheckpoint().preparation() != null;
-                if (hasPreparation != (envelope.formatVersion() == FORMAT_VERSION)) {
+                if (hasPreparation != (envelope.formatVersion() >= 7)) {
                     throw new SaveCorruptedException(saveId, "invalid review preparation provenance");
                 }
             }

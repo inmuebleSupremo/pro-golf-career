@@ -168,10 +168,10 @@ function finishedResult(): FinishedResult {
     winningMargin: null, shotsBehindWinner: null, cutApplied: true, cutLineScore: 0,
     playoffOutcome: "NONE", milestone: null,
     standings: [
-      ...Array.from({ length: 10 }, (_, index) => ({ position: index + 1, golferId: `ai-${index}`,
+      ...Array.from({ length: 10 }, (_, index) => ({ position: index + 1, golferId: `ai-${index}`, nationality: "USA",
         name: index === 0 ? "Alex Winner" : `Golfer ${index}`, score: -14 + index,
         roundsPlayed: 4, tied: false, madeCut: true })),
-      { position: 12, golferId: "player", name: "Sam Okoye", score: 2,
+      { position: 12, golferId: "player", nationality: "USA", name: "Sam Okoye", score: 2,
         roundsPlayed: 2, tied: false, madeCut: false },
     ],
   };
@@ -208,7 +208,7 @@ it("keeps a lower top-ten player visible beside the leading rows", () => {
   state.result = { ...base, madeCut: true, playerPosition: 10, playerScore: -5,
     rounds: [...base.rounds, { number: 3, strokes: 66, toPar: -6 }, { number: 4, strokes: 71, toPar: -1 }],
     standings: [...base.standings.slice(0, 9),
-      { position: 10, golferId: "player", name: "Sam Okoye", score: -5, roundsPlayed: 4, tied: false, madeCut: true }],
+      { position: 10, golferId: "player", nationality: "USA", name: "Sam Okoye", score: -5, roundsPlayed: 4, tied: false, madeCut: true }],
   };
   render();
   expect(host.querySelector('section[aria-label="Final standings"] ol li:first-child')?.textContent).toContain("Alex Winner");
@@ -220,8 +220,8 @@ it("renders a tied strong finish with conventional notation", () => {
   state.result = { ...finishedResult(), madeCut: true, playerPosition: 6, tiedPosition: true,
     playerScore: -10, shotsBehindWinner: 4, cutApplied: false, cutLineScore: null,
     rounds: [...finishedResult().rounds, { number: 3, strokes: 66, toPar: -6 }, { number: 4, strokes: 66, toPar: -6 }],
-    standings: [{ position: 1, golferId: "ai-0", name: "Alex Winner", score: -14, roundsPlayed: 4, tied: false, madeCut: true },
-      { position: 6, golferId: "player", name: "Sam Okoye", score: -10, roundsPlayed: 4, tied: true, madeCut: true }],
+    standings: [{ position: 1, golferId: "ai-0", nationality: "USA", name: "Alex Winner", score: -14, roundsPlayed: 4, tied: false, madeCut: true },
+      { position: 6, golferId: "player", nationality: "USA", name: "Sam Okoye", score: -10, roundsPlayed: 4, tied: true, madeCut: true }],
   };
   render();
   expect(host.querySelector("h1")?.textContent).toBe("Tied 6th");
@@ -232,8 +232,8 @@ it("renders a tied strong finish with conventional notation", () => {
 it("uses explicit playoff defeat rather than a zero-shot deficit", () => {
   state.result = { ...finishedResult(), madeCut: true, playerPosition: 2, playerScore: -14,
     playoffOutcome: "LOST", cutApplied: false, cutLineScore: null,
-    standings: [{ position: 1, golferId: "ai-0", name: "Alex Winner", score: -14, roundsPlayed: 4, tied: false, madeCut: true },
-      { position: 2, golferId: "player", name: "Sam Okoye", score: -14, roundsPlayed: 4, tied: false, madeCut: true }],
+    standings: [{ position: 1, golferId: "ai-0", nationality: "USA", name: "Alex Winner", score: -14, roundsPlayed: 4, tied: false, madeCut: true },
+      { position: 2, golferId: "player", nationality: "USA", name: "Sam Okoye", score: -14, roundsPlayed: 4, tied: false, madeCut: true }],
   };
   render();
   expect(host.textContent).toContain("Lost in a playoff");
@@ -245,8 +245,8 @@ it("renders a major champion with the authoritative prize and one milestone", ()
     playerPosition: 1, playerScore: -14, prize: 2200000, winnerGolferId: "player", winnerName: "Sam Okoye",
     winnerScore: -14, winningMargin: 2, playoffOutcome: "NONE", milestone: "FIRST_MAJOR",
     rounds: [...finishedResult().rounds, { number: 3, strokes: 64, toPar: -8 }, { number: 4, strokes: 64, toPar: -8 }],
-    standings: [{ position: 1, golferId: "player", name: "Sam Okoye", score: -14, roundsPlayed: 4, tied: false, madeCut: true },
-      { position: 2, golferId: "ai-0", name: "Alex Runner-up", score: -12, roundsPlayed: 4, tied: false, madeCut: true }],
+    standings: [{ position: 1, golferId: "player", nationality: "USA", name: "Sam Okoye", score: -14, roundsPlayed: 4, tied: false, madeCut: true },
+      { position: 2, golferId: "ai-0", nationality: "USA", name: "Alex Runner-up", score: -12, roundsPlayed: 4, tied: false, madeCut: true }],
   };
   render();
   expect(host.querySelector("h1")?.textContent).toBe("Champion");

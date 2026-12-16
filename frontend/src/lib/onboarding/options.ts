@@ -1,3 +1,4 @@
+import { HUMAN_NATIONALITIES, nationalityInfo } from "@/lib/golfer-nationality";
 /*
  * Onboarding option data, mirroring the engine enums. These lists are a UX
  * convenience; the backend is the real validator (a bad enum name → BAD_REQUEST
@@ -46,25 +47,8 @@ export interface NationalityOption {
   label: string;
 }
 
-/** The 16 engine `Nationality` values with display labels. */
-export const NATIONALITIES: readonly NationalityOption[] = [
-  { value: "USA", label: "United States" },
-  { value: "GBR", label: "United Kingdom" },
-  { value: "IRL", label: "Ireland" },
-  { value: "ESP", label: "Spain" },
-  { value: "ZAF", label: "South Africa" },
-  { value: "AUS", label: "Australia" },
-  { value: "JPN", label: "Japan" },
-  { value: "KOR", label: "South Korea" },
-  { value: "SWE", label: "Sweden" },
-  { value: "GER", label: "Germany" },
-  { value: "FRA", label: "France" },
-  { value: "CAN", label: "Canada" },
-  { value: "ARG", label: "Argentina" },
-  { value: "NZL", label: "New Zealand" },
-  { value: "ITA", label: "Italy" },
-  { value: "MEX", label: "Mexico" },
-];
+/** Human choices include legacy GBR independently of AI eligibility. */
+export const NATIONALITIES: readonly NationalityOption[] = HUMAN_NATIONALITIES;
 
 export interface ArchetypeOption {
   /** Engine `Archetype` enum name (submitted as-is). */
@@ -107,11 +91,10 @@ export const ARCHETYPES: readonly ArchetypeOption[] = [
   },
 ];
 
-const NATIONALITY_LABELS = new Map(NATIONALITIES.map((n) => [n.value, n.label]));
 const ARCHETYPE_LABELS = new Map(ARCHETYPES.map((a) => [a.value, a.label]));
 
 export function nationalityLabel(value: string): string {
-  return NATIONALITY_LABELS.get(value) ?? value;
+  return nationalityInfo(value)?.label ?? value;
 }
 
 export function archetypeLabel(value: string): string {

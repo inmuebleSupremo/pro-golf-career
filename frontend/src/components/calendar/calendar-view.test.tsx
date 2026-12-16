@@ -6,7 +6,13 @@ import { expect, it, vi } from "vitest";
 import { CalendarView } from "./calendar-view";
 
 const acknowledge = vi.hoisted(() => vi.fn());
-const state = vi.hoisted(() => ({ calendarUnavailable: false, resting: false, legacyPins: false }));
+const state = vi.hoisted(() => ({
+  calendarUnavailable: false,
+  resting: false,
+  legacyPins: false,
+  season: 1,
+  hasEntries: false,
+}));
 const setResting = vi.hoisted(() => vi.fn());
 const adoptPins = vi.hoisted(() => vi.fn());
 
@@ -17,15 +23,23 @@ vi.mock("@/components/career/spoke", () => ({
 vi.mock("@/components/calendar/season-calendar", () => ({
   SeasonCalendar: () => <div>Season calendar</div>,
 }));
+vi.mock("./historical-results", () => ({
+  HistoricalResults: ({ season }: { season: number }) => (
+    <section>Retained season {season}</section>
+  ),
+}));
 vi.mock("@/components/command/identity-strip", () => ({
   SimSeasonControl: ({ id }: { id: string }) => <button data-session={id}>Sim season</button>,
 }));
 vi.mock("@/lib/api/queries", () => ({
   usePlayerCalendar: () => ({
     isSuccess: true,
-    data: { playerCalendar: [], playerResting: state.resting },
+    data: {
+      playerCalendar: state.hasEntries ? [{ week: 1, played: false }] : [],
+      playerResting: state.resting,
+    },
   }),
-  useCareerOverview: () => ({ data: { world: { season: 1, week: 4 } } }),
+  useCareerOverview: () => ({ data: { world: { season: state.season, week: 4 } } }),
   usePinPlacementStatus: () => ({
     data: {
       pinPlacementStatus: {
@@ -122,4 +136,50 @@ it("keeps the historical-pin adoption action only for relevant legacy careers", 
   act(() => root.unmount());
   host.remove();
   state.legacyPins = false;
+});
+
+it("switches past seasons read-only and restores the current schedule controls and desktop sizing", () => {
+  (
+    globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }
+  ).IS_REACT_ACT_ENVIRONMENT = true;
+  vi.stubGlobal(
+    "matchMedia",
+    vi.fn(() => ({ matches: true })),
+  );
+  state.season = 3;
+  state.hasEntries = true;
+  state.calendarUnavailable = false;
+  acknowledge.mockClear();
+  setResting.mockClear();
+  adoptPins.mockClear();
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  act(() => root.render(<CalendarView id="career-session" />));
+  const page = host.firstElementChild as HTMLElement;
+  expect(host.textContent).toContain("Season calendar");
+  expect(page.style.height).not.toBe("");
+  const select = host.querySelector<HTMLSelectElement>('[aria-label="Calendar season"]')!;
+  act(() => {
+    select.value = "1";
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  expect(host.textContent).toContain("Retained season 1");
+  expect(host.textContent).not.toContain("Sim season");
+  expect(page.style.height).toBe("");
+  expect(acknowledge).not.toHaveBeenCalled();
+  expect(setResting).not.toHaveBeenCalled();
+  expect(adoptPins).not.toHaveBeenCalled();
+  act(() => {
+    select.value = "current";
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  expect(host.textContent).toContain("Season calendar");
+  expect(host.textContent).toContain("Sim season");
+  expect(page.style.height).not.toBe("");
+  act(() => root.unmount());
+  host.remove();
+  state.season = 1;
+  state.hasEntries = false;
+  vi.unstubAllGlobals();
 });

@@ -1,4 +1,5 @@
 "use client";
+import { GolferName } from "@/components/career/golfer-profile";
 
 import { SpokeShell, SpokeEmpty, useSpokeGate } from "@/components/career/spoke";
 import { useHallOfFame, usePlayerProfile } from "@/lib/api/queries";
@@ -9,6 +10,7 @@ type Induction = {
   season: number;
   score: number;
   careerWins: number;
+  nationality?: string | null;
 };
 
 /** Hall-of-Fame spoke: the world's inductions, the player's own highlighted. */
@@ -37,7 +39,7 @@ export function HallOfFameView({ id }: { id: string }) {
                 <div className="flex min-w-0 flex-col gap-1">
                   <span className="flex items-center gap-2">
                     <span className={`truncate font-medium ${isPlayer ? "text-primary" : ""}`}>
-                      {induction.name}
+                      <GolferName golferId={induction.golferId} name={induction.name} nationality={induction.nationality} />
                     </span>
                     {isPlayer ? (
                       <span className="text-subtle-foreground text-xs">(you)</span>

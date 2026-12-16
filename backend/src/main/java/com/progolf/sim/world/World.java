@@ -148,6 +148,7 @@ public final class World {
 
     private final long masterSeed;
     private final WorldConfig config;
+    private com.progolf.sim.population.GolferIdentityPolicy identityPolicy = com.progolf.sim.population.GolferIdentityPolicy.LEGACY;
     private final int courseGeneratorVersion;
     private PinPlacementVersion defaultPinPlacementVersion;
     private final WorldCalendar calendar;
@@ -272,6 +273,10 @@ public final class World {
 
     /** Explicit provenance for a fresh world; restore always uses the version pinned in its snapshot. */
     public static World create(long masterSeed, WorldConfig config, int courseGeneratorVersion) {
+        return create(masterSeed, config, courseGeneratorVersion, com.progolf.sim.population.GolferIdentityPolicy.LEGACY);
+    }
+
+    public static World create(long masterSeed, WorldConfig config, int courseGeneratorVersion, com.progolf.sim.population.GolferIdentityPolicy policy) {
         // The authored catalogue describes the standard 30-week cadence. Small/custom profiles retain their
         // proportional schedule until they have an authored catalogue of their own.
         Integer catalogueVersion = SeasonCadence.appliesTo(config) ? DevelopmentTourCatalogue.VERSION : null;
@@ -279,6 +284,7 @@ public final class World {
                 catalogueVersion, catalogueVersion == null ? null : ProTourCatalogue.VERSION,
                 catalogueVersion == null ? null : ProTourCatalogue.VENUE_VERSION,
                 catalogueVersion == null ? CalendarPolicy.LEGACY_CONSECUTIVE_WEEKS : CalendarPolicy.ANNUAL_2026);
+        world.identityPolicy = Objects.requireNonNull(policy, "identityPolicy");
         world.bootstrap();
         return world;
     }
@@ -588,11 +594,16 @@ public final class World {
 
     /** Rebuilds an identical world from a snapshot, regenerating the seed-derived parts (spec: world-snapshot). */
     public static World restore(long masterSeed, WorldConfig config, WorldSnapshot s) {
+        return restore(masterSeed, config, s, com.progolf.sim.population.GolferIdentityPolicy.LEGACY);
+    }
+
+    public static World restore(long masterSeed, WorldConfig config, WorldSnapshot s, com.progolf.sim.population.GolferIdentityPolicy policy) {
         int version = s.courseGeneratorVersion() == null
                 ? CourseGenConstants.V1_GENERATOR_VERSION : s.courseGeneratorVersion();
         World w = new World(masterSeed, config, version, s.coursePoolPolicy() == null
                 ? CoursePoolPolicy.LEGACY_SIX : s.coursePoolPolicy(), s.developmentCatalogueVersion(),
                 s.proCatalogueVersion(), s.proVenueRegistryVersion(), s.calendarPolicy());
+        w.identityPolicy = Objects.requireNonNull(policy, "identityPolicy");
         w.defaultPinPlacementVersion = s.defaultPinPlacementVersion() == null
                 ? PinPlacementVersion.LEGACY_V1 : s.defaultPinPlacementVersion();
         w.generateCoursePool();
@@ -676,7 +687,7 @@ public final class World {
 
         // Population, distributed across tiers by initial skill (strongest to the top tiers).
         List<ProfessionalGolfer> population =
-                PopulationGenerator.generate(new SeedCoordinate(masterSeed, 1, 0, 0, 0, 0, 0), config.populationSize());
+                PopulationGenerator.generate(new SeedCoordinate(masterSeed, 1, 0, 0, 0, 0, 0), config.populationSize(), identityPolicy);
         List<ProfessionalGolfer> ranked = new ArrayList<>(population);
         ranked.sort(Comparator.comparingDouble(World::meanAttribute).reversed()
                 .thenComparing(g -> g.player().id()));
@@ -1570,7 +1581,8 @@ public final class World {
             activeGolfers.remove(id);
             tours.deregister(id);
             ProfessionalGolfer replacement = PopulationGenerator.generateOne(
-                    new SeedCoordinate(masterSeed, 7, 0, 0, 0, 0, 0), config.populationSize() + replenishCounter++);
+                    new SeedCoordinate(masterSeed, 7, 0, 0, 0, 0, 0), config.populationSize() + replenishCounter++, identityPolicy,
+                    activeGolfers.stream().map(g -> golfers.get(g).player().identity().fullName()).collect(java.util.stream.Collectors.toSet()));
             admit(replacement, TourTier.DEVELOPMENT);
         }
 
@@ -2872,6 +2884,19 @@ public final class World {
     }
 
     /** A golfer's career, if present (retired golfers' careers remain retrievable). */
+    public ProfessionalGolfer golferOf(String golferId) { return golfers.get(golferId); }
+
+    /** Read-only current-season points for profile presentation; sporting ordering is unchanged. */
+    public Map<String, Integer> tourSeasonPoints(TourTier tier) {
+        Map<String, Integer> points = new LinkedHashMap<>();
+        for (String id : tours.standings(tier)) points.put(id, tours.seasonPointsOf(id));
+        return java.util.Collections.unmodifiableMap(points);
+    }
+
+    public Integer tourStandingOf(String golferId) {
+        return tours.membershipOf(golferId).map(t -> tours.standings(t).indexOf(golferId) + 1).orElse(null);
+    }
+
     public Career careerOf(String golferId) {
         return careers.get(golferId);
     }

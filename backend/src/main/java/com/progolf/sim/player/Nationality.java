@@ -6,5 +6,5 @@ package com.progolf.sim.player;
  * set is sufficient for the domain.
  */
 public enum Nationality {
-    USA, GBR, IRL, ESP, ZAF, AUS, JPN, KOR, SWE, GER, FRA, CAN, ARG, NZL, ITA, MEX;
+    USA, GBR, IRL, ESP, ZAF, AUS, JPN, KOR, SWE, GER, FRA, CAN, ARG, NZL, ITA, MEX, ENG, SCO, WAL, NIR, DNK, NOR, NLD, THA, IND, CHN;
 }

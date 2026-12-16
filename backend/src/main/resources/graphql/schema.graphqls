@@ -46,8 +46,10 @@ type Query {
 
     "The player's season calendar: each eligible event with its name and entry status, marked played once resolved, with the result once played (empty when no player is assigned)."
     playerCalendar(id: ID!): [CalendarEntry!]!
+    historicalResults(id: ID!, season: Int!): [HistoricalResult!]!
 
     "The player's golfer profile — identity, attributes, ranking, earnings; null when no player is assigned."
+    golferProfile(id: ID!, golferId: ID!): GolferProfile
     playerProfile(id: ID!): PlayerProfile
 
     "The player's per-season statistics, one row per season competed (empty when no player is assigned)."
@@ -395,6 +397,7 @@ type FinishedEventStanding {
     roundsPlayed: Int!
     tied: Boolean!
     madeCut: Boolean!
+    nationality: String
 }
 
 enum SeasonAdvanceState { RUNNING COMPLETED COMPLETED_UNSAVED FAILED }
@@ -418,6 +421,8 @@ type PinPlacementStatus {
 type Golfer {
     id: ID!
     name: String!
+    nationality: String
+    compactName: String
 }
 
 type ScheduleEntry {
@@ -503,6 +508,8 @@ type Finisher {
     score: Int!
     madeCut: Boolean!
     earnings: Float!
+    nationality: String
+    golferId: ID
 }
 
 type CareerGoal {
@@ -815,6 +822,7 @@ type HallOfFameInduction {
     "The prestige-weighted score the golfer was inducted on."
     score: Float!
     careerWins: Int!
+    nationality: String
 }
 
 type RankingRow {
@@ -824,6 +832,7 @@ type RankingRow {
     name: String!
     "The golfer's decayed ranking value as of now."
     rankingValue: Float!
+    nationality: String
 }
 
 type PlayerFitness {
@@ -1227,4 +1236,47 @@ input WorldConfigInput {
     coursePoolSize: Int
     majorsPerSeason: Int
     signatureEventsPerTier: Int
+}
+
+
+"Read-only retained golfer facts; opening this query never advances the career."
+type GolferProfile {
+    golferId: ID!
+    name: String!
+    compactName: String!
+    nationality: String!
+    age: Int!
+    hometown: String
+    tour: String
+    retired: Boolean!
+    handedness: String!
+    worldRanking: Int
+    # Profile-only joint place by positive current-season points; null until points are earned.
+    tourStanding: Int
+    tourSeasonPoints: Int
+    tourStandingTied: Boolean!
+    wins: Int!
+    majors: Int!
+    careerEarnings: Float!
+    playingCharacteristics: [String!]!
+    recentResults: [GolferRecentResult!]!
+}
+type GolferRecentResult {
+    eventName: String!
+    season: Int!
+    week: Int
+    position: Int!
+    score: Int!
+    madeCut: Boolean!
+    withdrawn: Boolean!
+    earnings: Float!
+}
+
+
+type HistoricalResult {
+    tournamentId: Long!
+    name: String!
+    season: Int!
+    week: Int
+    result: EventResult!
 }

@@ -1,4 +1,5 @@
 "use client";
+import { GolferName } from "@/components/career/golfer-profile";
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
@@ -20,6 +21,8 @@ import { eventPrestigeLabel, formatScore, ordinalPosition } from "@/lib/career/l
 import { tournamentEmblem } from "@/lib/career/tournament-emblem";
 
 export type Finisher = {
+  golferId?: string | null;
+  nationality?: string | null;
   position: number;
   name: string;
   score: number;
@@ -634,6 +637,30 @@ function EventChip({
 }
 
 function ResultDisplay({ entry }: { entry: CalendarEntry }) {
+  return (
+    <div className="flex min-w-0 items-center gap-2">
+      <PlayerResultDisplay entry={entry} />
+      {entry.result?.topThree.length ? (
+        <details className="relative text-xs">
+          <summary className="text-muted-foreground cursor-pointer">Results</summary>
+          <ol className="bg-surface border-border absolute top-full right-0 z-20 mt-1 flex max-w-72 min-w-56 flex-col gap-2 rounded-md border p-2 shadow-[var(--shadow-md)]">
+            {entry.result.topThree.map((finish) => (
+              <li key={finish.golferId ?? finish.position}>
+                <span className="text-muted-foreground mr-2">{finish.position}.</span>
+                <GolferName
+                  golferId={finish.golferId}
+                  name={finish.name}
+                  nationality={finish.nationality}
+                />
+              </li>
+            ))}
+          </ol>
+        </details>
+      ) : null}
+    </div>
+  );
+}
+function PlayerResultDisplay({ entry }: { entry: CalendarEntry }) {
   if (!entry.played) {
     return <span className="text-subtle-foreground text-sm">Skipped</span>;
   }
