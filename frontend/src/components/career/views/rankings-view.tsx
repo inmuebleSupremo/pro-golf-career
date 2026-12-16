@@ -1,4 +1,5 @@
 "use client";
+import { GolferName } from "@/components/career/golfer-profile";
 
 import { SpokeShell, SpokeEmpty, useSpokeGate } from "@/components/career/spoke";
 import { usePlayerProfile, useWorldRankings } from "@/lib/api/queries";
@@ -8,6 +9,7 @@ export type RankingRow = {
   golferId: string;
   name: string;
   rankingValue: number;
+  nationality?: string | null;
 };
 
 const TOP_COUNT = 15;
@@ -101,7 +103,7 @@ function RankingRowItem({ row, isPlayer }: { row: RankingRow; isPlayer: boolean 
         {row.position}
       </span>
       <span className="flex min-w-0 flex-1 items-center gap-2">
-        <span className={`truncate font-medium ${isPlayer ? "text-primary" : ""}`}>{row.name}</span>
+        <span className={`truncate font-medium ${isPlayer ? "text-primary" : ""}`}><GolferName golferId={row.golferId} name={row.name} nationality={row.nationality} /></span>
         {isPlayer ? <span className="text-subtle-foreground text-xs">(you)</span> : null}
       </span>
       <span className="text-subtle-foreground shrink-0 font-mono text-sm tabular-nums">

@@ -1,4 +1,5 @@
 "use client";
+import { GolferName } from "@/components/career/golfer-profile";
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
@@ -86,7 +87,7 @@ function BoardRow({ row, player, tied }: { row: ReviewRow; player: boolean; tied
     <div className={`${styles.boardRow} ${player ? styles.playerRow : ""}`}>
       <span className={styles.boardPosition}>{tied ? `T${row.position}` : row.position}</span>
       <span className={styles.boardName}>
-        {row.golfer.name}
+        <GolferName golferId={row.golfer.id} name={row.golfer.name} nationality={row.golfer.nationality} />
         {player ? " (you)" : ""}
       </span>
       <span className={styles.boardScore}>{formatScore(row.score)}</span>

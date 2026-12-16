@@ -146,6 +146,7 @@ public class WorldService {
     private final ConcurrentMap<String, Integer> staffReviewAcknowledgements = new ConcurrentHashMap<>();
     private final SaveGameStore saveStore;
     private final boolean refinedV5NewWorlds;
+    private final com.progolf.app.identity.IdentityResources identityResources = com.progolf.app.identity.IdentityResources.bundled();
 
     public WorldService(SaveGameStore saveStore) {
         this(saveStore, false);
@@ -168,7 +169,7 @@ public class WorldService {
     public WorldSession create(String ownerId, long seed, WorldConfig config) {
         int version = refinedV5NewWorlds ? CourseGenConstants.V5_REFINED_GENERATOR_VERSION
                 : CourseGenConstants.CURRENT_GENERATOR_VERSION;
-        return register(ownerId, seed, World.create(seed, config, version));
+        return register(ownerId, seed, World.create(seed, config, version, identityResources));
     }
 
     private WorldSession register(String ownerId, long seed, World world) {
@@ -317,7 +318,7 @@ public class WorldService {
     public WorldSession load(String ownerId, String saveId) {
         VersionedSave loaded = saveStore.loadVersioned(ownerId, saveId);
         SaveGame game = loaded.game();
-        World world = World.restore(game.seed(), game.config(), game.snapshot());
+        World world = World.restore(game.seed(), game.config(), com.progolf.app.identity.IdentityMigration.migrate(game.snapshot(), identityResources), identityResources);
         String sessionId = UUID.randomUUID().toString();
         String lineageId = game.careerLineageId();
         if (lineageId == null) {
@@ -817,6 +818,24 @@ public class WorldService {
         return calendar;
     }
 
+    /** Bounded by one retained season; no live competition or membership mutation. */
+    public List<com.progolf.app.api.dto.HistoricalResultDto> historicalResults(String ownerId, String sessionId, int season) {
+        World world = required(ownerId, sessionId).world();
+        synchronized (world) {
+            if (season < 1 || season >= world.currentSeason()) return List.of();
+            String playerId = world.playerGolferId().orElse(null);
+            for (var archive : world.archives()) if (archive.season() == season) {
+                Map<Long, Integer> weeks = new LinkedHashMap<>();
+                archive.schedule().forEach(e -> weeks.put(e.tournamentId(), e.week()));
+                return archive.results().stream().map(result -> new com.progolf.app.api.dto.HistoricalResultDto(
+                        result.tournamentId(), result.tournamentName(), season, weeks.get(result.tournamentId()), eventResult(result, playerId)))
+                        .sorted(Comparator.comparing(com.progolf.app.api.dto.HistoricalResultDto::week, Comparator.nullsLast(Comparator.naturalOrder())))
+                        .toList();
+            }
+            return List.of();
+        }
+    }
+
     private static EventResultDto eventResult(TournamentResult result, String playerId) {
         List<TournamentResult.Finish> byPosition = result.finishingOrder().stream()
                 .sorted(Comparator.comparingInt(TournamentResult.Finish::position))
@@ -831,7 +850,7 @@ public class WorldService {
 
     private static FinisherDto finisher(TournamentResult.Finish f) {
         return new FinisherDto(f.position(), f.golfer().player().identity().fullName(), f.score(),
-                f.madeCut(), f.prize());
+                f.madeCut(), f.prize(), f.golfer().player().id(), f.golfer().player().identity().nationality().name());
     }
 
     /** Skips a specific upcoming event by tournament id for the player. */
@@ -872,6 +891,11 @@ public class WorldService {
      * tour, and career stats — aggregated read-only over existing engine reads. Assumes a player is assigned
      * (callers guard with {@link #hasPlayer}). Attributes are returned in {@link Attribute} enum order.
      */
+    public com.progolf.app.api.dto.GolferProfileDto golferProfile(String ownerId, String sessionId, String golferId) {
+        World world = required(ownerId, sessionId).world();
+        synchronized (world) { return com.progolf.app.identity.GolferProfiles.read(world, golferId); }
+    }
+
     public PlayerProfileDto playerProfile(String ownerId, String sessionId) {
         World world = required(ownerId, sessionId).world();
         String id = requirePlayerId(world);
@@ -904,7 +928,7 @@ public class WorldService {
             Career career = world.careerOf(i.golferId());
             String name = career != null ? career.player().identity().fullName() : i.golferId();
             int careerWins = world.careerStatisticsOf(i.golferId()).wins();
-            inductions.add(new HallOfFameDto(i.golferId(), name, i.season(), i.score(), careerWins));
+            inductions.add(new HallOfFameDto(i.golferId(), name, i.season(), i.score(), careerWins, career == null ? null : career.player().identity().nationality().name()));
         }
         return inductions;
     }
@@ -924,7 +948,7 @@ public class WorldService {
             // A ranked golfer keeps their career; fall back to the id if one is somehow absent.
             Career career = world.careerOf(s.golferId());
             String name = career != null ? career.player().identity().fullName() : s.golferId();
-            rows.add(new RankingRowDto(s.position(), s.golferId(), name, s.rankingValue()));
+            rows.add(new RankingRowDto(s.position(), s.golferId(), name, s.rankingValue(), career == null ? null : career.player().identity().nationality().name()));
         }
         return rows;
     }

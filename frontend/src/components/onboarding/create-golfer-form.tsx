@@ -1,4 +1,5 @@
 "use client";
+import { NationalityFlag } from "@/components/career/nationality-flag";
 
 import { useRef, useState } from "react";
 import Link from "next/link";
@@ -11,6 +12,7 @@ import { ArrowLeft, ArrowRight, Check, Flag, Shield, UserRound, Goal } from "luc
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Field } from "@/components/ui/field";
+import { NationalitySelect } from "./nationality-select";
 import { Select } from "@/components/ui/select";
 import {
   ArchetypeSelect,
@@ -20,7 +22,6 @@ import {
   MAX_START_AGE,
   MIN_START_AGE,
   DEFAULT_START_AGE,
-  NATIONALITIES,
   STARTING_BACKGROUNDS,
   archetypeLabel,
   backgroundLabel,
@@ -47,24 +48,6 @@ const schema = z.object({
 type Values = z.infer<typeof schema>;
 type Step = 1 | 2 | 3;
 
-const countryFlags: Record<string, string> = {
-  USA: "🇺🇸",
-  GBR: "🇬🇧",
-  IRL: "🇮🇪",
-  ESP: "🇪🇸",
-  ZAF: "🇿🇦",
-  AUS: "🇦🇺",
-  JPN: "🇯🇵",
-  KOR: "🇰🇷",
-  SWE: "🇸🇪",
-  GER: "🇩🇪",
-  FRA: "🇫🇷",
-  CAN: "🇨🇦",
-  ARG: "🇦🇷",
-  NZL: "🇳🇿",
-  ITA: "🇮🇹",
-  MEX: "🇲🇽",
-};
 
 export function CreateGolferForm() {
   const router = useRouter();
@@ -177,18 +160,15 @@ export function CreateGolferForm() {
                 <option value="LEFT">Left-handed</option>
               </Select>
             </Field>
-            <Field id="nationality" label="Nationality" error={errors.nationality?.message}>
-              <Select {...register("nationality")}>
-                <option value="" disabled>
-                  Select a country
-                </option>
-                {NATIONALITIES.map((n) => (
-                  <option key={n.value} value={n.value}>
-                    {n.label}
-                  </option>
-                ))}
-              </Select>
-            </Field>
+            <Controller
+              control={control}
+              name="nationality"
+              render={({ field }) => (
+                <Field id="nationality" label="Nationality" error={errors.nationality?.message}>
+                  <NationalitySelect value={field.value} onValueChange={field.onChange} onBlur={field.onBlur} ref={field.ref} />
+                </Field>
+              )}
+            />
             <Field
               id="startAge"
               label="Starting age"
@@ -341,7 +321,7 @@ export function CreateGolferForm() {
               </div>
               <div className="golfer-creation__summary-card">
                 <span className="golfer-creation__flag" aria-hidden="true">
-                  {countryFlags[confirmed.nationality]}
+                  <NationalityFlag nationality={confirmed.nationality} />
                 </span>
                 <span>
                   <small>Nationality</small>

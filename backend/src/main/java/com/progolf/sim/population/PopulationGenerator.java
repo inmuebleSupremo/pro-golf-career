@@ -38,6 +38,8 @@ public final class PopulationGenerator {
     private static final Archetype[] POPULATION_ARCHETYPES = {
             Archetype.GRASS_ROOTS_TALENT, Archetype.TOP_COLLEGE_GRADUATE, Archetype.FUTURE_PRODIGY};
 
+    private static final Nationality[] LEGACY_NATIONALITIES = {Nationality.USA, Nationality.GBR, Nationality.IRL, Nationality.ESP, Nationality.ZAF, Nationality.AUS, Nationality.JPN, Nationality.KOR, Nationality.SWE, Nationality.GER, Nationality.FRA, Nationality.CAN, Nationality.ARG, Nationality.NZL, Nationality.ITA, Nationality.MEX};
+
     private PopulationGenerator() {
     }
 
@@ -52,12 +54,19 @@ public final class PopulationGenerator {
      * single cohort of teenagers that would then age in lockstep with nobody coming through behind them.
      */
     public static List<ProfessionalGolfer> generate(SeedCoordinate base, int size) {
+        return generate(base, size, GolferIdentityPolicy.LEGACY);
+    }
+
+    public static List<ProfessionalGolfer> generate(SeedCoordinate base, int size, GolferIdentityPolicy policy) {
+        java.util.Set<String> reserved = new java.util.HashSet<>();
         if (size < 0) {
             throw new IllegalArgumentException("size must be >= 0: " + size);
         }
         List<ProfessionalGolfer> golfers = new ArrayList<>(size);
         for (int index = 0; index < size; index++) {
-            golfers.add(generateOne(base, index, true));
+            ProfessionalGolfer golfer = generateOne(base, index, true, policy, reserved);
+            golfers.add(golfer);
+            reserved.add(golfer.player().identity().fullName());
         }
         return golfers;
     }
@@ -92,6 +101,14 @@ public final class PopulationGenerator {
      *     prime, and veterans on the way down, all at once.
      */
     private static ProfessionalGolfer generateOne(SeedCoordinate base, int index, boolean acrossTourAges) {
+        return generateOne(base, index, acrossTourAges, GolferIdentityPolicy.LEGACY, java.util.Set.of());
+    }
+
+    public static ProfessionalGolfer generateOne(SeedCoordinate base, int index, GolferIdentityPolicy policy, java.util.Set<String> reserved) {
+        return generateOne(base, index, false, policy, reserved);
+    }
+
+    private static ProfessionalGolfer generateOne(SeedCoordinate base, int index, boolean acrossTourAges, GolferIdentityPolicy policy, java.util.Set<String> reserved) {
         Objects.requireNonNull(base, "base");
         long golferSeed = Seeds.deriveSeed(Seeds.forCoordinate(base), index);
         Rng rng = new SplitMix64Rng(golferSeed);
@@ -104,6 +121,7 @@ public final class PopulationGenerator {
         Attributes attributes = Maturity.abilityAt(potential, age);
 
         String playerId = "golfer-" + Long.toUnsignedString(golferSeed, 16);
+        identity = policy.assign(identity, playerId, reserved, false);
         Player player = new Player(playerId, identity, attributes, potential);
         player.activate(); // CREATED -> ACTIVE
 
@@ -112,8 +130,8 @@ public final class PopulationGenerator {
         // a uniform Balanced (spec: golfer-population). Taken from potential — a golfer's style follows the
         // shape of their talent, so it does not drift as they grow into it.
         Strategy disposition = StrategyDisposition.fromAttributes(potential);
-        DecisionPolicy policy = () -> disposition;
-        return ProfessionalGolfer.simulation(playerId, player, careerRef, policy);
+        DecisionPolicy dispositionPolicy = () -> disposition;
+        return ProfessionalGolfer.simulation(playerId, player, careerRef, dispositionPolicy);
     }
 
     /**
@@ -135,7 +153,7 @@ public final class PopulationGenerator {
     private static Identity generateIdentity(Rng rng, boolean acrossTourAges) {
         String first = PlayerNames.first(rng);
         String last = PlayerNames.last(rng);
-        Nationality nationality = Nationality.values()[(int) Math.floorMod(rng.nextLong(), Nationality.values().length)];
+        Nationality nationality = LEGACY_NATIONALITIES[(int) Math.floorMod(rng.nextLong(), LEGACY_NATIONALITIES.length)];
         Archetype archetype = POPULATION_ARCHETYPES[(int) Math.floorMod(rng.nextLong(), POPULATION_ARCHETYPES.length)];
         int minAge = acrossTourAges ? PopulationConstants.SEED_AGE_MIN : archetype.minStartAge();
         int maxAge = acrossTourAges ? PopulationConstants.SEED_AGE_MAX : archetype.maxStartAge();

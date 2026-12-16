@@ -1,4 +1,5 @@
 "use client";
+import { GolferName } from "@/components/career/golfer-profile";
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
@@ -113,7 +114,7 @@ function RoundPerformance({ result }: { result: FinishedResult }) {
 function StandingRow({ row, result }: { row: FinishedResult["standings"][number]; result: FinishedResult }) {
   return <div className={`${styles.boardRow} ${row.golferId === result.playerGolferId ? styles.playerRow : ""} ${row.golferId === result.winnerGolferId ? styles.championRow : ""}`}>
     <span>{!row.madeCut ? "CUT" : `${row.tied ? "T" : ""}${row.position}`}</span>
-    <span className={styles.boardName}>{row.name}{row.golferId === result.playerGolferId ? " · You" : ""}{row.golferId === result.winnerGolferId ? " · Champion" : ""}</span>
+    <span className={styles.boardName}><GolferName golferId={row.golferId} name={row.name} nationality={row.nationality} />{row.golferId === result.playerGolferId ? " · You" : ""}{row.golferId === result.winnerGolferId ? " · Champion" : ""}</span>
     <span>{formatScore(row.score)}{!row.madeCut ? <small> after {row.roundsPlayed} rounds</small> : null}</span>
   </div>;
 }
@@ -207,7 +208,7 @@ export function EventComplete({ id, season, week, result }: { id: string; season
           <p className={styles.playerName}>{result.playerName}</p>
           <div className={styles.metricsDesktop} aria-label="Tournament result metrics">
             <div className={styles.metric}><span>{result.madeCut ? "Final score" : "Score at elimination"}</span><strong className={styles.numericValue}>{formatScore(result.playerScore)}</strong></div>
-            {context ? <div className={styles.metric}><span>{context.label}</span><strong className={context.numeric ? styles.numericValue : undefined}>{context.value}</strong>{context.detail ? <small>{context.detail}</small> : null}</div> : null}
+            {context ? <div className={styles.metric}><span>{context.label}</span><strong className={context.numeric ? styles.numericValue : undefined}>{context.label === "Champion" ? <GolferName golferId={result.winnerGolferId} name={result.winnerName} nationality={result.standings.find((row) => row.golferId === result.winnerGolferId)?.nationality} /> : context.value}</strong>{context.detail ? <small>{context.detail}</small> : null}</div> : null}
             <div className={`${styles.metric} ${styles.prizeMetric}`}><span>Tournament prize</span><strong className={styles.numericValue}>{prizeText}</strong><small>Credited after Finish Event</small></div>
           </div>
           <div className={styles.metricsMobile}>
@@ -215,7 +216,7 @@ export function EventComplete({ id, season, week, result }: { id: string; season
             {context ? <p className={styles.context}>{context.copy}</p> : null}
             <div className={styles.prize}><span>Tournament prize</span><strong>{prizeText}</strong><small>Credited after Finish Event</small></div>
           </div>
-          {!result.madeCut ? <p className={styles.winnerContext}>Event champion: {result.winnerName} · {formatScore(result.winnerScore)} final</p> : null}
+          {!result.madeCut ? <p className={styles.winnerContext}>Event champion: <GolferName golferId={result.winnerGolferId} name={result.winnerName} nationality={result.standings.find((row) => row.golferId === result.winnerGolferId)?.nationality} /> · {formatScore(result.winnerScore)} final</p> : null}
           {milestoneLabel(result.milestone) ? <p className={styles.milestone}>{milestoneLabel(result.milestone)}</p> : null}
         </> : <p className={styles.context}>The finished result is temporarily unavailable.</p>}
       </section>

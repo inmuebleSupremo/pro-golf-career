@@ -1,3 +1,4 @@
+import { NationalityFlag } from "./nationality-flag";
 import { archetypeLabel, nationalityLabel } from "@/lib/onboarding/options";
 import { formatMoney, tourTierLabel } from "@/lib/career/labels";
 
@@ -22,7 +23,7 @@ export function GolferHeader({ profile }: { profile: Profile }) {
           {profile.firstName} {profile.lastName}
         </h1>
         <p className="text-muted-foreground text-sm">
-          {nationalityLabel(profile.nationality)} · {archetypeLabel(profile.archetype)} · age{" "}
+          <NationalityFlag nationality={profile.nationality} /> {nationalityLabel(profile.nationality)} · {archetypeLabel(profile.archetype)} · age{" "}
           {profile.age}
           {profile.tour ? ` · ${tourTierLabel(profile.tour)} tour` : ""}
         </p>

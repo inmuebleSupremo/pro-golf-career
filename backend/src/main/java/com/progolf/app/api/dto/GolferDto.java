@@ -5,5 +5,6 @@ package com.progolf.app.api.dto;
  * the stable id and the full name. Projects {@code sim.player.ProfessionalGolfer} at the API edge so the
  * engine record never appears in the schema.
  */
-public record GolferDto(String id, String name) {
+public record GolferDto(String id, String name, String nationality, String compactName) {
+    public GolferDto(String id, String name) { this(id, name, null, name); }
 }

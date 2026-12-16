@@ -17,5 +17,7 @@ public record FinishedEventDto(
     public record Round(int number, int strokes, int toPar) {}
 
     public record Standing(int position, String golferId, String name, int score,
-                           int roundsPlayed, boolean tied, boolean madeCut) {}
+                           int roundsPlayed, boolean tied, boolean madeCut, String nationality) {
+        public Standing(int position, String golferId, String name, int score, int roundsPlayed, boolean tied, boolean madeCut) { this(position, golferId, name, score, roundsPlayed, tied, madeCut, null); }
+    }
 }

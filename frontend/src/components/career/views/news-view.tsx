@@ -1,4 +1,5 @@
 "use client";
+import { GolferProfileTrigger } from "@/components/career/golfer-profile";
 
 import { SpokeShell, SpokeEmpty, useSpokeGate } from "@/components/career/spoke";
 import { useCareerOverview, usePlayerProfile } from "@/lib/api/queries";
@@ -39,7 +40,7 @@ export function NewsView({ id }: { id: string }) {
                     <span className="bg-primary size-1.5 shrink-0 rounded-full" aria-hidden="true" />
                   ) : null}
                   <span className={`truncate ${isPlayer ? "text-foreground font-medium" : "text-foreground"}`}>
-                    {item.headline}
+                    <GolferProfileTrigger golferId={item.subjectGolferId}>{item.headline}</GolferProfileTrigger>
                   </span>
                 </span>
                 <span className="text-subtle-foreground shrink-0 font-mono text-xs tabular-nums">

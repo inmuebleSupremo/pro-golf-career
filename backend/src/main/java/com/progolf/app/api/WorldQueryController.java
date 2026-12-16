@@ -101,6 +101,11 @@ public class WorldQueryController {
     }
 
     @QueryMapping
+    public List<com.progolf.app.api.dto.HistoricalResultDto> historicalResults(@Argument String id, @Argument int season) {
+        return worldService.historicalResults(AuthenticatedUser.requireId(), id, season);
+    }
+
+    @QueryMapping
     public List<CalendarEntryDto> playerCalendar(@Argument String id) {
         String owner = AuthenticatedUser.requireId();
         if (!worldService.hasPlayer(owner, id)) {
@@ -128,6 +133,11 @@ public class WorldQueryController {
         List<AchievementDto> out = new ArrayList<>(catalogue.size());
         catalogue.forEach((achievement, season) -> out.add(ApiMapper.achievement(achievement, season)));
         return out;
+    }
+
+    @QueryMapping
+    public com.progolf.app.api.dto.GolferProfileDto golferProfile(@Argument String id, @Argument String golferId) {
+        return worldService.golferProfile(AuthenticatedUser.requireId(), id, golferId);
     }
 
     @QueryMapping

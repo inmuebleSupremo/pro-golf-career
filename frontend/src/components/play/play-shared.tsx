@@ -1,3 +1,4 @@
+import { GolferName } from "@/components/career/golfer-profile";
 import { humanize } from "../../lib/play/options";
 import { formatShotDistance } from "../../lib/play/distance";
 import { isOutOfBoundsOutcome, nextSportingStroke, oobDockSummary } from "@/lib/play/out-of-bounds-presentation";
@@ -114,7 +115,7 @@ export type Outcome = {
 
 export type LeaderboardRow = {
   position: number;
-  golfer: { id: string; name: string };
+  golfer: { id: string; name: string; nationality?: string | null; compactName?: string | null };
   score: number;
   roundsPlayed: number;
 };
@@ -317,7 +318,7 @@ function LeaderboardRowItem({ row, isPlayer, missedCut }: { row: LeaderboardRow;
       <span className="flex min-w-0 items-center gap-3">
         <span className="text-subtle-foreground w-5 text-right font-mono text-sm tabular-nums">{row.position}</span>
         <span className={`truncate text-sm ${isPlayer ? "text-foreground font-medium" : ""}`}>
-          {row.golfer.name}
+          <GolferName golferId={row.golfer.id} name={row.golfer.name} nationality={row.golfer.nationality} />
           {isPlayer ? " (you)" : ""}
         </span>
         {missedCut ? <span className="text-destructive text-xs" title="Missed cut after two rounds" aria-label="Missed cut after two rounds">MC</span> : null}

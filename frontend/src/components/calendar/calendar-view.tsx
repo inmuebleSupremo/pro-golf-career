@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
+import { HistoricalResults } from "./historical-results";
+import { Select } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { SpokeEmpty, useSpokeGate } from "@/components/career/spoke";
 import { SeasonCalendar, type CalendarEntry } from "@/components/calendar/season-calendar";
@@ -19,6 +21,7 @@ import {
 } from "@/lib/api/manage";
 
 export function CalendarView({ id }: { id: string }) {
+  const [historicalSeason, setHistoricalSeason] = useState<number | null>(null);
   const query = usePlayerCalendar(id);
   const world = useCareerOverview(id).data?.world ?? null;
   const { mutate: acknowledgeScheduleReview } = useAcknowledgeScheduleReview(id);
@@ -43,7 +46,7 @@ export function CalendarView({ id }: { id: string }) {
     (a, b) => a.week - b.week,
   );
   const playedCount = entries.filter((e) => e.played).length;
-  const hasCalendar = !gate && entries.length > 0;
+  const hasCalendar = !gate && entries.length > 0 && historicalSeason === null;
 
   // Measure the real space below the persistent identity strip and the shell's bottom padding.
   // On narrow screens the page keeps its natural height and may scroll vertically.
@@ -71,8 +74,36 @@ export function CalendarView({ id }: { id: string }) {
 
   return (
     <div ref={pageRef} className="flex flex-col gap-3">
-      <SeasonControlBar id={id} resting={query.data?.playerResting ?? null} />
-      {gate ??
+      {world && world.season > 1 ? (
+        <label className="text-muted-foreground flex shrink-0 items-center gap-3 text-sm">
+          Season
+          <Select
+            aria-label="Calendar season"
+            value={historicalSeason ?? "current"}
+            onChange={(event) =>
+              setHistoricalSeason(
+                event.target.value === "current" ? null : Number(event.target.value),
+              )
+            }
+          >
+            <option value="current">Season {world.season} — current schedule</option>
+            {Array.from({ length: world.season - 1 }, (_, index) => world.season - 1 - index).map(
+              (season) => (
+                <option key={season} value={season}>
+                  Season {season} results
+                </option>
+              ),
+            )}
+          </Select>
+        </label>
+      ) : null}
+      {historicalSeason === null ? (
+        <SeasonControlBar id={id} resting={query.data?.playerResting ?? null} />
+      ) : null}
+      {historicalSeason !== null ? (
+        <HistoricalResults id={id} season={historicalSeason} />
+      ) : (
+        (gate ??
         (entries.length === 0 ? (
           <SpokeEmpty>No events on the calendar yet.</SpokeEmpty>
         ) : (
@@ -84,7 +115,8 @@ export function CalendarView({ id }: { id: string }) {
             season={world?.season ?? null}
             playedCount={playedCount}
           />
-        ))}
+        )))
+      )}
     </div>
   );
 }
@@ -113,7 +145,8 @@ function PinPlacementBar({ id }: { id: string }) {
   return (
     <div className="text-muted-foreground flex min-w-0 flex-wrap items-center gap-2 text-xs">
       <span className="text-foreground font-medium">
-        Historical pins · {policy.legacyScheduledEvents} future event{policy.legacyScheduledEvents === 1 ? "" : "s"}
+        Historical pins · {policy.legacyScheduledEvents} future event
+        {policy.legacyScheduledEvents === 1 ? "" : "s"}
       </span>
       <Button
         variant="secondary"
