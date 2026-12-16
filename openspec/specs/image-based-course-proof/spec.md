@@ -3,6 +3,8 @@
 ## Purpose
 Define the explicitly enabled, transient image-based Hole 7 application proof using accepted authored canonical geometry, registered artwork and existing authoritative sporting mechanics. IBP-04 Gate B was owner-accepted at technical feasibility scope on 15 December 2026. This capability does not approve final production course content or a general renderer/geometry replacement; close-view graphical quality and gameplay readability remain outstanding as recorded in the archived acceptance note.
 
+Implementation is merged into `develop` at `ba79301` (feature `14fb38e`). On 16 December 2026 the owner accepted ordinary production behaviour after all seven agreed browser smoke tests, including proof isolation. Retain the application, Generator 10 and existing graphics unchanged. Premium authored course production is suspended indefinitely; reopening requires explicit owner authorization and materially stronger capability evidence. This documentation disposition does not change the requirements below or certify full regression coverage; see [current project status](../../../docs/project-status.md#current-phase-and-next-step).
+
 ## Requirements
 ### Requirement: Explicitly isolated authored-hole proof
 

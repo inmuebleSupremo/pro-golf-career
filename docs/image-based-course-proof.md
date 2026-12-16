@@ -1,6 +1,6 @@
 # IBP-04 Gate B — authored image-based application proof
 
-15 December 2026. **IBP-04 Gate B is owner-accepted and closed at its agreed technical feasibility scope.** Authored canonical geometry and three registered image presentations work inside the actual application with its existing authoritative sporting mechanics. The fixture remains unsaved and development-only. This acceptance does not approve final production course content, a general renderer replacement, authored-course rollout or geometry replacement.
+16 December 2026. **IBP-04 Gate B is owner-accepted at technical feasibility scope and merged into `develop` at `ba79301` (feature commit `14fb38e`).** Authored canonical geometry and three registered image presentations work inside the actual application with its existing authoritative sporting mechanics. The fixture remains unsaved and development-only. This acceptance does not approve final production course content, a general renderer replacement, authored-course rollout or geometry replacement.
 
 ## Owner acceptance and evidence boundary
 
@@ -8,11 +8,13 @@ The owner reports successfully building and starting the image-course-proof Comp
 
 The owner explicitly accepts this technical feasibility result. The low-resolution Short Game and Putting crops are **not accepted as final graphical quality or final gameplay usability**: they make cup identification and accurate play considerably harder. Restoring premium detail and cup/ball/aim readability is an outstanding requirement. The original high-resolution IBP-02 `golden_links_golf_green.png` (SG-01, 1402 × 1122) and `champions_bay_putting_view.png` (PT-01, 683 × 800), preserved in the Visual Lab's `ibp02-artwork-originals/`, remain the approved artistic quality benchmarks. Their earlier registration discrepancies are not accepted as production alignment tolerances, and they have not been substituted into this fixture.
 
-Acceptance is limited to the reported playthrough. There is no separate owner confirmation of Read green inspection, every penalty/recovery or prepared scenario, default-off reconfiguration, reset/abandonment checks, image-failure fallbacks, or the full desktop/mobile/tablet viewport matrix. Retained automated evidence supports relevant contracts; it does not turn these unreported browser checks into passed scenarios. No new application tests, builds, Docker operations or browser checks were undertaken for this documentation closeout.
+The 15 December fixture acceptance remains limited to that reported playthrough. On 16 December the owner additionally reports passing all seven ordinary-production browser smoke tests, covering ordinary gameplay, existing and new careers, save restoration, tournament progression, all three gameplay views and experimental proof isolation. The production application is owner-accepted within that agreed smoke-test scope and is retained unchanged with Generator 10 and existing course graphics. This does not certify every fixture penalty/prepared scenario, image-failure/off-art fallback, reset/abandonment path or viewport/device combination. See the [canonical project status](project-status.md#current-phase-and-next-step) for the acceptance record. No application tests/builds, Docker operations, independent browser review or browser automation were performed for this documentation update; no full regression certification is claimed.
 
-The [archived OpenSpec change](../openspec/changes/archive/2026-12-15-add-image-based-course-proof/proposal.md) and [canonical proof specification](../openspec/specs/image-based-course-proof/spec.md) record the accepted scope. Commit and merge remain the owner's responsibility.
+The [archived OpenSpec change](../openspec/changes/archive/2026-12-15-add-image-based-course-proof/proposal.md) and [canonical proof specification](../openspec/specs/image-based-course-proof/spec.md) record the accepted scope. Implementation is already merged. Only the current documentation closeout awaits owner commit; no Git writes were performed.
 
-## Start the proof (owner)
+## Retained proof activation instructions — workstream suspended
+
+Premium authored course production is suspended indefinitely. The instructions and proof review scenarios below are historical reproduction material, not authorization to reactivate or extend the workstream. Preserve the disabled-by-default configuration. Reopening requires explicit owner authorization and materially stronger evidence of a suitable production capability.
 
 From PowerShell in `C:\workspace\pro-golf-career`, with the normal existing `.env` configuration:
 
@@ -131,9 +133,9 @@ pnpm exec eslint src/app/dev/image-course-proof/page.tsx src/app/api/dev/image-c
 
 These are retained implementation results, not tests rerun for closeout. The final backend run includes the strengthened genuine hole-out assertion; closeout reviewed the existing Surefire XML and confirmed the recorded total of 43 passing tests. The optimized frontend build preceded only the final diagnostic text wrapping and unused test-import cleanup; affected renderer tests and lint passed on those final files. Existing backend-wide baseline failures remain documented in `project-status.md`; the complete backend suite is not claimed green. Automated JVM, MockMvc, SSR and simulated DOM evidence remains distinct from the owner's reported browser playthrough. Technical feasibility acceptance is now complete; Git review remains with the owner. Post-archive specification and documentation-integrity checks are recorded in the archived acceptance note.
 
-## Next milestone — IBP-05 (not started)
+## Suspended workstream — IBP-05 and later authored-course production
 
-Premium artwork and a repeatable course-production pipeline should address:
+The following unmet ambitions are retained for context, with no active production milestone or authorization:
 
 - Geometry-controlled high-resolution artwork with accurate shared boundaries across all three views.
 - Premium Short Game/Putting quality without relying exclusively on enlarged low-resolution Full Hole crops.
@@ -141,6 +143,8 @@ Premium artwork and a repeatable course-production pipeline should address:
 - Future artwork without baked-in dynamic sporting markers.
 - Efficient, repeatable geometry authoring, registration, coverage and validation.
 
-These are recorded objectives, not an implementation plan or new authorization. No IBP-05 code, artwork generation, asset replacement or geometry refinement was begun during closeout.
+IBP-05 and subsequent Visual Lab trials did take place after the original Gate B closeout; the earlier "not started" statement is superseded. The owner now suspends premium authored course production indefinitely because neighbouring-hole geography, compliance with approved property architecture, repeatability and sustainable effort/return on investment were not demonstrated. Individual artistic quality and engine compatibility remain demonstrated; the desired premium artistic standard is retained. Procedural graphics experiments and independent AI artwork-production experiments must not resume.
 
-Final repository state: production **`feature/image-based-course-proof` / `524aaac`**, scoped changes uncommitted; `develop` remains `524aaac`. Visual Lab **`main` / `3511e8a`**, tag `image-based-course-gate-a-2026-12-14`, working tree clean. The owner-created feature branch and committed Visual Lab checkpoint were retained. No accepted source geometry, artwork or previous experiment was modified.
+Preserve the complete Visual Lab at `C:\Users\jmall\Documents\ChatGPT\golf game\pro-golf-career-visual-lab`, including approved Champion's Bay Links architecture/routing, Hole 3 creative inputs/registered artwork and its incomplete G4 sporting candidate. G0–G3 approvals remain at their recorded scopes; G4 is HOLD, G5 gameplay and production integration are not approved. The Lab's `WORKSTREAM-SUSPENSION.md` records detailed preservation/commit concerns separately from the unchanged approved Creative Production Specification v1.0. No Lab candidate is substituted into the merged Hole 7 fixture.
+
+Repository state rechecked for this closeout: production **`develop` / `ba79301`**, clean before documentation edits; IBP-04 is merged. Visual Lab **`main` / `0089f43`**, with a pre-existing README modification and untracked `champions-bay-links-h03-g4-handover/` and `champions-bay-links-h03-g4/`. Those pending files are preserved; the current documentation updates also await owner commit. No application code, configuration, artwork, geometry, sporting mechanics or tests were changed. Stop for owner and ChatGPT review; the project is ready to return to its wider development roadmap.
