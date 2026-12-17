@@ -2,6 +2,43 @@
 
 **Status updated: 17 December 2026.** This is the current handover and observation backlog, not a replacement for the [product requirements](backend/explore.md), [player decision surface](backend/player-experience.md), or applicable [OpenSpec specifications](../openspec/specs/). Update this page after each accepted workstream. Git and code remain the evidence for implementation; observations below are not all approved changes.
 
+## Commercial Brand Foundation — Package A owner-accepted, pending owner commit/merge
+
+**17 December 2026: implementation-complete and owner-accepted at the intended, proportionate scope.**
+The owner reports the application functions as expected with no unintended changes to previously
+accepted functionality. A01–A08 are accepted using the retained automated and browser evidence.
+Manual missing-image, retry and unresolved-brand checks were not individually confirmed;
+automated presentation evidence is accepted instead. No further implementation or repeated
+verification is required unless a specific closure blocker is identified.
+
+Accepted foundation: all 34 approved identities, nine sectors and four tiers (1 highest prestige,
+4 most accessible), one unchanged 102-PNG collection with provenance, typed catalogue/lookup,
+reusable logo component and development-only fixture. Equipment, sporting/financial mechanics
+and V8 persistence remain unchanged; no new contracts or tournament assignments activate.
+
+Retained verification: **64/66 completed distinct backend checks passed**, with both failures
+reproduced at unchanged starting HEAD and confirmed pre-existing. The incomplete long equipment
+simulation is accepted through bounded alternative coverage. **27/27 focused frontend tests passed**;
+asset integrity/full PNG decoding/dimensions/transparency, type checking, lint, production build
+and strict OpenSpec validation passed. **The full backend suite is not claimed green.** Closeout
+performs only spec/archive and inventory/diff checks, not repeated application verification.
+
+[Accepted handover and exact limitations](commercial-brand-foundation/handover.md),
+[archived acceptance](../openspec/changes/archive/2026-12-17-commercial-brand-foundation/acceptance.md).
+The standard archive synchronizes the three commercial foundation canonical specifications.
+Product Specification **V1.2** and Tournament Commercial Assignments **V1.0** remain governing
+references, pinned in the archived design; their approved content is unchanged.
+
+**Next commercial workstream: Package B — Player Sponsorship and Commercial Finances**, subject
+to separate authorisation; this closeout does not begin it. The supported new commercial-career
+baseline remains deferred until complete B activation (V9 provisional); A careers remain V8 and
+are not guaranteed conversion. Equipment identity activation stays in B; approved tournament
+assignments/attendance stay in C. Existing saves remain intact.
+
+Branch `feature/commercial-brand-foundation`, unchanged HEAD `5e0b67abe097df7a1b73decbe34a488cacba66e2`.
+Changes remain unstaged/uncommitted pending owner Git commit and merge. No Codex Git writes,
+Docker operations or saved-career modifications; scoped acceptance/archive is not production adoption.
+
 ## Golfer population optimisation - owner-accepted, ready for owner Git closeout
 
 **17 December 2026: owner-accepted at the agreed verification scope.** The owner reports all manually accessible E2E checks passed, with no evident functional or presentation issues: new-career creation, tournament participation/completion, continued naming/flags/golfer profiles, and save/reload/career continuation. Exact population and membership counts are not exposed through the existing UI; the owner accepts the completed automated count and seasonal-stability verification. No additional UI, diagnostics, manual counting or save-inspection exercise is required. Existing-career compatibility is accepted at the tested automated scope; the real legacy identity-migration browser waiver remains in force.
