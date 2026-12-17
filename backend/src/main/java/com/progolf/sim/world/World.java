@@ -103,7 +103,6 @@ import com.progolf.sim.progression.ProgressionEngine;
 import com.progolf.sim.ranking.RankingHistory;
 import com.progolf.sim.ranking.RankingSnapshot;
 import com.progolf.sim.ranking.WorldRanking;
-import com.progolf.sim.tour.TourConstants;
 import com.progolf.sim.tour.TourSystem;
 import com.progolf.sim.tour.TourTier;
 import com.progolf.sim.tournament.EntryRequirements;
@@ -212,7 +211,7 @@ public final class World {
     /** Salt for marquee permanent-venue derivation, independent of every other seeded stream. */
     private static final long MARQUEE_VENUE_SALT = 0x4D_41_52_51_55_45_45L; // "MARQUEE"
 
-    private TourSystem tours = new TourSystem();
+    private TourSystem tours;
     private WorldRanking ranking = new WorldRanking();
     private final Map<String, ProfessionalGolfer> golfers = new LinkedHashMap<>();
     private final Map<String, Career> careers = new LinkedHashMap<>();
@@ -240,6 +239,7 @@ public final class World {
         }
         this.masterSeed = masterSeed;
         this.config = config;
+        this.tours = new TourSystem(config.proCardTarget());
         this.courseGeneratorVersion = courseGeneratorVersion;
         this.coursePoolPolicy = Objects.requireNonNull(coursePoolPolicy, "coursePoolPolicy");
         if (developmentCatalogueVersion != null
@@ -629,7 +629,7 @@ public final class World {
         s.equipment().forEach((id, e) -> w.equipment.put(id, EquipmentInventory.restore(e)));
         w.loadouts.putAll(s.loadouts());
         // 4) Registries.
-        w.tours = TourSystem.restore(s.tours());
+        w.tours = TourSystem.restore(s.tours(), config.proCardTarget());
         w.ranking = WorldRanking.restore(s.ranking());
         w.statistics = StatisticsArchive.restore(s.statistics());
         w.media = MediaSystem.restore(s.media());
@@ -693,7 +693,7 @@ public final class World {
                 .thenComparing(g -> g.player().id()));
 
         int pop = ranked.size();
-        int proN = TourConstants.targetSize(TourTier.PRO, pop);
+        int proN = tours.targetSize(TourTier.PRO, pop);
         for (int i = 0; i < pop; i++) {
             ProfessionalGolfer g = ranked.get(i);
             // The strongest golfers hold Pro cards; everyone else starts on the Development tour.
