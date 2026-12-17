@@ -9,7 +9,8 @@ import { ACCESS_COOKIE, REFRESH_COOKIE } from "@/lib/auth/cookie-names";
  * the job of the /api/graphql route (the authoritative boundary). Not a security
  * gate: a present-but-invalid cookie passes here and is rejected at the API.
  */
-const PUBLIC_PATHS = ["/", "/login", "/register", "/scenes",
+const PUBLIC_PATHS = ["/", "/login", "/register", "/scenes", "/commercial-brands",
+  ...(process.env.NODE_ENV === "development" ? ["/dev/commercial-brands"] : []),
   ...(process.env.NODE_ENV === "development" ? ["/dev/wind-preview", "/dev/parkland-preview", "/dev/links-preview", "/dev/architecture-preview", "/dev/premium-parkland-preview", "/dev/premium-links-preview", "/dev/coastal-links-preview", "/dev/premium-links-source", "/dev/premium-heathland-preview", "/dev/premium-heathland-source", "/dev/premium-desert-preview", "/dev/premium-desert-source"] : []),
 ];
 

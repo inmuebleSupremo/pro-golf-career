@@ -1,0 +1,1847 @@
+{
+  "schema_version": 1,
+  "project": "Pro Golf Career",
+  "date": "2026-12-12",
+  "creative_approval_count": 34,
+  "expected_asset_count": 102,
+  "counts": {
+    "recovered": 94,
+    "approved_reconstruction": 2,
+    "approved_replacement": 6,
+    "review_required": 0,
+    "missing": 0,
+    "selected": 102
+  },
+  "brands": [
+    {
+      "id": "GE01",
+      "name": "Rookspan Golf",
+      "origin": "USA",
+      "tier": 2,
+      "commercial_identity": "Professional performance",
+      "sector": "01-golf-equipment",
+      "slug": "rookspan-golf",
+      "visual_approval": "approved",
+      "assets": {
+        "primary": {
+          "path": "assets/01-golf-equipment/ge01-rookspan-golf-primary.png",
+          "source": "rookspan_golf_geometric_logo.png",
+          "method": "original image, alpha cleanup and padded resize",
+          "status": "recovered",
+          "width": 1200,
+          "height": 1200,
+          "source_artwork_dimensions": [
+            1415,
+            874
+          ],
+          "sha256": "9e6caf65b209ac8e096334e467fcb011300aafab79cc5aeeebc389dd49e3f730"
+        },
+        "horizontal": {
+          "path": "assets/01-golf-equipment/ge01-rookspan-golf-horizontal.png",
+          "source": "rookspan_golf_sports_tech_logo.png",
+          "method": "original image, alpha cleanup and padded resize",
+          "status": "recovered",
+          "width": 1800,
+          "height": 600,
+          "source_artwork_dimensions": [
+            2053,
+            337
+          ],
+          "sha256": "9e9de2a5b1e820aafdca2cdb120df0aa107f0a994165e5678d75c37f2d2bcb60"
+        },
+        "symbol": {
+          "path": "assets/01-golf-equipment/ge01-rookspan-golf-symbol.png",
+          "source": "rookspan_golf_neon_r_emblem.png",
+          "method": "original image, alpha cleanup and padded resize",
+          "status": "recovered",
+          "width": 640,
+          "height": 640,
+          "source_artwork_dimensions": [
+            942,
+            588
+          ],
+          "sha256": "095f6ffc572734cd9604ca460a51ede6d130c661e6681d9d281a1cedcb3688d6"
+        }
+      },
+      "notes": [],
+      "asset_status": "complete"
+    },
+    {
+      "id": "GE02",
+      "name": "Kisane Golf",
+      "origin": "Japan",
+      "tier": 2,
+      "commercial_identity": "Precision craftsmanship",
+      "sector": "01-golf-equipment",
+      "slug": "kisane-golf",
+      "visual_approval": "approved",
+      "assets": {
+        "primary": {
+          "path": "assets/01-golf-equipment/ge02-kisane-golf-primary.png",
+          "source": "pgc-recovered/a_clean_vector_style_logo_on_a_transparent_backgro.png",
+          "method": "Recovered original brushstroke artwork; component-isolated primary and symbol; original horizontal composition preserved",
+          "status": "recovered",
+          "width": 1200,
+          "height": 1200,
+          "source_artwork_dimensions": [
+            2172,
+            724
+          ],
+          "sha256": "002a33d597e1ed019e9c9a141366e675d40d87be41e679fdca6ed08b07598963"
+        },
+        "horizontal": {
+          "path": "assets/01-golf-equipment/ge02-kisane-golf-horizontal.png",
+          "source": "pgc-recovered/a_clean_vector_style_logo_on_a_transparent_backgro.png",
+          "method": "Recovered original brushstroke artwork; component-isolated primary and symbol; original horizontal composition preserved",
+          "status": "recovered",
+          "width": 1800,
+          "height": 600,
+          "source_artwork_dimensions": [
+            2172,
+            724
+          ],
+          "sha256": "f40f44ea6268d8cf0bddd24cffa099b33fca427ddee8179c30462392419fea2e"
+        },
+        "symbol": {
+          "path": "assets/01-golf-equipment/ge02-kisane-golf-symbol.png",
+          "source": "pgc-recovered/a_clean_vector_style_logo_on_a_transparent_backgro.png",
+          "method": "Recovered original brushstroke artwork; component-isolated primary and symbol; original horizontal composition preserved",
+          "status": "recovered",
+          "width": 640,
+          "height": 640,
+          "source_artwork_dimensions": [
+            2172,
+            724
+          ],
+          "sha256": "c18387b74b435ea78a57b7c774d772a973ab850262f74945065bd59c89c30081"
+        }
+      },
+      "notes": [
+        "Exact approved brushstroke/red-sun identity matched to owner screenshot and recovered original artwork. Primary and symbol reassembled from master components; not newly generated."
+      ],
+      "asset_status": "complete"
+    },
+    {
+      "id": "GE03",
+      "name": "Ashcombe Golf",
+      "origin": "UK",
+      "tier": 3,
+      "commercial_identity": "Traditional specialist equipment",
+      "sector": "01-golf-equipment",
+      "slug": "ashcombe-golf",
+      "visual_approval": "approved",
+      "assets": {
+        "primary": {
+          "path": "assets/01-golf-equipment/ge03-ashcombe-golf-primary.png",
+          "source": "ashcombe_golf_heritage_emblem.png",
+          "method": "original image, alpha cleanup and padded resize",
+          "status": "recovered",
+          "width": 1200,
+          "height": 1200,
+          "source_artwork_dimensions": [
+            1229,
+            857
+          ],
+          "sha256": "586619b2d456313487e783a72a843cddd896d6455c40f800d2d0b758bfbb10fe"
+        },
+        "horizontal": {
+          "path": "assets/01-golf-equipment/ge03-ashcombe-golf-horizontal.png",
+          "source": "ashcombe_golf_classic_emblem.png",
+          "method": "original image, alpha cleanup and padded resize",
+          "status": "recovered",
+          "width": 1800,
+          "height": 600,
+          "source_artwork_dimensions": [
+            2014,
+            468
+          ],
+          "sha256": "abf213ca7b505850235f60a2b5ba503d12936ff06122d8875e79c46e40d6dcbd"
+        },
+        "symbol": {
+          "path": "assets/01-golf-equipment/ge03-ashcombe-golf-symbol.png",
+          "source": "ashcombe_golf_a_emblem.png",
+          "method": "original image, alpha cleanup and padded resize",
+          "status": "recovered",
+          "width": 640,
+          "height": 640,
+          "source_artwork_dimensions": [
+            1015,
+            853
+          ],
+          "sha256": "8ddceaf1f40e75c9b703b3fa9ecc1f012ed83b20aacd512fe7153cc5dc9059f9"
+        }
+      },
+      "notes": [],
+      "asset_status": "complete"
+    },
+    {
+      "id": "GE04",
+      "name": "Seoryun Golf",
+      "origin": "South Korea",
+      "tier": 3,
+      "commercial_identity": "Technical innovation",
+      "sector": "01-golf-equipment",
+      "slug": "seoryun-golf",
+      "visual_approval": "approved",
+      "assets": {
+        "primary": {
+          "path": "assets/01-golf-equipment/ge04-seoryun-golf-primary.png",
+          "source": "a_clean_vector_logo_on_a_transparent_background_a.png",
+          "method": "original image, alpha cleanup and padded resize",
+          "status": "recovered",
+          "width": 1200,
+          "height": 1200,
+          "source_artwork_dimensions": [
+            1326,
+            757
+          ],
+          "sha256": "7feeca7956ec93fb5e9e4e2da4cef92c0a67493fcf59699b88e2729f7eaec9d2"
+        },
+        "horizontal": {
+          "path": "assets/01-golf-equipment/ge04-seoryun-golf-horizontal.png",
+          "source": "a_clean_vector_style_logo_on_a_transparent_backgro.png",
+          "method": "original image, alpha cleanup and padded resize",
+          "status": "recovered",
+          "width": 1800,
+          "height": 600,
+          "source_artwork_dimensions": [
+            1926,
+            359
+          ],
+          "sha256": "8c83f602e0c190ec37feb885aeaf3465de13d7e20d1087d4634c6138ee3d8a91"
+        },
+        "symbol": {
+          "path": "assets/01-golf-equipment/ge04-seoryun-golf-symbol.png",
+          "source": "a_clean_flat_vector_style_logo_emblem_on_a_transp.png",
+          "method": "original image, alpha cleanup and padded resize",
+          "status": "recovered",
+          "width": 640,
+          "height": 640,
+          "source_artwork_dimensions": [
+            698,
+            787
+          ],
+          "sha256": "a9bc4a9d75b0456115bb3fcaf65b12743188d3ac5f2ea1d83e970efcd7c28e2f"
+        }
+      },
+      "notes": [
+        "Original individual approved source images preserved; standalone S has a slightly different proportion/orientation from named marks. Check at integration; no redrawing performed."
+      ],
+      "asset_status": "complete"
+    },
+    {
+      "id": "GE05",
+      "name": "Wattleforge Golf",
+      "origin": "Australia",
+      "tier": 4,
+      "commercial_identity": "Accessible performance",
+      "sector": "01-golf-equipment",
+      "slug": "wattleforge-golf",
+      "visual_approval": "approved",
+      "assets": {
+        "primary": {
+          "path": "assets/01-golf-equipment/ge05-wattleforge-golf-primary.png",
+          "source": "ge05-wattleforge-golf-primary-review-v3.png",
+          "method": "existing approved individual PNG, preserved",
+          "status": "recovered",
+          "width": 1200,
+          "height": 1200,
+          "source_artwork_dimensions": [
+            1200,
+            1200
+          ],
+          "sha256": "53bf2d27f97240de17e924800d987b28513d3fa1a6857561d70b8105bdce0f0b"
+        },
+        "horizontal": {
+          "path": "assets/01-golf-equipment/ge05-wattleforge-golf-horizontal.png",
+          "source": "ge05-wattleforge-golf-horizontal-review-v3.png",
+          "method": "existing approved individual PNG, preserved",
+          "status": "recovered",
+          "width": 1800,
+          "height": 600,
+          "source_artwork_dimensions": [
+            1800,
+            600
+          ],
+          "sha256": "38db6ba3325eb23ae03ff9864e3643e472e6285004fbc895d732fb829c329ec5"
+        },
+        "symbol": {
+          "path": "assets/01-golf-equipment/ge05-wattleforge-golf-symbol.png",
+          "source": "ge05-wattleforge-golf-symbol-review-v3.png",
+          "method": "existing approved individual PNG, preserved",
+          "status": "recovered",
+          "width": 640,
+          "height": 640,
+          "source_artwork_dimensions": [
+            640,
+            640
+          ],
+          "sha256": "c5c2baf5ed78b5387d5da47c0f6c392d06dbd4d2f98d9846733e8e2f12c7cb75"
+        }
+      },
+      "notes": [
+        "Final review: navy/copper golf iron; rejects green W, stripe and plant/anvil."
+      ],
+      "asset_status": "complete"
+    },
+    {
+      "id": "SA01",
+      "name": "Breakstride Sport",
+      "origin": "USA",
+      "tier": 2,
+      "commercial_identity": "Athletic performance",
+      "sector": "02-sportswear-apparel",
+      "slug": "breakstride-sport",
+      "visual_approval": "approved",
+      "assets": {
+        "primary": {
+          "path": "assets/02-sportswear-apparel/sa01-breakstride-sport-primary.png",
+          "source": "sa01-breakstride-sport-primary-review-v6.png",
+          "method": "owner-approved redesign (kingfisher identity), transparent PNG export",
+          "status": "approved_replacement",
+          "width": 1200,
+          "height": 1200,
+          "source_artwork_dimensions": [
+            1200,
+            1200
+          ],
+          "sha256": "c00b7f1e23f5cd79e47922b8bc1627d71926e1eef55861b932722b484c24be5f"
+        },
+        "horizontal": {
+          "path": "assets/02-sportswear-apparel/sa01-breakstride-sport-horizontal.png",
+          "source": "sa01-breakstride-sport-horizontal-review-v6.png",
+          "method": "owner-approved redesign (kingfisher identity), transparent PNG export",
+          "status": "approved_replacement",
+          "width": 1800,
+          "height": 600,
+          "source_artwork_dimensions": [
+            1800,
+            600
+          ],
+          "sha256": "1e239073791b218ab996e682fd3db2ed04d2bebe16556f8363af9cef509100d5"
+        },
+        "symbol": {
+          "path": "assets/02-sportswear-apparel/sa01-breakstride-sport-symbol.png",
+          "source": "sa01-breakstride-sport-symbol-review-v6.png",
+          "method": "owner-approved redesign (kingfisher identity), transparent PNG export",
+          "status": "approved_replacement",
+          "width": 640,
+          "height": 640,
+          "source_artwork_dimensions": [
+            640,
+            640
+          ],
+          "sha256": "d75827a0447a6156c89023e9c6005e9bd451d5050c99d791adedf2f6f38b8060"
+        }
+      },
+      "notes": [
+        "Owner rejected all historical candidates and approved a redesigned kingfisher identity."
+      ],
+      "asset_status": "complete"
+    },
+    {
+      "id": "SA02",
+      "name": "Maison Delvère",
+      "origin": "France",
+      "tier": 3,
+      "commercial_identity": "Refined golfing apparel",
+      "sector": "02-sportswear-apparel",
+      "slug": "maison-delvere",
+      "visual_approval": "approved",
+      "assets": {
+        "primary": {
+          "path": "assets/02-sportswear-apparel/sa02-maison-delvere-primary.png",
+          "source": "a_high_resolution_clean_brand_logo_presentation_o.png",
+          "method": "isolated from source presentation board; padded resize",
+          "status": "recovered",
+          "width": 1200,
+          "height": 1200,
+          "source_artwork_dimensions": [
+            904,
+            660
+          ],
+          "sha256": "16446fb19b4792563f7c38e727e9e1f409bf8b50a7572fe184909413fd163c8d"
+        },
+        "horizontal": {
+          "path": "assets/02-sportswear-apparel/sa02-maison-delvere-horizontal.png",
+          "source": "a_high_resolution_clean_brand_logo_presentation_o.png",
+          "method": "isolated from source presentation board; padded resize",
+          "status": "recovered",
+          "width": 1800,
+          "height": 600,
+          "source_artwork_dimensions": [
+            973,
+            230
+          ],
+          "sha256": "7a4889e4a08ea8f556331365d89e459f7eea33646967be895baeb25a6ad72601"
+        },
+        "symbol": {
+          "path": "assets/02-sportswear-apparel/sa02-maison-delvere-symbol.png",
+          "source": "a_high_resolution_clean_brand_logo_presentation_o.png",
+          "method": "isolated from source presentation board; padded resize",
+          "status": "recovered",
+          "width": 640,
+          "height": 640,
+          "source_artwork_dimensions": [
+            327,
+            231
+          ],
+          "sha256": "5f2928e09095db4cb87bc4740ac5b51213f59bd31e4ac591c9c2e81e47f026c3"
+        }
+      },
+      "notes": [],
+      "asset_status": "complete"
+    },
+    {
+      "id": "SA03",
+      "name": "Fjällsund Active",
+      "origin": "Sweden",
+      "tier": 3,
+      "commercial_identity": "Functional Scandinavian design",
+      "sector": "02-sportswear-apparel",
+      "slug": "fjallsund-active",
+      "visual_approval": "approved",
+      "assets": {
+        "primary": {
+          "path": "assets/02-sportswear-apparel/sa03-fjallsund-active-primary.png",
+          "source": "nordic_mountain_fjord_logo.png",
+          "method": "original image, alpha cleanup and padded resize",
+          "status": "recovered",
+          "width": 1200,
+          "height": 1200,
+          "source_artwork_dimensions": [
+            1123,
+            922
+          ],
+          "sha256": "2d8c45af8fc818e3fc67b2caf3e8283c279535de9b8321deac0bcc17f80b7925"
+        },
+        "horizontal": {
+          "path": "assets/02-sportswear-apparel/sa03-fjallsund-active-horizontal.png",
+          "source": "fjällsund_active_horizontal_logo.png",
+          "method": "original image, alpha cleanup and padded resize",
+          "status": "recovered",
+          "width": 1800,
+          "height": 600,
+          "source_artwork_dimensions": [
+            2045,
+            446
+          ],
+          "sha256": "64af361f186dc7b8df85b70d5d34ff6b20892a496eb27207df9df86dbd8db19f"
+        },
+        "symbol": {
+          "path": "assets/02-sportswear-apparel/sa03-fjallsund-active-symbol.png",
+          "source": "scandinavian_mountain_fjord_emblem.png",
+          "method": "original image, alpha cleanup and padded resize",
+          "status": "recovered",
+          "width": 640,
+          "height": 640,
+          "source_artwork_dimensions": [
+            1091,
+            541
+          ],
+          "sha256": "e87d2b534516eb9dcca1d7dcf018a3b8340203ce92cf9bf6f5e3dd63d74418b4"
+        }
+      },
+      "notes": [],
+      "asset_status": "complete"
+    },
+    {
+      "id": "SA04",
+      "name": "Haneulgyeol Athletics",
+      "origin": "South Korea",
+      "tier": 4,
+      "commercial_identity": "Contemporary athletic clothing",
+      "sector": "02-sportswear-apparel",
+      "slug": "haneulgyeol-athletics",
+      "visual_approval": "approved",
+      "assets": {
+        "symbol": {
+          "path": "assets/02-sportswear-apparel/sa04-haneulgyeol-athletics-symbol.png",
+          "source": "pgc-pending-review/sa04-haneulgyeol-athletics-proposed-symbol.png",
+          "method": "Original recovered black hare, framed for approved reconstruction set",
+          "status": "recovered",
+          "width": 640,
+          "height": 640,
+          "source_artwork_dimensions": [
+            1399,
+            711
+          ],
+          "sha256": "5d4fce9bd88c3190efac3a1c8ee852817e23b8b771f52843f83476ebaf35f0b5",
+          "approval": "Owner approved reconstruction set"
+        },
+        "primary": {
+          "path": "assets/02-sportswear-apparel/sa04-haneulgyeol-athletics-primary.png",
+          "source": "pgc-pending-review/sa04-haneulgyeol-athletics-proposed-primary.png",
+          "method": "Reconstructed from recovered approved hare and historical lettering",
+          "status": "approved_reconstruction",
+          "approval": "Owner explicitly approved this set",
+          "width": 1200,
+          "height": 1200,
+          "sha256": "732724770a558d69f144ed072e8ebbd733ad7ae5c28b4a65ac06bbdc545234de"
+        },
+        "horizontal": {
+          "path": "assets/02-sportswear-apparel/sa04-haneulgyeol-athletics-horizontal.png",
+          "source": "pgc-pending-review/sa04-haneulgyeol-athletics-proposed-horizontal.png",
+          "method": "Reconstructed from recovered approved hare and historical lettering",
+          "status": "approved_reconstruction",
+          "approval": "Owner explicitly approved this set",
+          "width": 1800,
+          "height": 600,
+          "sha256": "f6bad42ec5c343ac18ec3f523e5e8c116f61d546bb315209b5bcc5959c4c8de3"
+        }
+      },
+      "notes": [
+        "Owner approved reconstructed primary and horizontal logos using recovered black running hare and historical athletic lettering. Original hare retained; reconstructed lockups are not archival originals."
+      ],
+      "asset_status": "complete"
+    },
+    {
+      "id": "AU01",
+      "name": "Wethercombe",
+      "origin": "UK",
+      "tier": 1,
+      "commercial_identity": "Traditional automotive luxury",
+      "sector": "03-automotive",
+      "slug": "wethercombe",
+      "visual_approval": "approved",
+      "assets": {
+        "primary": {
+          "path": "assets/03-automotive/au01-wethercombe-primary.png",
+          "source": "wethercombe_heritage_automotive_emblem.png",
+          "method": "original image, alpha cleanup and padded resize",
+          "status": "recovered",
+          "width": 1200,
+          "height": 1200,
+          "source_artwork_dimensions": [
+            1206,
+            450
+          ],
+          "sha256": "bf563e015a0572fece9e1a77ca346832045f5baa5717d5752a695fbfbc034447"
+        },
+        "horizontal": {
+          "path": "assets/03-automotive/au01-wethercombe-horizontal.png",
+          "source": "wethercombe_gold_crest_lockup.png",
+          "method": "original image, alpha cleanup and padded resize",
+          "status": "recovered",
+          "width": 1800,
+          "height": 600,
+          "source_artwork_dimensions": [
+            2012,
+            274
+          ],
+          "sha256": "1f6c270ad6c4e543cad4fd8825ef7de48e113db71cbbe7fa6e29478250c00429"
+        },
+        "symbol": {
+          "path": "assets/03-automotive/au01-wethercombe-symbol.png",
+          "source": "wethercombe_gold_w_emblem.png",
+          "method": "original image, alpha cleanup and padded resize",
+          "status": "recovered",
+          "width": 640,
+          "height": 640,
+          "source_artwork_dimensions": [
+            1150,
+            381
+          ],
+          "sha256": "ca840b32054de84022a5b03e19b5e1a584c6150bdb567021d6798939c826177d"
+        }
+      },
+      "notes": [],
+      "asset_status": "complete"
+    },
+    {
+      "id": "AU02",
+      "name": "Kervant Motors",
+      "origin": "Germany",
+      "tier": 2,
+      "commercial_identity": "Engineering and performance",
+      "sector": "03-automotive",
+      "slug": "kervant-motors",
+      "visual_approval": "approved",
+      "assets": {
+        "primary": {
+          "path": "assets/03-automotive/au02-kervant-motors-primary.png",
+          "source": "a_clean_high_end_automotive_logo_set_on_a_white_t.png",
+          "method": "isolated from source presentation board; padded resize",
+          "status": "recovered",
+          "width": 1200,
+          "height": 1200,
+          "source_artwork_dimensions": [
+            923,
+            564
+          ],
+          "sha256": "4ac2aced85e0caff50f9a38fc3053c3ea4786724af850b8f06c02d45e2d764bf"
+        },
+        "horizontal": {
+          "path": "assets/03-automotive/au02-kervant-motors-horizontal.png",
+          "source": "a_clean_high_end_automotive_logo_set_on_a_white_t.png",
+          "method": "isolated from source presentation board; padded resize",
+          "status": "recovered",
+          "width": 1800,
+          "height": 600,
+          "source_artwork_dimensions": [
+            922,
+            182
+          ],
+          "sha256": "1149926fb48e88839f521ac744c29872f14a820f41d1a868c46ea99b0a65bc30"
+        },
+        "symbol": {
+          "path": "assets/03-automotive/au02-kervant-motors-symbol.png",
+          "source": "a_clean_high_end_automotive_logo_set_on_a_white_t.png",
+          "method": "isolated from source presentation board; padded resize",
+          "status": "recovered",
+          "width": 640,
+          "height": 640,
+          "source_artwork_dimensions": [
+            376,
+            347
+          ],
+          "sha256": "06aa58081c0fab39b32134a707626878c1ff327c7a4d721234e08aa255534d56"
+        }
+      },
+      "notes": [
+        "Titanium shield design, not circular slashed K."
+      ],
+      "asset_status": "complete"
+    },
+    {
+      "id": "AU03",
+      "name": "Mizuhane Motors",
+      "origin": "Japan",
+      "tier": 2,
+      "commercial_identity": "International mainstream vehicles",
+      "sector": "03-automotive",
+      "slug": "mizuhane-motors",
+      "visual_approval": "approved",
+      "assets": {
+        "primary": {
+          "path": "assets/03-automotive/au03-mizuhane-motors-primary.png",
+          "source": "pgc-commercial-brand-assets/03-automotive/au03-mizuhane-motors-primary.png",
+          "method": "existing approved individual PNG, preserved",
+          "status": "recovered",
+          "width": 1200,
+          "height": 1200,
+          "source_artwork_dimensions": [
+            1200,
+            1200
+          ],
+          "sha256": "d2c4ab439e686105f5dd7cfdf624b0ea76affbb618cf5f309367d7c0854e16d2"
+        },
+        "horizontal": {
+          "path": "assets/03-automotive/au03-mizuhane-motors-horizontal.png",
+          "source": "pgc-commercial-brand-assets/03-automotive/au03-mizuhane-motors-horizontal.png",
+          "method": "existing approved individual PNG, preserved",
+          "status": "recovered",
+          "width": 1800,
+          "height": 600,
+          "source_artwork_dimensions": [
+            1800,
+            600
+          ],
+          "sha256": "a0c706bd926fdbcd609da5dd2cb088b720d0facf2411ba4362ddef8a3db0bf65"
+        },
+        "symbol": {
+          "path": "assets/03-automotive/au03-mizuhane-motors-symbol.png",
+          "source": "pgc-commercial-brand-assets/03-automotive/au03-mizuhane-motors-symbol.png",
+          "method": "existing approved individual PNG, preserved",
+          "status": "recovered",
+          "width": 640,
+          "height": 640,
+          "source_artwork_dimensions": [
+            640,
+            640
+          ],
+          "sha256": "5f13e58627fe82acb149d67af6db6c2ccb56b0172f8a44101572cf221eb303e6"
+        }
+      },
+      "notes": [
+        "Final revised platinum/blue flame-like marque; existing final PNGs preserved."
+      ],
+      "asset_status": "complete"
+    },
+    {
+      "id": "AU04",
+      "name": "Elnvik",
+      "origin": "Sweden",
+      "tier": 4,
+      "commercial_identity": "Innovative electric mobility",
+      "sector": "03-automotive",
+      "slug": "elnvik",
+      "visual_approval": "approved",
+      "assets": {
+        "primary": {
+          "path": "assets/03-automotive/au04-elnvik-primary.png",
+          "source": "elnvik_motors_geometric_sage_emblem.png",
+          "method": "original image, alpha cleanup and padded resize",
+          "status": "recovered",
+          "width": 1200,
+          "height": 1200,
+          "source_artwork_dimensions": [
+            1103,
+            806
+          ],
+          "sha256": "87380caabc07597dfaa249146acf30c5a6f809d7c835e21daf5bac6a89ee1b57"
+        },
+        "horizontal": {
+          "path": "assets/03-automotive/au04-elnvik-horizontal.png",
+          "source": "elnvik_motors_obsidian_sage_logo.png",
+          "method": "original image, alpha cleanup and padded resize",
+          "status": "recovered",
+          "width": 1800,
+          "height": 600,
+          "source_artwork_dimensions": [
+            1960,
+            420
+          ],
+          "sha256": "acf4adbcf2e2669e5f79ef5d1425aa78d3c717d8fb89e8f030afec52557f2f18"
+        },
+        "symbol": {
+          "path": "assets/03-automotive/au04-elnvik-symbol.png",
+          "source": "angular_obsidian_e_emblem.png",
+          "method": "original image, alpha cleanup and padded resize",
+          "status": "recovered",
+          "width": 640,
+          "height": 640,
+          "source_artwork_dimensions": [
+            964,
+            635
+          ],
+          "sha256": "b33752ed70ef811f7dee9edaee9c5acdc05e28d0bfe9b07746679849c3a70e31"
+        }
+      },
+      "notes": [],
+      "asset_status": "complete"
+    },
+    {
+      "id": "FS01",
+      "name": "Grafton & Weller Financial",
+      "origin": "USA",
+      "tier": 1,
+      "commercial_identity": "Global financial services",
+      "sector": "04-financial-services",
+      "slug": "grafton-weller-financial",
+      "visual_approval": "approved",
+      "assets": {
+        "primary": {
+          "path": "assets/04-financial-services/fs01-grafton-weller-financial-primary.png",
+          "source": "a_clean_high_resolution_corporate_logo_set_on_a_t.png",
+          "method": "isolated from source presentation board; padded resize",
+          "status": "recovered",
+          "width": 1200,
+          "height": 1200,
+          "source_artwork_dimensions": [
+            987,
+            559
+          ],
+          "sha256": "f3d85c1cab98d6e4c939d0c27620feb67e830a463d986954312efb6778764ad9",
+          "approval": "Owner confirmed historical option A (blue architectural emblem)"
+        },
+        "horizontal": {
+          "path": "assets/04-financial-services/fs01-grafton-weller-financial-horizontal.png",
+          "source": "a_clean_high_resolution_corporate_logo_set_on_a_t.png",
+          "method": "isolated from source presentation board; padded resize",
+          "status": "recovered",
+          "width": 1800,
+          "height": 600,
+          "source_artwork_dimensions": [
+            951,
+            171
+          ],
+          "sha256": "9090f3be88d2c3fccd8f253e0ca094d359532229245cb0c2198e76465950a5d3",
+          "approval": "Owner confirmed historical option A (blue architectural emblem)"
+        },
+        "symbol": {
+          "path": "assets/04-financial-services/fs01-grafton-weller-financial-symbol.png",
+          "source": "a_clean_high_resolution_corporate_logo_set_on_a_t.png",
+          "method": "isolated from source presentation board; padded resize",
+          "status": "recovered",
+          "width": 640,
+          "height": 640,
+          "source_artwork_dimensions": [
+            491,
+            350
+          ],
+          "sha256": "c17632d0ba42678e0bfaa77eff443269d05c967c7f3d4b90daab89698435248b",
+          "approval": "Owner confirmed historical option A (blue architectural emblem)"
+        }
+      },
+      "notes": [
+        "Owner confirmed option A: blue architectural emblem with pale metallic lettering. Use a dark or sufficiently contrasting presentation surface; pale lettering has limited contrast on light backgrounds."
+      ],
+      "asset_status": "complete"
+    },
+    {
+      "id": "FS02",
+      "name": "Avenbruck Private Bank",
+      "origin": "Switzerland",
+      "tier": 1,
+      "commercial_identity": "Exclusive wealth management",
+      "sector": "04-financial-services",
+      "slug": "avenbruck-private-bank",
+      "visual_approval": "approved",
+      "assets": {
+        "primary": {
+          "path": "assets/04-financial-services/fs02-avenbruck-private-bank-primary.png",
+          "source": "pgc-pending-review/fs02-avenbruck-private-bank-proposed-primary.png",
+          "method": "New replacement artwork based on recorded green-key / Swiss-cross concept",
+          "status": "approved_replacement",
+          "approval": "Owner explicitly approved this set",
+          "width": 1200,
+          "height": 1200,
+          "sha256": "82edaed321f2c71e3697f6e00b18fd2dd0b3c570b32e3904ac945fc8f2d3936c"
+        },
+        "horizontal": {
+          "path": "assets/04-financial-services/fs02-avenbruck-private-bank-horizontal.png",
+          "source": "pgc-pending-review/fs02-avenbruck-private-bank-proposed-horizontal.png",
+          "method": "New replacement artwork based on recorded green-key / Swiss-cross concept",
+          "status": "approved_replacement",
+          "approval": "Owner explicitly approved this set",
+          "width": 1800,
+          "height": 600,
+          "sha256": "20178725c520d8221e9fc3a2396a8388e84f4e06fc36a94ccae6a6e31298f9ea"
+        },
+        "symbol": {
+          "path": "assets/04-financial-services/fs02-avenbruck-private-bank-symbol.png",
+          "source": "pgc-pending-review/fs02-avenbruck-private-bank-proposed-symbol.png",
+          "method": "New replacement artwork based on recorded green-key / Swiss-cross concept",
+          "status": "approved_replacement",
+          "approval": "Owner explicitly approved this set",
+          "width": 640,
+          "height": 640,
+          "sha256": "fbd3461b3414d492ebea7327d040da5f97ae16deeebc564f92901c6e1b84a2a4"
+        }
+      },
+      "notes": [
+        "Owner approved the newly generated green-key / Swiss-cross replacement. Original approved artwork was not recovered; replacement supersedes it."
+      ],
+      "asset_status": "complete"
+    },
+    {
+      "id": "FS03",
+      "name": "Birchstead Assurance",
+      "origin": "Canada",
+      "tier": 3,
+      "commercial_identity": "Insurance and financial protection",
+      "sector": "04-financial-services",
+      "slug": "birchstead-assurance",
+      "visual_approval": "approved",
+      "assets": {
+        "primary": {
+          "path": "assets/04-financial-services/fs03-birchstead-assurance-primary.png",
+          "source": "fs03-birchstead-assurance-primary-review-v3.png",
+          "method": "existing approved individual PNG, preserved",
+          "status": "recovered",
+          "width": 1200,
+          "height": 1200,
+          "source_artwork_dimensions": [
+            1200,
+            1200
+          ],
+          "sha256": "d3d03ac8b637aebbfc57c20e79722ebde5d312e2a53f3776a0eb897d628afe67"
+        },
+        "horizontal": {
+          "path": "assets/04-financial-services/fs03-birchstead-assurance-horizontal.png",
+          "source": "fs03-birchstead-assurance-horizontal-review-v3.png",
+          "method": "existing approved individual PNG, preserved",
+          "status": "recovered",
+          "width": 1800,
+          "height": 600,
+          "source_artwork_dimensions": [
+            1800,
+            600
+          ],
+          "sha256": "668ff7f011c79b93255429388bc562c5aac351e4fd7e806b71f0db6c3c5a90d7"
+        },
+        "symbol": {
+          "path": "assets/04-financial-services/fs03-birchstead-assurance-symbol.png",
+          "source": "fs03-birchstead-assurance-symbol-review-v3.png",
+          "method": "existing approved individual PNG, preserved",
+          "status": "recovered",
+          "width": 640,
+          "height": 640,
+          "source_artwork_dimensions": [
+            640,
+            640
+          ],
+          "sha256": "eaaab8d39b588b921e4f956d99fe67fc0a4d44357f81f5776d149084214e3e62"
+        }
+      },
+      "notes": [
+        "Final review: architectural B with protective arches; rejects prior tree and swoosh."
+      ],
+      "asset_status": "complete"
+    },
+    {
+      "id": "FS04",
+      "name": "Marazin Capital",
+      "origin": "UAE",
+      "tier": 2,
+      "commercial_identity": "International investment",
+      "sector": "04-financial-services",
+      "slug": "marazin-capital",
+      "visual_approval": "approved",
+      "assets": {
+        "primary": {
+          "path": "assets/04-financial-services/fs04-marazin-capital-primary.png",
+          "source": "a_clean_high_resolution_brand_identity_panel_on_a.png",
+          "method": "lockup reassembled from original master emblem and lettering",
+          "status": "recovered",
+          "width": 1200,
+          "height": 1200,
+          "source_artwork_dimensions": [
+            1200,
+            1200
+          ],
+          "sha256": "9b2c8422b95a12a6ebc36ad4fc26915529229680836a8bae841537103e0c7d7e"
+        },
+        "horizontal": {
+          "path": "assets/04-financial-services/fs04-marazin-capital-horizontal.png",
+          "source": "a_clean_high_resolution_brand_identity_panel_on_a.png",
+          "method": "lockup reassembled from original master emblem and lettering",
+          "status": "recovered",
+          "width": 1800,
+          "height": 600,
+          "source_artwork_dimensions": [
+            1800,
+            600
+          ],
+          "sha256": "4177d74cc2f26dd1949446891327866dc7804b051689a2c1aa5d608c69c4f6ee"
+        },
+        "symbol": {
+          "path": "assets/04-financial-services/fs04-marazin-capital-symbol.png",
+          "source": "a_clean_high_resolution_brand_identity_panel_on_a.png",
+          "method": "lockup reassembled from original master emblem and lettering",
+          "status": "recovered",
+          "width": 640,
+          "height": 640,
+          "source_artwork_dimensions": [
+            640,
+            640
+          ],
+          "sha256": "70d99b3670b2af264843317515f80e7f3bc526e91a304b7ea7b2ee052c3adfed"
+        }
+      },
+      "notes": [],
+      "asset_status": "complete"
+    },
+    {
+      "id": "LG01",
+      "name": "Senn & Vautrel",
+      "origin": "Switzerland",
+      "tier": 1,
+      "commercial_identity": "Prestigious mechanical watches",
+      "sector": "05-luxury-goods-timepieces",
+      "slug": "senn-vautrel",
+      "visual_approval": "approved",
+      "assets": {
+        "primary": {
+          "path": "assets/05-luxury-goods-timepieces/lg01-senn-vautrel-primary.png",
+          "source": "a_clean_vector_style_logo_composition_on_a_transpa.png",
+          "method": "lockup reassembled from original master emblem and lettering",
+          "status": "recovered",
+          "width": 1200,
+          "height": 1200,
+          "source_artwork_dimensions": [
+            1200,
+            1200
+          ],
+          "sha256": "c8bfeca148d4101b13f7a0950e8571a5736b0eb99c7632a716d6949af4fe0962"
+        },
+        "horizontal": {
+          "path": "assets/05-luxury-goods-timepieces/lg01-senn-vautrel-horizontal.png",
+          "source": "a_clean_vector_style_logo_composition_on_a_transpa.png",
+          "method": "lockup reassembled from original master emblem and lettering",
+          "status": "recovered",
+          "width": 1800,
+          "height": 600,
+          "source_artwork_dimensions": [
+            1800,
+            600
+          ],
+          "sha256": "062ba0a17ddfad1670acf4da2bfb1382e9587a14b10e04e801d939a278e8505b"
+        },
+        "symbol": {
+          "path": "assets/05-luxury-goods-timepieces/lg01-senn-vautrel-symbol.png",
+          "source": "a_clean_vector_style_logo_composition_on_a_transpa.png",
+          "method": "lockup reassembled from original master emblem and lettering",
+          "status": "recovered",
+          "width": 640,
+          "height": 640,
+          "source_artwork_dimensions": [
+            640,
+            640
+          ],
+          "sha256": "da06de696e8a4a1d125530a5a79f9e6976bb26b65caa399f9ad1e611cf3ff768"
+        }
+      },
+      "notes": [],
+      "asset_status": "complete"
+    },
+    {
+      "id": "LG02",
+      "name": "Maison Rivelune",
+      "origin": "France",
+      "tier": 1,
+      "commercial_identity": "Luxury accessories and leather goods",
+      "sector": "05-luxury-goods-timepieces",
+      "slug": "maison-rivelune",
+      "visual_approval": "approved",
+      "assets": {
+        "primary": {
+          "path": "assets/05-luxury-goods-timepieces/lg02-maison-rivelune-primary.png",
+          "source": "lg02-maison-rivelune-primary-review-v3.png",
+          "method": "existing approved individual PNG, preserved",
+          "status": "recovered",
+          "width": 1200,
+          "height": 1200,
+          "source_artwork_dimensions": [
+            1200,
+            1200
+          ],
+          "sha256": "078a4794dfc7c546fc75302e8f851490370b066cd50c99c31e09a34047b36dd8"
+        },
+        "horizontal": {
+          "path": "assets/05-luxury-goods-timepieces/lg02-maison-rivelune-horizontal.png",
+          "source": "lg02-maison-rivelune-horizontal-review-v3.png",
+          "method": "existing approved individual PNG, preserved",
+          "status": "recovered",
+          "width": 1800,
+          "height": 600,
+          "source_artwork_dimensions": [
+            1800,
+            600
+          ],
+          "sha256": "0c3ca2d4271a3d22fad12d8d56b60216a016e1b5e7fb66519b2a767f87bb663a"
+        },
+        "symbol": {
+          "path": "assets/05-luxury-goods-timepieces/lg02-maison-rivelune-symbol.png",
+          "source": "lg02-maison-rivelune-symbol-review-v3.png",
+          "method": "existing approved individual PNG, preserved",
+          "status": "recovered",
+          "width": 640,
+          "height": 640,
+          "source_artwork_dimensions": [
+            640,
+            640
+          ],
+          "sha256": "bb6f494986811b7d10938054c8325cc396b961fce96ce42dbb577512bff7f7f1"
+        }
+      },
+      "notes": [
+        "Final review: bronze crescent and reflection; presentation captions excluded."
+      ],
+      "asset_status": "complete"
+    },
+    {
+      "id": "LG03",
+      "name": "Toseki",
+      "origin": "Japan",
+      "tier": 3,
+      "commercial_identity": "Contemporary precision timepieces",
+      "sector": "05-luxury-goods-timepieces",
+      "slug": "toseki",
+      "visual_approval": "approved",
+      "assets": {
+        "primary": {
+          "path": "assets/05-luxury-goods-timepieces/lg03-toseki-primary.png",
+          "source": "lg03-toseki-primary-review-v3.png",
+          "method": "existing approved individual PNG, preserved",
+          "status": "recovered",
+          "width": 1200,
+          "height": 1200,
+          "source_artwork_dimensions": [
+            1200,
+            1200
+          ],
+          "sha256": "bbc4e976d31136bf241ca45812b4d8dae75c722271fa7cc8c4f53ebed72ccf9f"
+        },
+        "horizontal": {
+          "path": "assets/05-luxury-goods-timepieces/lg03-toseki-horizontal.png",
+          "source": "lg03-toseki-horizontal-review-v3.png",
+          "method": "existing approved individual PNG, preserved",
+          "status": "recovered",
+          "width": 1800,
+          "height": 600,
+          "source_artwork_dimensions": [
+            1800,
+            600
+          ],
+          "sha256": "940af139d360013785c5f19a769311f41c064fa0a64b2819e6b399c5f738fcba"
+        },
+        "symbol": {
+          "path": "assets/05-luxury-goods-timepieces/lg03-toseki-symbol.png",
+          "source": "lg03-toseki-symbol-review-v3.png",
+          "method": "existing approved individual PNG, preserved",
+          "status": "recovered",
+          "width": 640,
+          "height": 640,
+          "source_artwork_dimensions": [
+            640,
+            640
+          ],
+          "sha256": "541e7bf057cef7e57636284d1ab572e40ad18a844cc94e0b9ac0fbcd78e0ff72"
+        }
+      },
+      "notes": [
+        "Final review: crimson geometric emblem, トセキ lettering; presentation captions excluded."
+      ],
+      "asset_status": "complete"
+    },
+    {
+      "id": "TH01",
+      "name": "Qamaris Airways",
+      "origin": "Qatar",
+      "tier": 1,
+      "commercial_identity": "Premium international aviation",
+      "sector": "06-travel-hospitality",
+      "slug": "qamaris-airways",
+      "visual_approval": "approved",
+      "assets": {
+        "primary": {
+          "path": "assets/06-travel-hospitality/th01-qamaris-airways-primary.png",
+          "source": "qamaris_airways_falcon_emblem.png",
+          "method": "original image, alpha cleanup and padded resize",
+          "status": "recovered",
+          "width": 1200,
+          "height": 1200,
+          "source_artwork_dimensions": [
+            1172,
+            1068
+          ],
+          "sha256": "eaaf29343645f013ddad5d8a87512f4df325c03d5e7ca78cb3d93b9c90a83c09"
+        },
+        "horizontal": {
+          "path": "assets/06-travel-hospitality/th01-qamaris-airways-horizontal.png",
+          "source": "qamaris_airways_falcon_logo.png",
+          "method": "original image, alpha cleanup and padded resize",
+          "status": "recovered",
+          "width": 1800,
+          "height": 600,
+          "source_artwork_dimensions": [
+            1999,
+            614
+          ],
+          "sha256": "769986179639892628a1d2c3fd7842ad78b10c84d9929c5ea9e074ab7ff4d676"
+        },
+        "symbol": {
+          "path": "assets/06-travel-hospitality/th01-qamaris-airways-symbol.png",
+          "source": "stylized_arabian_falcon_airline_emblem.png",
+          "method": "original image, alpha cleanup and padded resize",
+          "status": "recovered",
+          "width": 640,
+          "height": 640,
+          "source_artwork_dimensions": [
+            948,
+            1098
+          ],
+          "sha256": "1cd2e8fb6cce2faecc4d6aaf600f03e7f4ad16d74e3fafede0d3992eb56d2c31"
+        }
+      },
+      "notes": [],
+      "asset_status": "complete"
+    },
+    {
+      "id": "TH02",
+      "name": "Ribera de Albor Hotels & Resorts",
+      "origin": "Spain",
+      "tier": 2,
+      "commercial_identity": "Upscale leisure hospitality",
+      "sector": "06-travel-hospitality",
+      "slug": "ribera-de-albor-hotels-resorts",
+      "visual_approval": "approved",
+      "assets": {
+        "primary": {
+          "path": "assets/06-travel-hospitality/th02-ribera-de-albor-hotels-resorts-primary.png",
+          "source": "th02-ribera-de-albor-primary.png",
+          "method": "existing approved individual PNG, preserved",
+          "status": "recovered",
+          "width": 1200,
+          "height": 1200,
+          "source_artwork_dimensions": [
+            1200,
+            1200
+          ],
+          "sha256": "f322c558b74ea9419bc8b488728ba050a2f967fc2124f49982408ea75fbe38cc"
+        },
+        "horizontal": {
+          "path": "assets/06-travel-hospitality/th02-ribera-de-albor-hotels-resorts-horizontal.png",
+          "source": "th02-ribera-de-albor-horizontal.png",
+          "method": "existing approved individual PNG, preserved",
+          "status": "recovered",
+          "width": 1800,
+          "height": 600,
+          "source_artwork_dimensions": [
+            1800,
+            600
+          ],
+          "sha256": "9678c1b4f93a8a355f1f046247e20e3c7c1c48993ef65a2b0006e642c6e93028"
+        },
+        "symbol": {
+          "path": "assets/06-travel-hospitality/th02-ribera-de-albor-hotels-resorts-symbol.png",
+          "source": "th02-ribera-de-albor-symbol.png",
+          "method": "existing approved individual PNG, preserved",
+          "status": "recovered",
+          "width": 640,
+          "height": 640,
+          "source_artwork_dimensions": [
+            640,
+            640
+          ],
+          "sha256": "92f1fba1d44993879a23e0d971aa0acd1e6203f4c6c56acae16ef62b0b8a8b28"
+        }
+      },
+      "notes": [],
+      "asset_status": "complete"
+    },
+    {
+      "id": "TH03",
+      "name": "Westmere Hotels",
+      "origin": "USA",
+      "tier": 2,
+      "commercial_identity": "International hospitality",
+      "sector": "06-travel-hospitality",
+      "slug": "westmere-hotels",
+      "visual_approval": "approved",
+      "assets": {
+        "primary": {
+          "path": "assets/06-travel-hospitality/th03-westmere-hotels-primary.png",
+          "source": "th03-westmere-hotels-primary-v2.png",
+          "method": "existing approved individual PNG, preserved",
+          "status": "recovered",
+          "width": 1200,
+          "height": 1200,
+          "source_artwork_dimensions": [
+            1200,
+            1200
+          ],
+          "sha256": "8290b81a3b5772382f6ff7a424d5d4607f03df35c43542ef0a386371dffbe35a"
+        },
+        "horizontal": {
+          "path": "assets/06-travel-hospitality/th03-westmere-hotels-horizontal.png",
+          "source": "th03-westmere-hotels-horizontal-v2.png",
+          "method": "existing approved individual PNG, preserved",
+          "status": "recovered",
+          "width": 1800,
+          "height": 600,
+          "source_artwork_dimensions": [
+            1800,
+            600
+          ],
+          "sha256": "045ed13acd75c8f033105b5ab089e2816e41fac1c9c7e64ff6c8a80eb2e1a15c"
+        },
+        "symbol": {
+          "path": "assets/06-travel-hospitality/th03-westmere-hotels-symbol.png",
+          "source": "th03-westmere-hotels-symbol-v2.png",
+          "method": "existing approved individual PNG, preserved",
+          "status": "recovered",
+          "width": 640,
+          "height": 640,
+          "source_artwork_dimensions": [
+            640,
+            640
+          ],
+          "sha256": "9167818d8ca373987240eadbe259b352735b337a706484472be9b268f67aa888"
+        }
+      },
+      "notes": [
+        "Revised champagne W signature, not original fan."
+      ],
+      "asset_status": "complete"
+    },
+    {
+      "id": "TH04",
+      "name": "Coralward Resorts",
+      "origin": "Australia",
+      "tier": 3,
+      "commercial_identity": "Coastal destination resorts",
+      "sector": "06-travel-hospitality",
+      "slug": "coralward-resorts",
+      "visual_approval": "approved",
+      "assets": {
+        "primary": {
+          "path": "assets/06-travel-hospitality/th04-coralward-resorts-primary.png",
+          "source": "th04-coralward-resorts-primary-approved.png",
+          "method": "existing approved individual PNG, preserved",
+          "status": "recovered",
+          "width": 1200,
+          "height": 1200,
+          "source_artwork_dimensions": [
+            1200,
+            1200
+          ],
+          "sha256": "0f26b52cc2462b5f3bd980826e04700b37597bc05df31f81fb0c7d49c5458ce5"
+        },
+        "horizontal": {
+          "path": "assets/06-travel-hospitality/th04-coralward-resorts-horizontal.png",
+          "source": "th04-coralward-resorts-horizontal-approved.png",
+          "method": "existing approved individual PNG, preserved",
+          "status": "recovered",
+          "width": 1800,
+          "height": 600,
+          "source_artwork_dimensions": [
+            1800,
+            600
+          ],
+          "sha256": "a186b99d660a5d10769ac974ed926ae14df5755a12b151058132d694a308bf21"
+        },
+        "symbol": {
+          "path": "assets/06-travel-hospitality/th04-coralward-resorts-symbol.png",
+          "source": "th04-coralward-resorts-symbol-approved.png",
+          "method": "existing approved individual PNG, preserved",
+          "status": "recovered",
+          "width": 640,
+          "height": 640,
+          "source_artwork_dimensions": [
+            640,
+            640
+          ],
+          "sha256": "b000cd47c0ef5e251ce07329abe98579a257dd9e221e10138a3ac0891359fe7f"
+        }
+      },
+      "notes": [
+        "Explicit screenshot approval: uppercase coral-and-wave identity, not abstract atoll."
+      ],
+      "asset_status": "complete"
+    },
+    {
+      "id": "TT01",
+      "name": "Ternrelay Technologies",
+      "origin": "USA",
+      "tier": 2,
+      "commercial_identity": "Consumer technology and digital services",
+      "sector": "07-technology-telecommunications",
+      "slug": "ternrelay-technologies",
+      "visual_approval": "approved",
+      "assets": {
+        "primary": {
+          "path": "assets/07-technology-telecommunications/tt01-ternrelay-technologies-primary.png",
+          "source": "tt01-ternrelay-technologies-primary-v2.png",
+          "method": "existing approved individual PNG, preserved",
+          "status": "recovered",
+          "width": 1200,
+          "height": 1200,
+          "source_artwork_dimensions": [
+            1200,
+            1200
+          ],
+          "sha256": "3939a6c263be8685f2e38041310de40fc8d58a157247cbc6e1145aef813f35c8"
+        },
+        "horizontal": {
+          "path": "assets/07-technology-telecommunications/tt01-ternrelay-technologies-horizontal.png",
+          "source": "tt01-ternrelay-technologies-horizontal-v2.png",
+          "method": "existing approved individual PNG, preserved",
+          "status": "recovered",
+          "width": 1800,
+          "height": 600,
+          "source_artwork_dimensions": [
+            1800,
+            600
+          ],
+          "sha256": "a049e45fc312e89318e56c9ea61165fe8fd2bf5f96ce1d0f4be9d30ad13de87e"
+        },
+        "symbol": {
+          "path": "assets/07-technology-telecommunications/tt01-ternrelay-technologies-symbol.png",
+          "source": "tt01-ternrelay-technologies-symbol-v2.png",
+          "method": "existing approved individual PNG, preserved",
+          "status": "recovered",
+          "width": 640,
+          "height": 640,
+          "source_artwork_dimensions": [
+            640,
+            640
+          ],
+          "sha256": "0ccca2e86cda786aaa3bd2cca0d370a89cf75cf00c97ca71dc1115bd8a3f3946"
+        }
+      },
+      "notes": [
+        "Revised blue folded T, not bird/orbit."
+      ],
+      "asset_status": "complete"
+    },
+    {
+      "id": "TT02",
+      "name": "Valokide Systems",
+      "origin": "Finland",
+      "tier": 3,
+      "commercial_identity": "Telecommunications infrastructure",
+      "sector": "07-technology-telecommunications",
+      "slug": "valokide-systems",
+      "visual_approval": "approved",
+      "assets": {
+        "primary": {
+          "path": "assets/07-technology-telecommunications/tt02-valokide-systems-primary.png",
+          "source": "tt02-valokide-systems-primary.png",
+          "method": "existing approved individual PNG, preserved",
+          "status": "recovered",
+          "width": 1200,
+          "height": 1200,
+          "source_artwork_dimensions": [
+            1200,
+            1200
+          ],
+          "sha256": "9c54911bc9ddd8b98045b518173ff91d69befd344bbcd7ce8f88de4291cce4a5"
+        },
+        "horizontal": {
+          "path": "assets/07-technology-telecommunications/tt02-valokide-systems-horizontal.png",
+          "source": "tt02-valokide-systems-horizontal.png",
+          "method": "existing approved individual PNG, preserved",
+          "status": "recovered",
+          "width": 1800,
+          "height": 600,
+          "source_artwork_dimensions": [
+            1800,
+            600
+          ],
+          "sha256": "3ca6f1664575daa8cefcc2e8d47e9cfef3b063a64832b90f5b76a1d434df8178"
+        },
+        "symbol": {
+          "path": "assets/07-technology-telecommunications/tt02-valokide-systems-symbol.png",
+          "source": "tt02-valokide-systems-symbol.png",
+          "method": "existing approved individual PNG, preserved",
+          "status": "recovered",
+          "width": 640,
+          "height": 640,
+          "source_artwork_dimensions": [
+            640,
+            640
+          ],
+          "sha256": "99e731d7e57988674d468b4830f572d4f74f4fe2f82cb59430aded65fa314f5e"
+        }
+      },
+      "notes": [],
+      "asset_status": "complete"
+    },
+    {
+      "id": "TT03",
+      "name": "Jinweft Electronics",
+      "origin": "Taiwan",
+      "tier": 3,
+      "commercial_identity": "Electronics and performance technology",
+      "sector": "07-technology-telecommunications",
+      "slug": "jinweft-electronics",
+      "visual_approval": "approved",
+      "assets": {
+        "primary": {
+          "path": "assets/07-technology-telecommunications/tt03-jinweft-electronics-primary.png",
+          "source": "tt03-jinweft-electronics-primary.png",
+          "method": "existing approved individual PNG, preserved",
+          "status": "recovered",
+          "width": 1200,
+          "height": 1200,
+          "source_artwork_dimensions": [
+            1200,
+            1200
+          ],
+          "sha256": "fc949218953fe9c819739fa9c8527e75820c671bede384d52727448028e447ba"
+        },
+        "horizontal": {
+          "path": "assets/07-technology-telecommunications/tt03-jinweft-electronics-horizontal.png",
+          "source": "tt03-jinweft-electronics-horizontal.png",
+          "method": "existing approved individual PNG, preserved",
+          "status": "recovered",
+          "width": 1800,
+          "height": 600,
+          "source_artwork_dimensions": [
+            1800,
+            600
+          ],
+          "sha256": "1d83c621f729e8ab8cd735eb7188fac3e9762064e426a1d575b160b2a18a4fb0"
+        },
+        "symbol": {
+          "path": "assets/07-technology-telecommunications/tt03-jinweft-electronics-symbol.png",
+          "source": "tt03-jinweft-electronics-symbol.png",
+          "method": "existing approved individual PNG, preserved",
+          "status": "recovered",
+          "width": 640,
+          "height": 640,
+          "source_artwork_dimensions": [
+            640,
+            640
+          ],
+          "sha256": "d4869eaf47806521a33f8bdee8c6dc487878a6c217c99aef3bafffe8bb6d757f"
+        }
+      },
+      "notes": [],
+      "asset_status": "complete"
+    },
+    {
+      "id": "FB01",
+      "name": "PaceHarbor Performance",
+      "origin": "USA",
+      "tier": 3,
+      "commercial_identity": "Sports nutrition and hydration",
+      "sector": "08-food-beverages",
+      "slug": "paceharbor-performance",
+      "visual_approval": "approved",
+      "assets": {
+        "primary": {
+          "path": "assets/08-food-beverages/fb01-paceharbor-performance-primary.png",
+          "source": "fb01-paceharbor-performance-primary-v2.png",
+          "method": "existing approved individual PNG, preserved",
+          "status": "recovered",
+          "width": 1200,
+          "height": 1200,
+          "source_artwork_dimensions": [
+            1200,
+            1200
+          ],
+          "sha256": "3369ae3de43830499198a8045b25796475403dbea75837ae70715fb18796330e"
+        },
+        "horizontal": {
+          "path": "assets/08-food-beverages/fb01-paceharbor-performance-horizontal.png",
+          "source": "fb01-paceharbor-performance-horizontal-v2.png",
+          "method": "existing approved individual PNG, preserved",
+          "status": "recovered",
+          "width": 1800,
+          "height": 600,
+          "source_artwork_dimensions": [
+            1800,
+            600
+          ],
+          "sha256": "8c542b3dd59269a6a5e5259a65cf5dc16a3ad8eaaa639bbd0a31776762a8c03e"
+        },
+        "symbol": {
+          "path": "assets/08-food-beverages/fb01-paceharbor-performance-symbol.png",
+          "source": "fb01-paceharbor-performance-symbol-v2.png",
+          "method": "existing approved individual PNG, preserved",
+          "status": "recovered",
+          "width": 640,
+          "height": 640,
+          "source_artwork_dimensions": [
+            640,
+            640
+          ],
+          "sha256": "f70c5416ef3d736091045cd1c9b3be82bf9d47b070795aec53367092fcefe64b"
+        }
+      },
+      "notes": [
+        "Revised orange/charcoal PH, no lime."
+      ],
+      "asset_status": "complete"
+    },
+    {
+      "id": "FB02",
+      "name": "Clearpine Spring",
+      "origin": "Canada",
+      "tier": 4,
+      "commercial_identity": "Natural mineral water",
+      "sector": "08-food-beverages",
+      "slug": "clearpine-spring",
+      "visual_approval": "approved",
+      "assets": {
+        "primary": {
+          "path": "assets/08-food-beverages/fb02-clearpine-spring-primary.png",
+          "source": "fb02-clearpine-spring-primary-v2.png",
+          "method": "existing approved individual PNG, preserved",
+          "status": "recovered",
+          "width": 1200,
+          "height": 1200,
+          "source_artwork_dimensions": [
+            1200,
+            1200
+          ],
+          "sha256": "21ee4249e20e47e470e59dc77e90bcde831cc70774570cf3c31d906ba7ce2a40"
+        },
+        "horizontal": {
+          "path": "assets/08-food-beverages/fb02-clearpine-spring-horizontal.png",
+          "source": "fb02-clearpine-spring-horizontal-v2.png",
+          "method": "existing approved individual PNG, preserved",
+          "status": "recovered",
+          "width": 1800,
+          "height": 600,
+          "source_artwork_dimensions": [
+            1800,
+            600
+          ],
+          "sha256": "01fd5e745fdf8736ec10c381a8af96810ff1724aa4ecadb2ea63ddef4ac0537d"
+        },
+        "symbol": {
+          "path": "assets/08-food-beverages/fb02-clearpine-spring-symbol.png",
+          "source": "fb02-clearpine-spring-symbol-v2.png",
+          "method": "existing approved individual PNG, preserved",
+          "status": "recovered",
+          "width": 640,
+          "height": 640,
+          "source_artwork_dimensions": [
+            640,
+            640
+          ],
+          "sha256": "74fef1499591b9fe495e7e666a68f50dddfd8cd2e8c0d8c56919f2253d4eeedc"
+        }
+      },
+      "notes": [
+        "Revised lowercase blue droplet, not pine landscape."
+      ],
+      "asset_status": "complete"
+    },
+    {
+      "id": "FB03",
+      "name": "Caffè Serralume",
+      "origin": "Italy",
+      "tier": 3,
+      "commercial_identity": "Premium Italian coffee",
+      "sector": "08-food-beverages",
+      "slug": "caffe-serralume",
+      "visual_approval": "approved",
+      "assets": {
+        "primary": {
+          "path": "assets/08-food-beverages/fb03-caffe-serralume-primary.png",
+          "source": "caffè_serralume_vintage_espresso_logo.png",
+          "method": "original image, alpha cleanup and padded resize",
+          "status": "recovered",
+          "width": 1200,
+          "height": 1200,
+          "source_artwork_dimensions": [
+            1234,
+            836
+          ],
+          "sha256": "b34dbfc991f013fcce41a2db6e743528c2b0c114eb3c574848ad8a734bd1d1ef"
+        },
+        "horizontal": {
+          "path": "assets/08-food-beverages/fb03-caffe-serralume-horizontal.png",
+          "source": "caffè_serralume_retro_scarlet_wordmark.png",
+          "method": "original image, alpha cleanup and padded resize",
+          "status": "recovered",
+          "width": 1800,
+          "height": 600,
+          "source_artwork_dimensions": [
+            2129,
+            537
+          ],
+          "sha256": "0aefadcbd8c12828876d7b67757eeeaf9e7544a2a8199fe0d159e3c15aae9073"
+        },
+        "symbol": {
+          "path": "assets/08-food-beverages/fb03-caffe-serralume-symbol.png",
+          "source": "caffè_serralume_cs_emblem.png",
+          "method": "original image, alpha cleanup and padded resize",
+          "status": "recovered",
+          "width": 640,
+          "height": 640,
+          "source_artwork_dimensions": [
+            1032,
+            1077
+          ],
+          "sha256": "c907a66a08a69cbc57b3cdfe090c9ebf2412dfccf9ec0a184d526fa2df2fa02d"
+        }
+      },
+      "notes": [],
+      "asset_status": "complete"
+    },
+    {
+      "id": "FB04",
+      "name": "Frutalume",
+      "origin": "Brazil",
+      "tier": 4,
+      "commercial_identity": "Colourful fruit-based refreshments",
+      "sector": "08-food-beverages",
+      "slug": "frutalume",
+      "visual_approval": "approved",
+      "assets": {
+        "primary": {
+          "path": "assets/08-food-beverages/fb04-frutalume-primary.png",
+          "source": "frutalume_tropical_fruit_logo.png",
+          "method": "original image, alpha cleanup and padded resize",
+          "status": "recovered",
+          "width": 1200,
+          "height": 1200,
+          "source_artwork_dimensions": [
+            1242,
+            821
+          ],
+          "sha256": "907dd4fef385d32565fa775198555b08db504a4f3c9042757473970651afafad"
+        },
+        "horizontal": {
+          "path": "assets/08-food-beverages/fb04-frutalume-horizontal.png",
+          "source": "frutalume_tropical_refreshments_logo.png",
+          "method": "original image, alpha cleanup and padded resize",
+          "status": "recovered",
+          "width": 1800,
+          "height": 600,
+          "source_artwork_dimensions": [
+            2153,
+            692
+          ],
+          "sha256": "dde81bbdb96947b2cad1c78926d375fa75469477188238cd0521b096a5077de6"
+        },
+        "symbol": {
+          "path": "assets/08-food-beverages/fb04-frutalume-symbol.png",
+          "source": "frutalume_tropical_fruit_emblem.png",
+          "method": "original image, alpha cleanup and padded resize",
+          "status": "recovered",
+          "width": 640,
+          "height": 640,
+          "source_artwork_dimensions": [
+            1023,
+            818
+          ],
+          "sha256": "9e48c63d50663866f71f74d0a2d87d6a3f8fd573e244cb0ccc3009c68656a317"
+        }
+      },
+      "notes": [],
+      "asset_status": "complete"
+    },
+    {
+      "id": "IE01",
+      "name": "Rivetmarch Industries",
+      "origin": "USA",
+      "tier": 2,
+      "commercial_identity": "International industrial engineering",
+      "sector": "09-industrial-energy",
+      "slug": "rivetmarch-industries",
+      "visual_approval": "approved",
+      "assets": {
+        "primary": {
+          "path": "assets/09-industrial-energy/ie01-rivetmarch-industries-primary.png",
+          "source": "rivetmarch_industries_emblem.png",
+          "method": "original image, alpha cleanup and padded resize",
+          "status": "recovered",
+          "width": 1200,
+          "height": 1200,
+          "source_artwork_dimensions": [
+            1237,
+            1127
+          ],
+          "sha256": "ba6163c11fe642fb4d1ac19414c973d8e6c65a7b0aaca2e23d3da74db48cc540"
+        },
+        "horizontal": {
+          "path": "assets/09-industrial-energy/ie01-rivetmarch-industries-horizontal.png",
+          "source": "rivetmarch_industries_industrial_logo.png",
+          "method": "original image, alpha cleanup and padded resize",
+          "status": "recovered",
+          "width": 1800,
+          "height": 600,
+          "source_artwork_dimensions": [
+            2091,
+            503
+          ],
+          "sha256": "c0333b8954031a698777f759ebf0fe2c51b4ca30a6885c0d648c66e81e619b9d"
+        },
+        "symbol": {
+          "path": "assets/09-industrial-energy/ie01-rivetmarch-industries-symbol.png",
+          "source": "riveted_industrial_r_emblem.png",
+          "method": "original image, alpha cleanup and padded resize",
+          "status": "recovered",
+          "width": 640,
+          "height": 640,
+          "source_artwork_dimensions": [
+            1061,
+            1009
+          ],
+          "sha256": "a78b0b99b236641aece992920c756e938d13d762bfdd20879d2e96d1b1f677c8"
+        }
+      },
+      "notes": [],
+      "asset_status": "complete"
+    },
+    {
+      "id": "IE02",
+      "name": "Borealspan Energy",
+      "origin": "Canada",
+      "tier": 3,
+      "commercial_identity": "Energy infrastructure",
+      "sector": "09-industrial-energy",
+      "slug": "borealspan-energy",
+      "visual_approval": "approved",
+      "assets": {
+        "primary": {
+          "path": "assets/09-industrial-energy/ie02-borealspan-energy-primary.png",
+          "source": "pgc-recovered/borealspan_energy_aurora_logo.png",
+          "method": "original image, alpha cleanup and padded resize",
+          "status": "recovered",
+          "width": 1200,
+          "height": 1200,
+          "source_artwork_dimensions": [
+            1222,
+            1059
+          ],
+          "sha256": "7d6c3c6bee590da68d309dc57b98cbee9e8d5af6d2cefb7aceafbc1092a83470"
+        },
+        "horizontal": {
+          "path": "assets/09-industrial-energy/ie02-borealspan-energy-horizontal.png",
+          "source": "borealspan_energy_aurora_logo.png",
+          "method": "original image, alpha cleanup and padded resize",
+          "status": "recovered",
+          "width": 1800,
+          "height": 600,
+          "source_artwork_dimensions": [
+            2089,
+            332
+          ],
+          "sha256": "965749e26b206b4f370b046c7a92397e602723d1c3e82ddec88cc57353f3f3b5"
+        },
+        "symbol": {
+          "path": "assets/09-industrial-energy/ie02-borealspan-energy-symbol.png",
+          "source": "aurora_ribbon_emblem_logo.png",
+          "method": "original image, alpha cleanup and padded resize",
+          "status": "recovered",
+          "width": 640,
+          "height": 640,
+          "source_artwork_dimensions": [
+            1178,
+            731
+          ],
+          "sha256": "c4aec84f4be41086e091511d993c2672fc992340a0970a044997b890458a5bab"
+        }
+      },
+      "notes": [],
+      "asset_status": "complete"
+    },
+    {
+      "id": "IE03",
+      "name": "Haedon Renewables",
+      "origin": "South Korea",
+      "tier": 4,
+      "commercial_identity": "Renewable energy and clean technology",
+      "sector": "09-industrial-energy",
+      "slug": "haedon-renewables",
+      "visual_approval": "approved",
+      "assets": {
+        "primary": {
+          "path": "assets/09-industrial-energy/ie03-haedon-renewables-primary.png",
+          "source": "ie03-haedon-renewables-primary.png",
+          "method": "existing approved individual PNG, preserved",
+          "status": "recovered",
+          "width": 1200,
+          "height": 1200,
+          "source_artwork_dimensions": [
+            1200,
+            1200
+          ],
+          "sha256": "ff8214d74df9cc494a743ef4791c70885d0e1bce16279c3ad50ba34b59aa552c"
+        },
+        "horizontal": {
+          "path": "assets/09-industrial-energy/ie03-haedon-renewables-horizontal.png",
+          "source": "ie03-haedon-renewables-horizontal.png",
+          "method": "existing approved individual PNG, preserved",
+          "status": "recovered",
+          "width": 1800,
+          "height": 600,
+          "source_artwork_dimensions": [
+            1800,
+            600
+          ],
+          "sha256": "40f6f5b546413257a1ef405ffadf38d1708c72f73d5a0858a1d713727a952e28"
+        },
+        "symbol": {
+          "path": "assets/09-industrial-energy/ie03-haedon-renewables-symbol.png",
+          "source": "ie03-haedon-renewables-symbol.png",
+          "method": "existing approved individual PNG, preserved",
+          "status": "recovered",
+          "width": 640,
+          "height": 640,
+          "source_artwork_dimensions": [
+            640,
+            640
+          ],
+          "sha256": "b1378282022f6379192a64a8179d17d040bc0d55837b581933bfb0cb7a914a8d"
+        }
+      },
+      "notes": [
+        "Explicit screenshot approval: asymmetrical amber/indigo/peach sunrise, not radial sun."
+      ],
+      "asset_status": "complete"
+    }
+  ],
+  "complete_brand_asset_sets": 33,
+  "release_status": "incomplete_checkpoint",
+  "creative_approval_note": "34 historical creative approvals; 33 current asset sets confirmed. Breakstride historical approval stands but the recovered candidates were rejected."
+}
