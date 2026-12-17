@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Check, ChevronDown, Handshake, Lock, Sparkles } from "lucide-react";
 
+import { BrandLogo } from "@/components/app/brand-logo";
 import { Button } from "@/components/ui/button";
 import { isNotFound, isUnauthorized } from "@/lib/api/graphql-client";
 import {
@@ -29,6 +30,8 @@ type Item = {
 };
 
 type Deal = {
+  offerId: string;
+  sponsorId: string;
   brand: string;
   signingBonus: number;
   perSeasonRetainer: number;
@@ -118,11 +121,12 @@ function EquipmentBody({
 
   return (
     <div className="flex flex-col gap-10">
+      {acceptDeal.isError ? <p role="alert">{acceptDeal.error.message}</p> : null}
       <DealsSection
         activeDeal={activeDeal}
         pendingDeals={pendingDeals}
         funds={funds}
-        onSign={(index) => acceptDeal.mutate(index)}
+        onSign={(index) => acceptDeal.mutate({targetId: pendingDeals[index].offerId, revision: 1, action: "ACCEPT_EQUIPMENT"})}
         signing={acceptDeal.isPending}
       />
 
@@ -233,7 +237,7 @@ function DealsSection({
   if (activeDeal) {
     return (
       <section className="flex flex-col gap-4">
-        <SectionHeading title="Brand deal" hint="You're under contract — kitted and paid by your brand." />
+        <SectionHeading title="Brand deal" hint="Your commercial sponsor funds this equipment profile. Inventory retains its own manufacturer identity." />
         <ActiveDealBanner deal={activeDeal} />
       </section>
     );
@@ -244,7 +248,7 @@ function DealsSection({
     <section className="flex flex-col gap-4">
       <SectionHeading
         title="Brand deals"
-        hint="Sign a brand: they pay you and kit your whole bag — but you play their gear and lock in for the term."
+        hint="Choose an endorsement and its equipment profile. Signing provides the bag immediately; retainers keep the existing seasonal schedule. Gear manufacturer identities remain unchanged."
       />
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
         {pendingDeals.map((deal, index) => (
@@ -270,7 +274,8 @@ function ActiveDealBanner({ deal }: { deal: Deal }) {
             <Handshake className="size-5" aria-hidden="true" />
           </span>
           <div>
-            <p className="font-semibold tracking-[-0.01em]">{deal.brand}</p>
+            <BrandLogo brandId={deal.sponsorId} format="horizontal" className="max-w-48 rounded-lg bg-foreground p-2 text-background" />
+            <p className="font-semibold tracking-[-0.01em]">Equipment profile: {deal.brand}</p>
             <p className="text-muted-foreground text-sm">
               {deal.seasonsRemaining} {deal.seasonsRemaining === 1 ? "season" : "seasons"} remaining
             </p>
@@ -303,7 +308,8 @@ function DealCard({
     <div className="border-border bg-surface flex flex-col gap-3.5 rounded-xl border px-4 py-3.5">
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-0.5">
-          <span className="truncate font-semibold tracking-[-0.01em]">{deal.brand}</span>
+          <BrandLogo brandId={deal.sponsorId} format="horizontal" className="max-w-48 rounded-lg bg-foreground p-2 text-background" />
+          <span className="font-semibold">Equipment profile: {deal.brand}</span>
           <span className="text-subtle-foreground text-xs">
             Gear tier <span className="text-foreground font-mono tabular-nums">{pct(deal.gearTier)}</span> ·{" "}
             {deal.durationSeasons} {deal.durationSeasons === 1 ? "season" : "seasons"}

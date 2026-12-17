@@ -39,10 +39,13 @@ class WorldCrossSessionAutosaveTest {
         // The public checkpoint writer is the same path used by automatic autosave, without a season run.
         service.save(OWNER, newer.id(), WorldService.AUTOSAVE_ID);
 
-        service.advanceWeek(OWNER, stale.id());
+        // B checkpoints completed turns immediately; the conflict is reported at that earlier boundary.
+        assertThatThrownBy(() -> service.advanceWeek(OWNER, stale.id()))
+                .isInstanceOf(IllegalStateException.class).hasMessageContaining("checkpoint");
         assertThat(service.status(OWNER, stale.id()).week()).isEqualTo(2);
+        assertThat(service.commercialOverview(OWNER,stale.id(),null).checkpointPending()).isTrue();
         assertThatThrownBy(() -> service.save(OWNER, stale.id(), WorldService.AUTOSAVE_ID))
-                .isInstanceOf(SaveConflictException.class);
+                .isInstanceOf(IllegalStateException.class).hasMessageContaining("checkpoint pending");
         assertThat(service.get(OWNER, stale.id()).autosaveGeneration()).isZero();
 
         WorldService restarted = new WorldService(new FilesystemSaveGameStore(dir.toString()));

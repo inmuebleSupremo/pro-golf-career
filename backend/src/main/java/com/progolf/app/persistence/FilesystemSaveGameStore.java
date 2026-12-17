@@ -45,19 +45,19 @@ public class FilesystemSaveGameStore implements SaveGameStore {
     private static final Logger LOG = LoggerFactory.getLogger(FilesystemSaveGameStore.class);
 
     /**
-     * V8 protects durable identity migration provenance and new sporting nationality identifiers.
-     * V2 through V7 remain readable. V7+ review checkpoints require preparation provenance.
-     * Older binaries reject V8 before they can drop identity metadata and repeat migration.
+     * V9 establishes the approved new commercial-career baseline. Production admission is V9 only.
+     * Old careers remain intact and visible but require the owner to remove an incompatible destination
+     * explicitly. Historical snapshot helpers are retained without admitting old commercial careers.
      *
      * <p>v2: every golfer carries a {@code potential} (spec: player-development). A v1 save has no ceiling
      * recorded for anyone, and one cannot be inferred after the fact — a golfer's talent is drawn at
      * generation, and their attributes today say nothing about how much headroom they were born with. Such a
      * save is rejected rather than loaded against a guessed ceiling.
      */
-    static final int FORMAT_VERSION = 8;
+    static final int FORMAT_VERSION = 9;
     /** The envelope stores the full snapshot as one string; 256 MiB allows roughly 11x the Season 5 payload. */
     static final int MAX_SAVE_STRING_LENGTH = 256 * 1024 * 1024;
-    private static final int MIN_READABLE_FORMAT_VERSION = 2;
+    private static final int MIN_READABLE_FORMAT_VERSION = 9;
     private static final String EXTENSION = ".json";
     private static final ConcurrentMap<Path, ReentrantLock> LOCAL_SLOT_LOCKS = new ConcurrentHashMap<>();
 
@@ -104,6 +104,13 @@ public class FilesystemSaveGameStore implements SaveGameStore {
             throw new IllegalArgumentException("V7 review save requires selected tournament preparation");
         }
         return withSlotLock(ownerId, saveId, target -> {
+            if (Files.isRegularFile(target)) {
+                SaveEnvelope existing;
+                try { existing = mapper.readValue(Files.readAllBytes(target), SaveEnvelope.class); }
+                catch (IOException invalid) { throw new SaveCorruptedException(saveId); }
+                if (existing.formatVersion() != FORMAT_VERSION)
+                    throw new SaveVersionMismatchException(saveId, existing.formatVersion(), FORMAT_VERSION);
+            }
             if (conditional) {
                 boolean present = Files.isRegularFile(target);
                 if (expectedRevision == null ? present
@@ -186,6 +193,11 @@ public class FilesystemSaveGameStore implements SaveGameStore {
         }
         try {
             SaveGame game = mapper.readValue(envelope.payload(), SaveGame.class);
+            if (game.snapshot() == null || game.snapshot().accounts() == null
+                    || game.snapshot().accounts().values().stream().anyMatch(a -> a.commercial() == null
+                        || a.commercial().rules() != 1))
+                throw new SaveCorruptedException(saveId, "missing commercial continuation state");
+            validateCommercialState(saveId,game);
             if (game.snapshot() != null && game.snapshot().reviewCheckpoint() != null) {
                 boolean hasPreparation = game.snapshot().reviewCheckpoint().preparation() != null;
                 if (hasPreparation != (envelope.formatVersion() >= 7)) {
@@ -196,6 +208,32 @@ public class FilesystemSaveGameStore implements SaveGameStore {
         } catch (IOException e) {
             throw new SaveCorruptedException(saveId); // payload no longer deserializes to a SaveGame
         }
+    }
+
+    private static void validateCommercialState(String saveId,SaveGame game) {
+        try {
+            var brands=com.progolf.app.commercial.CommercialResources.bundled().brands();
+            for(var account:game.snapshot().accounts().values()) {
+                var b=account.commercial();
+                com.progolf.sim.economy.SponsorshipBook.restore(b);
+                var terms=new ArrayList<com.progolf.sim.economy.SponsorshipBook.Terms>();
+                b.offers().forEach(o->terms.add(o.terms()));b.agreements().forEach(a->terms.add(a.terms()));
+                for(var t:terms) {
+                    var brand=brands.get(t.brandId());
+                    if(brand==null||!brand.name().equals(t.name())||!brand.sector().id().equals(t.sector())
+                            ||brand.sector()==com.progolf.sim.economy.CommercialSector.GOLF_EQUIPMENT)
+                        throw new IllegalArgumentException("Invalid commercial brand reference");
+                }
+                if(b.equipmentBrandId()!=null&&(brands.get(b.equipmentBrandId())==null
+                        ||brands.get(b.equipmentBrandId()).sector()!=com.progolf.sim.economy.CommercialSector.GOLF_EQUIPMENT
+                        ||b.equipmentId()==null))throw new IllegalArgumentException("Invalid equipment endorsement identity");
+                for(var receipt:b.settlements().values())if(receipt.sourceAmount()>0) {
+                    var entry=account.ledger().stream().filter(e->e.sequence()==receipt.ledgerSequence()).findFirst().orElseThrow();
+                    if(!entry.type().name().equals(receipt.type())||Double.compare(Math.abs(entry.amount()),receipt.sourceAmount())!=0)
+                        throw new IllegalArgumentException("Commercial settlement/ledger mismatch");
+                }
+            }
+        }catch(RuntimeException invalid){throw new SaveCorruptedException(saveId,"invalid commercial continuation references/receipts");}
     }
 
     @Override
@@ -235,7 +273,11 @@ public class FilesystemSaveGameStore implements SaveGameStore {
                 LOG.warn("Skipping save {}: missing metadata", file.getFileName());
                 return java.util.Optional.empty();
             }
-            return java.util.Optional.of(mapper.treeToValue(metadata, SaveMetadata.class));
+            SaveMetadata m = mapper.treeToValue(metadata, SaveMetadata.class);
+            String filename=file.getFileName().toString();
+            return java.util.Optional.of(new SaveMetadata(filename.substring(0,filename.length()-EXTENSION.length()), m.savedAt(), m.season(), m.week(),
+                    m.playerGolferId(), m.playerName(), m.currentTour(), m.careerLineageId(),
+                    envelope.formatVersion(), envelope.formatVersion() == FORMAT_VERSION));
         } catch (IOException e) {
             Throwable cause = e.getCause() == null ? e : e.getCause();
             LOG.warn("Skipping unreadable save {}: {}", file.getFileName(), cause.getClass().getSimpleName());

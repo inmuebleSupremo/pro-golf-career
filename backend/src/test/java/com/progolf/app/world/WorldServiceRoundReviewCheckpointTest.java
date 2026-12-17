@@ -230,74 +230,35 @@ class WorldServiceRoundReviewCheckpointTest {
     }
 
     @Test
-    void descriptorFreeV6ReviewUsesFrozenLegacySetupAndRetainsItAfterV8Resave() throws Exception {
-        WorldService service = service();
-        String liveId = pendingReview(service);
-        service.saveCareer(OWNER, liveId);
-        SaveGame completed = new FilesystemSaveGameStore(directory.toString()).load(OWNER, SAVE);
-        writeReviewEnvelope(reviewEnvelope(), 6, review -> review.remove("preparation"));
-
-        WorldService restarted = service();
-        String restoredId = restarted.load(OWNER, SAVE).id();
-        var restored = restarted.get(OWNER, restoredId).world().snapshot().reviewCheckpoint();
-        assertThat(restored.preparation().mode()).isEqualTo(CoursePreparation.Mode.LEGACY_LATERAL);
-        assertThat(restored.preparation().setup().widthScale()).isNotEqualTo(1.0);
-        assertThat(restored.tournament()).isEqualTo(completed.snapshot().reviewCheckpoint().tournament());
-        assertThat(restored.playerEvent()).isEqualTo(completed.snapshot().reviewCheckpoint().playerEvent());
-
-        restarted.saveCareer(OWNER, restoredId);
-        assertThat(reviewEnvelope().formatVersion()).isEqualTo(8);
-        var savedLegacy = new FilesystemSaveGameStore(directory.toString()).load(OWNER, SAVE)
-                .snapshot().reviewCheckpoint().preparation();
-        assertThat(savedLegacy).isEqualTo(restored.preparation());
-        WorldService reloaded = service();
-        String reloadedId = reloaded.load(OWNER, SAVE).id();
-        assertThat(reloaded.get(OWNER, reloadedId).world().snapshot().reviewCheckpoint().preparation())
-                .isEqualTo(savedLegacy);
-
-        var firstReview = restarted.roundReview(OWNER, restoredId);
-        restarted.beginNextRound(OWNER, restoredId,
-                new PlayableEvent.ReviewIdentity(firstReview.tournamentId(), firstReview.completedRound()));
-        restarted.simRound(OWNER, restoredId);
-        assertThat(restarted.get(OWNER, restoredId).world().snapshot().reviewCheckpoint().preparation())
-                .isEqualTo(savedLegacy);
-        restarted.saveCareer(OWNER, restoredId);
-        assertThat(new FilesystemSaveGameStore(directory.toString()).load(OWNER, SAVE)
-                .snapshot().reviewCheckpoint().preparation()).isEqualTo(savedLegacy);
-
-        restarted.simEvent(OWNER, restoredId);
-        restarted.completeEvent(OWNER, restoredId);
-        assertThat(restarted.hasPendingEvent(OWNER, restoredId)).isFalse();
-        int weeks = 0;
-        while (!restarted.hasPendingEvent(OWNER, restoredId) && weeks++ < 40) {
-            restarted.advanceWeek(OWNER, restoredId);
-        }
-        assertThat(restarted.hasPendingEvent(OWNER, restoredId)).isTrue();
-        restarted.simRound(OWNER, restoredId);
-        assertThat(restarted.get(OWNER, restoredId).world().snapshot().reviewCheckpoint().preparation().mode())
-                .isEqualTo(CoursePreparation.Mode.PERMANENT_UNCOMPRESSED);
+    void v6ReviewIsRejectedWithoutReplacingTheOwnersFile() throws Exception {
+        WorldService service=service();String id=pendingReview(service);service.saveCareer(OWNER,id);
+        writeReviewEnvelope(reviewEnvelope(),6,review->review.remove("preparation"));
+        Path file=directory.resolve(OWNER).resolve(SAVE+".json");byte[] old=Files.readAllBytes(file);
+        assertThatThrownBy(()->service().load(OWNER,SAVE))
+                .isInstanceOf(com.progolf.app.persistence.SaveVersionMismatchException.class);
+        assertThat(Files.readAllBytes(file)).isEqualTo(old);
     }
 
     @Test
-    void v7RejectsMissingUnsupportedAndInconsistentReviewPreparation() throws Exception {
+    void v9RejectsMissingUnsupportedAndInconsistentReviewPreparation() throws Exception {
         WorldService service = service();
         String id = pendingReview(service);
         service.saveCareer(OWNER, id);
         SaveEnvelope original = reviewEnvelope();
         FilesystemSaveGameStore store = new FilesystemSaveGameStore(directory.toString());
 
-        writeReviewEnvelope(original, 7, review -> review.remove("preparation"));
+        writeReviewEnvelope(original, 9, review -> review.remove("preparation"));
         assertThatThrownBy(() -> store.load(OWNER, SAVE)).isInstanceOf(SaveCorruptedException.class);
 
-        writeReviewEnvelope(original, 7, review ->
+        writeReviewEnvelope(original, 9, review ->
                 ((ObjectNode) review.path("preparation")).put("mode", "UNSUPPORTED"));
         assertThatThrownBy(() -> store.load(OWNER, SAVE)).isInstanceOf(SaveCorruptedException.class);
 
-        writeReviewEnvelope(original, 7, review ->
+        writeReviewEnvelope(original, 9, review ->
                 ((ObjectNode) review.path("preparation").path("setup")).put("windScale", 1.484));
         assertThatThrownBy(() -> store.load(OWNER, SAVE)).isInstanceOf(SaveCorruptedException.class);
 
-        writeReviewEnvelope(original, 7, review ->
+        writeReviewEnvelope(original, 9, review ->
                 ((ObjectNode) review.path("preparation").path("setup")).put("pinAggression", 0.0));
         assertThatThrownBy(() -> store.load(OWNER, SAVE)).isInstanceOf(SaveCorruptedException.class);
     }

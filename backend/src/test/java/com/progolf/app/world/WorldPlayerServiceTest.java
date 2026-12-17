@@ -19,20 +19,18 @@ class WorldPlayerServiceTest {
 
     @Test
     void aPlayerTakesATurnThroughTheService() {
-        WorldSession session = worldService.create(OWNER, 42L);
-        String golferId = session.world().activeGolferIds().get(0);
+        WorldSession session = worldService.create(OWNER,42L,new com.progolf.sim.world.WorldConfig(40,6,3,20,4));
+        String golferId=worldService.createPlayer(OWNER,session.id(),"Turn","Player",com.progolf.sim.player.Nationality.USA,20,com.progolf.sim.player.Archetype.ALL_ROUNDER);
 
         // Configure the player's golfer, then advance.
-        worldService.assignPlayer(OWNER, session.id(), golferId);
         worldService.setDevelopmentFocus(OWNER, session.id(), List.of(Attribute.PUTTING_ACCURACY));
         worldService.setResting(OWNER, session.id(), false);
         worldService.advanceSeason(OWNER, session.id());
 
         // Offers await the player's decision; accepting one signs it.
-        assertThat(worldService.pendingSponsorships(OWNER, session.id())).isNotEmpty();
-        int before = worldService.pendingSponsorships(OWNER, session.id()).size();
-        worldService.acceptSponsorship(OWNER, session.id(), 0);
-        assertThat(worldService.pendingSponsorships(OWNER, session.id())).hasSize(before - 1);
+        var offer=session.world().playerCommercial().offers().stream().filter(o->o.status().equals("OPEN")).findFirst().orElseThrow();
+        assertThat(worldService.commercialDecision(OWNER,session.id(),"turn-accept",offer.terms().id(),offer.revision(),"ACCEPT").status()).isEqualTo("DURABLE");
+        assertThat(session.world().playerCommercial().agreements()).anyMatch(a->a.terms().id().equals(offer.terms().id()));
 
         // The turn advanced the world.
         assertThat(worldService.status(OWNER, session.id()).season()).isEqualTo(2);

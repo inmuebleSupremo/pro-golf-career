@@ -17,7 +17,7 @@ export function CommercialBrandPreview() {
   const selected = COMMERCIAL_BRANDS.find((b) => b.id === id);
   return <main className="mx-auto flex max-w-4xl flex-col gap-6 p-6">
     <h1 className="text-2xl font-bold">Commercial brand verification</h1>
-    <p>Package A foundation only. New sponsorship gameplay and tournament assignments are inactive.</p>
+    <p>Identity rendering verification only. Live personal sponsorships are managed under Manage → Sponsorships. Tournament assignments remain inactive.</p>
     <label className="flex flex-col gap-2">Brand (all 34 approved identities)
       <Select value={id} onChange={(e) => setId(e.target.value)}>
         {COMMERCIAL_BRANDS.map((b) => <option key={b.id} value={b.id}>{b.id} — {b.name}</option>)}

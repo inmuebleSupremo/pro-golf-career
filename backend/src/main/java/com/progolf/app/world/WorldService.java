@@ -117,7 +117,7 @@ import org.springframework.stereotype.Service;
  * It creates, holds, advances, and reads {@link WorldSession}s; GraphQL resolvers, persistence, and player
  * actions all go through here and never touch {@link World} directly.
  *
- * <p>Every operation is scoped to an {@code ownerId} (spec: resource-ownership) — the authenticated user id,
+ * <p>Every operation is scoped to an {@code ownerId} (spec: resource-ownership) â€” the authenticated user id,
  * passed in as a plain string by the resolvers. A session or save is reachable only by its owner; another
  * user's resource is reported as not-found, never revealing its existence. This class receives the owner as
  * a value and carries no security dependency, keeping the engine seam framework-free and reusable.
@@ -169,7 +169,10 @@ public class WorldService {
     public WorldSession create(String ownerId, long seed, WorldConfig config) {
         int version = refinedV5NewWorlds ? CourseGenConstants.V5_REFINED_GENERATOR_VERSION
                 : CourseGenConstants.CURRENT_GENERATOR_VERSION;
-        return register(ownerId, seed, World.create(seed, config, version, identityResources));
+        if (saveStore.exists(ownerId, AUTOSAVE_ID)) saveStore.loadVersioned(ownerId, AUTOSAVE_ID);
+        World world = World.create(seed, config, version, identityResources);
+        world.commercialCatalogue(new ArrayList<>(com.progolf.app.commercial.CommercialResources.bundled().brands().values()), true);
+        return register(ownerId, seed, world);
     }
 
     private WorldSession register(String ownerId, long seed, World world) {
@@ -183,6 +186,8 @@ public class WorldService {
 
     /** Saves under an explicit slot; writing the session's original named slot requires its current revision. */
     public void save(String ownerId, String sessionId, String saveId) {
+        synchronized(required(ownerId,sessionId).world()) {
+            guardCommercialCheckpoint(ownerId,sessionId);
         WorldSession session = required(ownerId, sessionId);
         synchronized (session.world()) {
             session = required(ownerId, sessionId);
@@ -212,6 +217,7 @@ public class WorldService {
                             current.careerLineageId(), current.autosaveGeneration())
                     : stored);
             confirmedReviews.remove(sessionId); // a new clean-boundary named save supersedes a prior review
+        }
         }
     }
 
@@ -263,6 +269,8 @@ public class WorldService {
 
     /** Explicitly saves to a session's original named career, or adopts an autosave as a new named career. */
     public SaveMetadata saveCareer(String ownerId, String sessionId) {
+        synchronized(required(ownerId,sessionId).world()) {
+            guardCommercialCheckpoint(ownerId,sessionId);
         WorldSession session = required(ownerId, sessionId);
         synchronized (session.world()) {
             session = required(ownerId, sessionId);
@@ -294,6 +302,7 @@ public class WorldService {
             recordConfirmedReview(sessionId, game.snapshot());
             return game.metadata();
         }
+        }
     }
 
     private SaveGame capture(WorldSession session, String saveId) {
@@ -318,7 +327,8 @@ public class WorldService {
     public WorldSession load(String ownerId, String saveId) {
         VersionedSave loaded = saveStore.loadVersioned(ownerId, saveId);
         SaveGame game = loaded.game();
-        World world = World.restore(game.seed(), game.config(), com.progolf.app.identity.IdentityMigration.migrate(game.snapshot(), identityResources), identityResources);
+        World world = World.restore(game.seed(), game.config(), game.snapshot(), identityResources);
+        world.commercialCatalogue(new ArrayList<>(com.progolf.app.commercial.CommercialResources.bundled().brands().values()), false);
         String sessionId = UUID.randomUUID().toString();
         String lineageId = game.careerLineageId();
         if (lineageId == null) {
@@ -415,12 +425,18 @@ public class WorldService {
 
     public PracticeRange.Result practiceShot(String ownerId, String sessionId, BallStrikeIntent intent,
                                              String expectedRevision) {
+        synchronized(required(ownerId,sessionId).world()) {
+            guardCommercialCheckpoint(ownerId,sessionId);
         return practiceShot(ownerId, sessionId, intent, 4, expectedRevision);
+        }
     }
 
     public PracticeRange.Result practiceShot(String ownerId, String sessionId, BallStrikeIntent intent,
                                              int bayNumber, String expectedRevision) {
+        synchronized(required(ownerId,sessionId).world()) {
+            guardCommercialCheckpoint(ownerId,sessionId);
         return practiceRange(ownerId, sessionId).hit(intent, bayNumber, expectedRevision);
+        }
     }
 
     public PracticePuttingGreen practicePuttingGreen(String ownerId, String sessionId) {
@@ -433,16 +449,25 @@ public class WorldService {
 
     public PracticePuttingGreen.State placePracticeBall(String ownerId, String sessionId,
                                                         com.progolf.sim.course.Position2d position, String revision) {
+        synchronized(required(ownerId,sessionId).world()) {
+            guardCommercialCheckpoint(ownerId,sessionId);
         return practicePuttingGreen(ownerId, sessionId).placeBall(position, revision);
+        }
     }
 
     public PracticePuttingGreen.State collectPracticeBalls(String ownerId, String sessionId, String revision) {
+        synchronized(required(ownerId,sessionId).world()) {
+            guardCommercialCheckpoint(ownerId,sessionId);
         return practicePuttingGreen(ownerId, sessionId).collectBalls(revision);
+        }
     }
 
     public PracticePuttingGreen.Result practicePhysicalPutt(String ownerId, String sessionId, int targetCup,
                                                             PhysicalPuttIntent intent, String revision) {
+        synchronized(required(ownerId,sessionId).world()) {
+            guardCommercialCheckpoint(ownerId,sessionId);
         return practicePuttingGreen(ownerId, sessionId).putt(targetCup, intent, revision);
+        }
     }
 
     /** Advances one of the owner's sessions by one full season, then autosaves the checkpoint. */
@@ -452,6 +477,7 @@ public class WorldService {
 
     /** Idempotent, session-scoped season advance. The first call runs synchronously; replays only read its state. */
     public SeasonAdvanceOperation advanceSeason(String ownerId, String id, String requestId, int expectedSeason) {
+        guardCommercialCheckpoint(ownerId,id);
         WorldSession session = required(ownerId, id);
         if (requestId == null || requestId.isBlank() || requestId.length() > 100 || expectedSeason < 1) {
             throw new IllegalArgumentException("A valid season request id and starting season are required");
@@ -478,18 +504,22 @@ public class WorldService {
         SeasonProfile profile = null;
         long operationStart = 0;
         String outcome = "FAILED";
+        boolean worldStarted=false;
         try {
             if (Boolean.getBoolean(SEASON_PROFILE_PROPERTY)) {
                 profile = SeasonProfile.start();
                 operationStart = System.nanoTime();
             }
             synchronized (session.world()) {
+                guardCommercialCheckpoint(ownerId,id);
                 if (session.world().currentSeason() != expectedSeason) {
                     throw new IllegalStateException("The career advanced before this simulation started");
                 }
-                SeasonProfile.time(SeasonProfile.Metric.WORLD, session.world()::advanceSeason);
+                worldStarted=true;
+                try { SeasonProfile.time(SeasonProfile.Metric.WORLD, session.world()::advanceSeason); }
+                catch(RuntimeException | Error partial) {commercialCheckpoints.put(id,"partial/lifecycle");throw partial;}
                 try {
-                    SeasonProfile.time(SeasonProfile.Metric.AUTOSAVE, () -> autosave(ownerId, id));
+                    SeasonProfile.time(SeasonProfile.Metric.AUTOSAVE, () -> checkpointLifecycle(ownerId, id));
                 } catch (RuntimeException | Error checkpointFailure) {
                     SeasonAdvanceOperation unsaved = running.completedUnsaved(session.world().currentSeason());
                     seasonAdvanceOperations.put(id, unsaved);
@@ -504,7 +534,8 @@ public class WorldService {
                 return completed;
             }
         } catch (RuntimeException | Error failure) {
-            seasonAdvanceOperations.put(id, running.failed());
+            if(worldStarted)seasonAdvanceOperations.put(id, running.failed());
+            else seasonAdvanceOperations.remove(id,running);
             throw failure;
         } finally {
             if (profile != null) {
@@ -533,13 +564,18 @@ public class WorldService {
         if (observed != null && observed.state() == SeasonAdvanceOperation.State.RUNNING) {
             throw new IllegalStateException("Advance Week is unavailable while a season simulation is running");
         }
+        guardCommercialCheckpoint(ownerId,id);
         synchronized (session.world()) {
+            guardCommercialCheckpoint(ownerId,id);
             // A simulation may have registered or completed while this request waited for the world lock.
             // Reject that overlap even if its latest state is already COMPLETED.
             if (seasonAdvanceOperations.get(id) != observed) {
                 throw new IllegalStateException("Advance Week overlapped a season simulation");
             }
-            session.world().advanceWeek();
+            if(session.world().hasPendingPlayerEvent())throw new IllegalStateException("Complete the pending player event first");
+            try { session.world().advanceWeek(); }
+            catch(RuntimeException failure) { commercialCheckpoints.put(id,"partial/lifecycle"); throw failure; }
+            if(session.world().playerGolferId().isPresent())checkpointLifecycle(ownerId,id);
         }
     }
 
@@ -567,9 +603,12 @@ public class WorldService {
 
     /** Explicitly adopts V5 for eligible future scheduled events, then persists the clean-boundary change. */
     public PinPlacementStatusDto adoptV5PinPlacement(String ownerId, String id) {
+        synchronized(required(ownerId,id).world()) {
+            guardCommercialCheckpoint(ownerId,id);
         required(ownerId, id).world().adoptV5PinPlacementForFutureEvents();
         autosave(ownerId, id);
         return pinPlacementStatus(ownerId, id);
+        }
     }
 
     // --- Player control (spec: player-control): the human guides one designated golfer ---
@@ -581,32 +620,47 @@ public class WorldService {
 
     /** Designates a golfer in a session as human-controlled. */
     public void assignPlayer(String ownerId, String sessionId, String golferId) {
+        synchronized(required(ownerId,sessionId).world()) {
+            guardCommercialCheckpoint(ownerId,sessionId);
         required(ownerId, sessionId).world().assignPlayer(golferId);
+        }
     }
 
     /** Creates a custom golfer (identity + archetype build) as the session's player; returns its id. */
     public String createPlayer(String ownerId, String sessionId, String firstName, String lastName,
                                Nationality nationality, int startAge, Archetype archetype) {
+        synchronized(required(ownerId,sessionId).world()) {
+            guardCommercialCheckpoint(ownerId,sessionId);
         return createPlayer(ownerId, sessionId, firstName, lastName, nationality, startAge, archetype,
                 com.progolf.sim.core.Handedness.RIGHT);
+        }
     }
     public String createPlayer(String ownerId, String sessionId, String firstName, String lastName,
                                Nationality nationality, int startAge, Archetype archetype,
                                com.progolf.sim.core.Handedness handedness) {
+        synchronized(required(ownerId,sessionId).world()) {
+            guardCommercialCheckpoint(ownerId,sessionId);
         return createPlayer(ownerId, sessionId, firstName, lastName, nationality, startAge, archetype,
                 handedness, StartingBackground.ELITE_AMATEUR);
+        }
     }
 
     public String createPlayer(String ownerId, String sessionId, String firstName, String lastName,
                                Nationality nationality, int startAge, Archetype archetype,
                                com.progolf.sim.core.Handedness handedness, StartingBackground background) {
+        synchronized(required(ownerId,sessionId).world()) {
+            guardCommercialCheckpoint(ownerId,sessionId);
         return required(ownerId, sessionId).world().createPlayer(firstName, lastName, nationality, startAge,
                 archetype, handedness, background);
+        }
     }
 
     /** Sets the player's development focus (attribute priority) in a session. */
     public void setDevelopmentFocus(String ownerId, String sessionId, List<Attribute> focus) {
+        synchronized(required(ownerId,sessionId).world()) {
+            guardCommercialCheckpoint(ownerId,sessionId);
         required(ownerId, sessionId).world().setDevelopmentFocus(focus);
+        }
     }
 
     public CareerPreparationDto careerPreparation(String ownerId, String sessionId) {
@@ -627,16 +681,24 @@ public class WorldService {
 
     public void setStandingPreparationFocus(String ownerId, String sessionId,
                                             PreparationFocus focus) {
+        synchronized(required(ownerId,sessionId).world()) {
+            guardCommercialCheckpoint(ownerId,sessionId);
         required(ownerId, sessionId).world().setStandingPreparationFocus(focus);
+        }
     }
 
     public boolean commitCareerPreparation(String ownerId, String sessionId,
                                            PreparationFocus focus) {
+        synchronized(required(ownerId,sessionId).world()) {
+            guardCommercialCheckpoint(ownerId,sessionId);
         return required(ownerId, sessionId).world().commitPlayerPreparation(focus);
+        }
     }
 
     public CareerPreparationResultDto commitCareerPreparationWithResult(String ownerId, String sessionId,
                                                                          PreparationFocus focus) {
+        synchronized(required(ownerId,sessionId).world()) {
+            guardCommercialCheckpoint(ownerId,sessionId);
         var outcome = required(ownerId, sessionId).world().commitPlayerPreparationWithOutcome(focus);
         var improvements = outcome.attributeImprovements().stream()
                 .map(change -> new DevelopmentDeltaDto(change.attribute().name(), change.delta(), change.season()))
@@ -645,6 +707,7 @@ public class WorldService {
                 outcome.week(), outcome.baseProgress(), outcome.simulatedBonusProgress(), outcome.progressAwarded(),
                 improvements, outcome.fatigueBefore(), outcome.fatigueAfter(),
                 outcome.fatigueAfter() - outcome.fatigueBefore(), outcome.readinessPending());
+        }
     }
 
     public PlayableTrainingSession playerTrainingSession(String ownerId, String worldId) {
@@ -671,34 +734,49 @@ public class WorldService {
     }
 
     public PlayableTrainingSession startPlayerTraining(String ownerId, String worldId, PreparationFocus focus) {
+        synchronized(required(ownerId,worldId).world()) {
+            guardCommercialCheckpoint(ownerId,worldId);
         PlayableTrainingSession session = required(ownerId, worldId).world().startPlayerTraining(focus);
         autosave(ownerId, worldId);
         return session;
+        }
     }
 
     public PlayableTrainingSession abandonPlayerTraining(String ownerId, String worldId, String trainingId) {
+        synchronized(required(ownerId,worldId).world()) {
+            guardCommercialCheckpoint(ownerId,worldId);
         PlayableTrainingSession session = required(ownerId, worldId).world().abandonPlayerTraining(trainingId);
         autosave(ownerId, worldId);
         return session;
+        }
     }
 
     public World.TrainingShotResult playerTrainingRangeShot(String ownerId, String worldId, String trainingId,
                                                              int number, BallStrikeIntent intent) {
+        synchronized(required(ownerId,worldId).world()) {
+            guardCommercialCheckpoint(ownerId,worldId);
         var result = required(ownerId, worldId).world().playerTrainingRangeShot(trainingId, number, intent);
         autosave(ownerId, worldId);
         return result;
+        }
     }
 
     public World.TrainingShotResult playerTrainingPutt(String ownerId, String worldId, String trainingId,
                                                         int number, PhysicalPuttIntent intent) {
+        synchronized(required(ownerId,worldId).world()) {
+            guardCommercialCheckpoint(ownerId,worldId);
         var result = required(ownerId, worldId).world().playerTrainingPutt(trainingId, number, intent);
         autosave(ownerId, worldId);
         return result;
+        }
     }
 
     /** Sets whether the player's golfer is resting (a blanket sit-out) in a session. */
     public void setResting(String ownerId, String sessionId, boolean resting) {
+        synchronized(required(ownerId,sessionId).world()) {
+            guardCommercialCheckpoint(ownerId,sessionId);
         required(ownerId, sessionId).world().setResting(resting);
+        }
     }
 
     /** Reads the player's standing blanket sit-out decision from the world. */
@@ -717,12 +795,15 @@ public class WorldService {
      * Inbox lifecycle model.
      */
     public boolean acknowledgeScheduleReview(String ownerId, String sessionId) {
+        synchronized(required(ownerId,sessionId).world()) {
+            guardCommercialCheckpoint(ownerId,sessionId);
         World world = required(ownerId, sessionId).world();
         if (world.playerGolferId().isEmpty() || world.currentWeek() != 1 || world.playerSchedule().isEmpty()) {
             return false;
         }
         scheduleReviewAcknowledgements.put(sessionId, world.currentSeason());
         return true;
+        }
     }
 
     /**
@@ -730,6 +811,8 @@ public class WorldService {
      * application-owned acknowledgement never changes candidates, staffing, funds, or simulation state.
      */
     public boolean acknowledgeStaffReview(String ownerId, String sessionId) {
+        synchronized(required(ownerId,sessionId).world()) {
+            guardCommercialCheckpoint(ownerId,sessionId);
         World world = required(ownerId, sessionId).world();
         if (world.playerGolferId().isEmpty()) {
             return false;
@@ -743,6 +826,7 @@ public class WorldService {
         }
         staffReviewAcknowledgements.put(sessionId, world.currentSeason());
         return true;
+        }
     }
 
     /**
@@ -774,8 +858,8 @@ public class WorldService {
             items.add(new CareerInboxItemDto(CareerInboxKind.DEVELOPMENT, developmentPoints));
         }
 
-        int sponsorships = world.pendingSponsorships().size();
-        if (sponsorships > 0 && world.activeSponsorships().size() < world.maxConcurrentSponsorships()) {
+        int sponsorships = (int) world.playerCommercial().notices().stream().filter(n -> !n.read()).count();
+        if (sponsorships > 0) {
             items.add(new CareerInboxItemDto(CareerInboxKind.SPONSORSHIP, sponsorships));
         }
 
@@ -800,7 +884,7 @@ public class WorldService {
 
     /**
      * The player's season calendar: every eligible event with its name and entry status, marked played once
-     * resolved, and — for played events — the result (winner, top finishers, and the player's own finish).
+     * resolved, and â€” for played events â€” the result (winner, top finishers, and the player's own finish).
      * Requires a player (callers guard with {@link #hasPlayer}).
      */
     public List<CalendarEntryDto> playerCalendar(String ownerId, String sessionId) {
@@ -855,22 +939,34 @@ public class WorldService {
 
     /** Skips a specific upcoming event by tournament id for the player. */
     public void skipEvent(String ownerId, String sessionId, long tournamentId) {
+        synchronized(required(ownerId,sessionId).world()) {
+            guardCommercialCheckpoint(ownerId,sessionId);
         required(ownerId, sessionId).world().skipEvent(tournamentId);
+        }
     }
 
     /** Re-enters a previously skipped event for the player. */
     public void enterEvent(String ownerId, String sessionId, long tournamentId) {
+        synchronized(required(ownerId,sessionId).world()) {
+            guardCommercialCheckpoint(ownerId,sessionId);
         required(ownerId, sessionId).world().enterEvent(tournamentId);
+        }
     }
 
     /** Explicit schedule-level opt-in/out for an upcoming event; stored by the normal world snapshot. */
     public void setEventPuttingPolicy(String ownerId, String sessionId, long tournamentId, PuttingPolicy policy) {
+        synchronized(required(ownerId,sessionId).world()) {
+            guardCommercialCheckpoint(ownerId,sessionId);
         required(ownerId, sessionId).world().setPuttingPolicyForUnstartedEvent(tournamentId, policy);
+        }
     }
 
     /** Sets the player's self-chosen career goals. */
     public void setCareerGoals(String ownerId, String sessionId, List<CareerGoal> goals) {
+        synchronized(required(ownerId,sessionId).world()) {
+            guardCommercialCheckpoint(ownerId,sessionId);
         required(ownerId, sessionId).world().setCareerGoals(goals);
+        }
     }
 
     /** The player's career goals with live progress toward each. */
@@ -888,7 +984,7 @@ public class WorldService {
 
     /**
      * The player's golfer profile (spec: player-profile-api): identity, attributes, world ranking, earnings,
-     * tour, and career stats — aggregated read-only over existing engine reads. Assumes a player is assigned
+     * tour, and career stats â€” aggregated read-only over existing engine reads. Assumes a player is assigned
      * (callers guard with {@link #hasPlayer}). Attributes are returned in {@link Attribute} enum order.
      */
     public com.progolf.app.api.dto.GolferProfileDto golferProfile(String ownerId, String sessionId, String golferId) {
@@ -935,7 +1031,7 @@ public class WorldService {
 
     /**
      * The current World Ranking, top {@code limit} golfers by ranking value, name-enriched. Not player-scoped
-     * — the ranking exists regardless of whether a player is assigned. Rows are already ordered by position.
+     * â€” the ranking exists regardless of whether a player is assigned. Rows are already ordered by position.
      */
     public List<RankingRowDto> worldRankings(String ownerId, String sessionId, int limit) {
         World world = required(ownerId, sessionId).world();
@@ -974,7 +1070,7 @@ public class WorldService {
 
     /**
      * The world Record Book (spec: records-archive): the current holder of each record, name-enriched. Not
-     * player-scoped — records exist regardless of whether a player is assigned. Iterated in RecordType enum
+     * player-scoped â€” records exist regardless of whether a player is assigned. Iterated in RecordType enum
      * order (the underlying map is an EnumMap); only records that have been set are included.
      */
     public List<RecordDto> records(String ownerId, String sessionId) {
@@ -1034,7 +1130,7 @@ public class WorldService {
         Map<String, List<CareerEventRecord>> byEvent = groupCareerRecords(ledger);
         List<CareerRecordsDto.EventHistory> events = new ArrayList<>();
         byEvent.forEach((key, group) -> events.add(toEventHistory(group.getLast().eventName(), group)));
-        // Prestige first (majors → championships → signatures → regular), then most-decorated within a band:
+        // Prestige first (majors â†’ championships â†’ signatures â†’ regular), then most-decorated within a band:
         // wins, then best finish, then name (stable). The UI splits by tour, preserving this order per section.
         events.sort(Comparator.comparingInt((CareerRecordsDto.EventHistory e) -> prestigeRank(e.prestige()))
                 .thenComparing(Comparator.comparingInt(CareerRecordsDto.EventHistory::wins).reversed())
@@ -1053,7 +1149,7 @@ public class WorldService {
         return byEvent;
     }
 
-    /** Sort rank for an event prestige — majors first, regular last (spec: event-prestige). */
+    /** Sort rank for an event prestige â€” majors first, regular last (spec: event-prestige). */
     private static int prestigeRank(String prestige) {
         return switch (prestige) {
             case "MAJOR" -> 0;
@@ -1098,8 +1194,8 @@ public class WorldService {
 
     /**
      * A realistic golf-calendar date for a (season, week) turn (spec: career-records realism): each season is
-     * a calendar year from {@link WorldConstants#BASE_YEAR}, and week 1 is the first Thursday of April — the
-     * same nominal Apr–Oct window the season calendar renders — so records read like real tour dates rather
+     * a calendar year from {@link WorldConstants#BASE_YEAR}, and week 1 is the first Thursday of April â€” the
+     * same nominal Aprâ€“Oct window the season calendar renders â€” so records read like real tour dates rather
      * than the engine's continuous week clock. Returned as an ISO date string.
      */
     private static String displayDate(int season, int week) {
@@ -1137,11 +1233,11 @@ public class WorldService {
     }
 
     /**
-     * The off-season review of a completed season (spec: player-experience — the end-of-season moment): the
-     * player's season stat line, their world-ranking movement across it ({@code rankStart} → {@code rankEnd}),
+     * The off-season review of a completed season (spec: player-experience â€” the end-of-season moment): the
+     * player's season stat line, their world-ranking movement across it ({@code rankStart} â†’ {@code rankEnd}),
      * that season's development gains, and the season's news (prominence-sorted, the player's own milestones
      * included so the client can split them from the wider tour's). A null {@code season} defaults to the most
-     * recently completed one (current season − 1); returns null when no season has completed yet. Requires a
+     * recently completed one (current season âˆ’ 1); returns null when no season has completed yet. Requires a
      * player (callers guard with {@link #hasPlayer}).
      */
     public SeasonReviewDto seasonReview(String ownerId, String sessionId, Integer season) {
@@ -1190,7 +1286,10 @@ public class WorldService {
 
     /** Accepts a pending sponsorship offer by index; returns false when the concurrent-agreement cap blocks it. */
     public boolean acceptSponsorship(String ownerId, String sessionId, int index) {
+        synchronized(required(ownerId,sessionId).world()) {
+            guardCommercialCheckpoint(ownerId,sessionId);
         return required(ownerId, sessionId).world().acceptSponsorship(index);
+        }
     }
 
     /** The player's sponsorship book: the concurrency cap and the currently-active (signed) agreements. */
@@ -1245,19 +1344,28 @@ public class WorldService {
 
     /** Spends banked Development Points to raise the player's attributes; returns the new balance. */
     public int spendDevelopmentPoints(String ownerId, String sessionId, Map<Attribute, Integer> raises) {
+        synchronized(required(ownerId,sessionId).world()) {
+            guardCommercialCheckpoint(ownerId,sessionId);
         World world = required(ownerId, sessionId).world();
         world.spendDevelopmentPoints(raises);
         return world.playerDevelopmentPoints();
+        }
     }
 
     /** Hires a pending staff candidate by index (if affordable). */
     public void hireStaff(String ownerId, String sessionId, int index) {
+        synchronized(required(ownerId,sessionId).world()) {
+            guardCommercialCheckpoint(ownerId,sessionId);
         required(ownerId, sessionId).world().hireStaff(index);
+        }
     }
 
     /** Releases a current staff member of the player's team by role. */
     public void releaseStaff(String ownerId, String sessionId, StaffRole role) {
+        synchronized(required(ownerId,sessionId).world()) {
+            guardCommercialCheckpoint(ownerId,sessionId);
         required(ownerId, sessionId).world().releaseStaff(role);
+        }
     }
 
     /** The player's equipment upgrade offers awaiting a purchase decision, fit-scored to their build. */
@@ -1269,7 +1377,10 @@ public class WorldService {
 
     /** Buys a pending equipment upgrade by index (if affordable). */
     public void buyEquipment(String ownerId, String sessionId, int index) {
+        synchronized(required(ownerId,sessionId).world()) {
+            guardCommercialCheckpoint(ownerId,sessionId);
         required(ownerId, sessionId).world().buyEquipment(index);
+        }
     }
 
     /** The player's brand-deal offers awaiting a decision, each fit-scored to their build. */
@@ -1277,7 +1388,7 @@ public class WorldService {
         World world = required(ownerId, sessionId).world();
         Attributes build = world.careerOf(requirePlayerId(world)).player().attributes();
         return world.pendingEquipmentDeals().stream()
-                .map(d -> dealDto(d, build, d.durationSeasons())).toList();
+                .map(d -> dealDto(world,d, build, d.durationSeasons())).toList();
     }
 
     /** The player's active brand deal (with seasons remaining), or null when they are a free agent. */
@@ -1288,24 +1399,31 @@ public class WorldService {
             return null;
         }
         Attributes build = world.careerOf(requirePlayerId(world)).player().attributes();
-        return dealDto(deal, build, deal.seasonsRemaining(world.currentSeason()));
+        return dealDto(world,deal, build, deal.seasonsRemaining(world.currentSeason()));
     }
 
     /** Signs a pending brand deal by index (pays the signing bonus, kits + equips the brand's bag, locks in). */
     public void acceptEquipmentDeal(String ownerId, String sessionId, int index) {
-        required(ownerId, sessionId).world().acceptEquipmentDeal(index);
+        synchronized(required(ownerId,sessionId).world()) {
+            guardCommercialCheckpoint(ownerId,sessionId);
+        throw new IllegalStateException("Use the stable equipment commercial decision");
+        }
     }
 
     /** Projects a brand deal to its GraphQL view, scoring the brand's bias against the player's build. */
-    private static EquipmentDealDto dealDto(EquipmentDeal deal, Attributes build, int seasonsRemaining) {
+    private static EquipmentDealDto dealDto(World world, EquipmentDeal deal, Attributes build, int seasonsRemaining) {
         double gearFit = EquipmentFit.fit(deal.brand().characteristics(deal.gearTier()), build);
         return new EquipmentDealDto(deal.brand().displayName(), deal.signingBonus(), deal.perSeasonRetainer(),
-                deal.durationSeasons(), deal.gearTier(), gearFit, seasonsRemaining);
+                deal.durationSeasons(), deal.gearTier(), gearFit, seasonsRemaining,world.equipmentOfferId(deal),world.activeEquipmentDeal()!=null&&world.activeEquipmentDeal().equals(deal)
+                        &&world.playerCommercial().equipmentBrandId()!=null?world.playerCommercial().equipmentBrandId():world.equipmentSponsor(deal));
     }
 
     /** Sets the player's loadout for a category to one of their owned items. */
     public void selectLoadoutItem(String ownerId, String sessionId, EquipmentItem item) {
+        synchronized(required(ownerId,sessionId).world()) {
+            guardCommercialCheckpoint(ownerId,sessionId);
         required(ownerId, sessionId).world().selectLoadoutItem(item);
+        }
     }
 
     /** Every item the player currently owns, across all equipment categories, fit-scored to their build. */
@@ -1337,6 +1455,8 @@ public class WorldService {
      * (the handle the read model exposes). Throws if the player owns no such item in that category.
      */
     public void selectLoadoutItem(String ownerId, String sessionId, EquipmentCategory category, String name) {
+        synchronized(required(ownerId,sessionId).world()) {
+            guardCommercialCheckpoint(ownerId,sessionId);
         World world = required(ownerId, sessionId).world();
         EquipmentItem item = world.equipmentInventoryOf(requirePlayerId(world)).itemsIn(category).stream()
                 .filter(i -> i.name().equals(name))
@@ -1344,6 +1464,7 @@ public class WorldService {
                 .orElseThrow(() -> new IllegalArgumentException(
                         "The player owns no " + category + " item named '" + name + "'"));
         world.selectLoadoutItem(item);
+        }
     }
 
     private String requirePlayerId(World world) {
@@ -1423,11 +1544,14 @@ public class WorldService {
 
     public PlayableEvent.BeginResult beginNextRound(String ownerId, String sessionId,
                                                     PlayableEvent.ReviewIdentity expected) {
+        synchronized(required(ownerId,sessionId).world()) {
+            guardCommercialCheckpoint(ownerId,sessionId);
         return playerEvent(ownerId, sessionId).beginNextRound(expected);
+        }
     }
 
     /**
-     * Presentation context for the player's pending event — its display name, place, and host course type —
+     * Presentation context for the player's pending event â€” its display name, place, and host course type â€”
      * or {@code null} when no event is pending. The play surface reads it to title the screen and choose a
      * scene backdrop.
      */
@@ -1439,7 +1563,7 @@ public class WorldService {
     }
 
     /**
-     * The geometry of a hole in the player's pending event for rendering (spec: web-hole-visualization) — the
+     * The geometry of a hole in the player's pending event for rendering (spec: web-hole-visualization) â€” the
      * current hole by default, or an explicit {@code holeNumber} (1..18) for pre-fetch, with the pin reflecting
      * the round in progress. {@code null} when the event has been played to the end (no live hole to render).
      */
@@ -1450,7 +1574,7 @@ public class WorldService {
         }
         GeneratedHole hole = holeNumber == null ? event.currentHole() : event.holeGeometry(holeNumber);
         PinPosition pin = holeNumber == null ? event.currentPin() : event.pinAt(holeNumber);
-        // The hole's biome keys on the event's canonical scene token — the same token the scene backdrop uses —
+        // The hole's biome keys on the event's canonical scene token â€” the same token the scene backdrop uses â€”
         // so the illustration agrees with the event's name/place/photo (a links major renders as links, whatever
         // its randomly-assigned host course). Falls back to the raw host classification only if no event is pending.
         World world = required(ownerId, sessionId).world();
@@ -1478,43 +1602,67 @@ public class WorldService {
 
     /** Plays the current shot in the player's event with the human's decision (club / target / risk). */
     public ShotOutcome playShot(String ownerId, String sessionId, ShotDecision decision) {
+        synchronized(required(ownerId,sessionId).world()) {
+            guardCommercialCheckpoint(ownerId,sessionId);
         return playerEvent(ownerId, sessionId).playShot(decision);
+        }
     }
 
     /** Spatial human-shot entry point; stale revisions return without mutating event state. */
     public ShotSubmission playShot(String ownerId, String sessionId, BallStrikeIntent intent, String expectedRevision) {
+        synchronized(required(ownerId,sessionId).world()) {
+            guardCommercialCheckpoint(ownerId,sessionId);
         return playerEvent(ownerId, sessionId).playShot(intent, expectedRevision);
+        }
     }
 
     /** Dedicated non-spatial putting route; stale revisions return without mutating event state. */
     public ShotSubmission playPutt(String ownerId, String sessionId, PuttIntent intent, String expectedRevision) {
+        synchronized(required(ownerId,sessionId).world()) {
+            guardCommercialCheckpoint(ownerId,sessionId);
         return playerEvent(ownerId, sessionId).playPutt(intent, expectedRevision);
+        }
     }
 
     /** Backend integration seam for an explicitly physical-policy event; no GraphQL/frontend control is exposed yet. */
     public ShotSubmission playPhysicalPutt(String ownerId, String sessionId, PhysicalPuttIntent intent,
                                            String expectedRevision) {
+        synchronized(required(ownerId,sessionId).world()) {
+            guardCommercialCheckpoint(ownerId,sessionId);
         return playerEvent(ownerId, sessionId).playPhysicalPutt(intent, expectedRevision);
+        }
     }
 
     /** Sims the current shot in the player's event. */
     public ShotOutcome simShot(String ownerId, String sessionId) {
+        synchronized(required(ownerId,sessionId).world()) {
+            guardCommercialCheckpoint(ownerId,sessionId);
         return playerEvent(ownerId, sessionId).simShot();
+        }
     }
 
     /** Sims the rest of the current hole in the player's event. */
     public void simHole(String ownerId, String sessionId) {
+        synchronized(required(ownerId,sessionId).world()) {
+            guardCommercialCheckpoint(ownerId,sessionId);
         playerEvent(ownerId, sessionId).simHole();
+        }
     }
 
     /** Sims the rest of the current round in the player's event. */
     public void simRound(String ownerId, String sessionId) {
+        synchronized(required(ownerId,sessionId).world()) {
+            guardCommercialCheckpoint(ownerId,sessionId);
         playerEvent(ownerId, sessionId).simRound();
+        }
     }
 
     /** Sims the remainder of the player's event (all remaining rounds and any playoff). */
     public void simEvent(String ownerId, String sessionId) {
+        synchronized(required(ownerId,sessionId).world()) {
+            guardCommercialCheckpoint(ownerId,sessionId);
         playerEvent(ownerId, sessionId).simEvent();
+        }
     }
 
     /** Whether the player made the cut in their event (valid once the second round and cut are played). */
@@ -1529,7 +1677,7 @@ public class WorldService {
 
     /**
      * The situational pressure [0,1] the player currently feels in their event (spec: shot-resolution
-     * pressure) — non-zero only on the closing rounds when in contention, peak in a playoff. Null when no
+     * pressure) â€” non-zero only on the closing rounds when in contention, peak in a playoff. Null when no
      * event is pending. The play surface reads it to explain why the final rounds are harder.
      */
     public Double playerPressure(String ownerId, String sessionId) {
@@ -1541,14 +1689,20 @@ public class WorldService {
 
     /** Completes the player's finished event so its result counts and the paused week resumes, then autosaves. */
     public void completeEvent(String ownerId, String sessionId) {
+        synchronized(required(ownerId,sessionId).world()) {
+            guardCommercialCheckpoint(ownerId,sessionId);
         WorldSession session = required(ownerId, sessionId);
         synchronized (session.world()) {
-            session.world().completePlayerEvent();
+            if(!session.world().hasPendingPlayerEvent()||!session.world().playerEvent().isComplete())
+                throw new IllegalStateException("The player event must be complete before recording its result");
+            try { session.world().completePlayerEvent(); }
+            catch(RuntimeException | Error partial) {commercialCheckpoints.put(sessionId,"partial/lifecycle");throw partial;}
             try {
-                autosave(ownerId, sessionId);
+                checkpointLifecycle(ownerId, sessionId);
             } catch (RuntimeException | Error checkpointFailure) {
                 throw new CompletedWithoutAutosaveException("Player event", checkpointFailure);
             }
+        }
         }
     }
 
@@ -1558,7 +1712,7 @@ public class WorldService {
 
     /**
      * The session with the given id, but only if it belongs to {@code ownerId}. An unknown session and one
-     * owned by a different user are indistinguishable — both are not-found — so a session's existence is
+     * owned by a different user are indistinguishable â€” both are not-found â€” so a session's existence is
      * never revealed to a non-owner (spec: resource-ownership).
      */
     private WorldSession required(String ownerId, String id) {
@@ -1567,5 +1721,123 @@ public class WorldService {
             throw new WorldSessionNotFoundException(id);
         }
         return session;
+    }
+
+    private final ConcurrentMap<String,String> commercialCheckpoints = new ConcurrentHashMap<>();
+    public com.progolf.app.api.dto.CommercialDto.Checkpoint commercialCheckpoint(String owner,String id) {
+        required(owner,id);
+        return new com.progolf.app.api.dto.CommercialDto.Checkpoint(commercialCheckpoints.containsKey(id));
+    }
+    public void guardCommercialCheckpoint(String owner, String id) {
+        required(owner,id);
+        if(commercialCheckpoints.containsKey(id))
+            throw new IllegalStateException("Commercial decision applied but checkpoint pending. Retry in Sponsorships or reload the last saved career.");
+    }
+    public com.progolf.app.api.dto.CommercialDto commercialOverview(String owner, String id, String golferId) {
+        var session=required(owner,id); var w=session.world();
+        synchronized(w) {
+            String g=golferId==null?requirePlayerId(w):golferId;
+            if(w.careerOf(g)==null)throw new IllegalArgumentException("Golfer unavailable");
+            var a=w.financialAccountOf(g); var b=a.commercial(); boolean player=w.playerGolferId().filter(g::equals).isPresent();
+            double recovery=-a.ledger().stream().filter(e->e.type()==com.progolf.sim.economy.TransactionType.COMMERCIAL_RECOVERY).mapToDouble(e->e.amount()).sum();
+            var finance=new com.progolf.app.api.dto.CommercialDto.Finance(a.tournamentEarnings(),a.sponsorshipIncome(),a.sponsorshipIncome()-recovery,recovery,
+                    a.careerEarnings(),a.careerExpenses(),a.availableFunds(),player?a.ledger().stream().skip(Math.max(0,a.ledger().size()-100)).map(e->new com.progolf.app.api.dto.CommercialDto.Entry(e.sequence(),e.date().toString(),e.type().name(),e.amount(),e.resultingBalance(),e.description())).toList():List.of());
+            return new com.progolf.app.api.dto.CommercialDto(w.commercialTurn(),w.commercialWeeks(),w.commercialStanding(g),commercialCheckpoints.containsKey(id),
+                player&&!commercialCheckpoints.containsKey(id)&&!w.hasPendingPlayerEvent(),
+                player?b.offers().stream().map(o->new com.progolf.app.api.dto.CommercialDto.Offer(com.progolf.app.api.dto.CommercialDto.Terms.of(o.terms()),o.revision(),o.deadline(),o.status(),o.negotiated(),o.predecessor())).toList():List.of(),
+                b.agreements().stream().map(c->new com.progolf.app.api.dto.CommercialDto.Agreement(com.progolf.app.api.dto.CommercialDto.Terms.of(c.terms()),c.revision(),c.status(),c.satisfaction(),c.warningTurn(),c.progress().events(),c.progress().cuts(),c.progress().wins(),c.renewals(),c.reason(),b.recovery(c.terms().id(),w.commercialTurn())/100.0,b.earnedRetainer(c.terms().id(),w.commercialTurn())/100.0,b.earnedBonus(c.terms().id(),w.commercialTurn())/100.0)).toList(),
+                player?b.notices().stream().map(n->new com.progolf.app.api.dto.CommercialDto.Notice(n.id(),n.text(),n.turn(),n.read())).toList():List.of(),finance,
+                player&&w.activeEquipmentDeal()!=null?b.equipmentBrandId():null,
+                player?b.equipmentHistory().stream().map(e->new com.progolf.app.api.dto.CommercialDto.Endorsement(e.id(),e.brandId(),e.mechanicalProfile(),e.startSeason(),e.endSeason(),e.annual(),e.signing(),e.status(),e.reason())).toList():List.of());
+        }
+    }
+    public com.progolf.app.api.dto.CommercialDto.Outcome commercialDecision(String owner, String id,
+            String request, String target, int revision, String action) {
+        var s=required(owner,id); var w=s.world();
+        var observed=seasonAdvanceOperations.get(id);
+        if(observed!=null&&observed.state()==SeasonAdvanceOperation.State.RUNNING)
+            throw new IllegalStateException("Commercial decisions are unavailable while a season simulation is running");
+        synchronized(w) {
+            var op=seasonAdvanceOperations.get(id);
+            if(op!=null&&op.state()!=SeasonAdvanceOperation.State.COMPLETED)
+                throw new IllegalStateException("Season simulation must complete and be saved before commercial decisions");
+            if(w.hasPendingPlayerEvent())throw new IllegalStateException("Complete the current event before commercial decisions");
+            var book=w.playerCommercial();
+            String payload=target+"/"+revision+"/"+action;
+            var old=book.receipt(request);
+            if(old!=null&&!old.payload().equals(payload))throw new IllegalArgumentException("Request ID payload conflict");
+            if(commercialCheckpoints.containsKey(id)) {
+                if(!commercialCheckpoints.get(id).equals(request))guardCommercialCheckpoint(owner,id);
+                return retryCommercialCheckpoint(owner,id);
+            }
+            if(old!=null)return new com.progolf.app.api.dto.CommercialDto.Outcome(request,"DURABLE",old.outcome()+" — saved");
+            if(request==null||request.isBlank()||request.length()>120)throw new IllegalArgumentException("Request ID required");
+            if(action.equals("ACCEPT_EQUIPMENT")) {
+                if(revision!=1)throw new IllegalArgumentException("Stale equipment offer revision");
+                var offers=w.pendingEquipmentDeals();int index=-1;
+                for(int i=0;i<offers.size();i++)if(w.equipmentOfferId(offers.get(i)).equals(target))index=i;
+                if(index<0)throw new IllegalArgumentException("Equipment offer unavailable");
+                var deal=offers.get(index);
+                if(!book.compatible(com.progolf.sim.economy.CommercialSector.GOLF_EQUIPMENT.id(),w.commercialTurn(),deal.lastActiveSeason()*w.commercialWeeks()))
+                    throw new IllegalArgumentException("Equipment sector reserved");
+                commercialCheckpoints.put(id,request);
+                w.acceptEquipmentDeal(index);
+                book.receipt(new com.progolf.sim.economy.SponsorshipBook.Decision(request,payload,"APPLIED",target));
+            } else {
+                // Domain validation happens before money/state writes. Block on unexpected partial failure too.
+                try {
+                    var decision=book.command(request,target,revision,action,w.commercialTurn(),w.financialAccountOf(requirePlayerId(w)),w.currentDate());
+                    if(action.equals("ACCEPT"))w.announceCommercial(requirePlayerId(w),decision.agreementId());
+                }
+                catch(IllegalArgumentException rejected) { throw rejected; }
+                catch(RuntimeException failure) { commercialCheckpoints.put(id,request); throw failure; }
+                commercialCheckpoints.put(id,request);
+            }
+            return retryCommercialCheckpoint(owner,id);
+        }
+    }
+    public com.progolf.app.api.dto.CommercialDto.Outcome retryCommercialCheckpoint(String owner, String id) {
+        var s=required(owner,id);var w=s.world();
+        synchronized(w) {
+            String request=commercialCheckpoints.get(id);
+            if(request==null)return new com.progolf.app.api.dto.CommercialDto.Outcome("","DURABLE","No checkpoint outstanding");
+            if(w.playerCommercial().receipt(request)==null)
+                return new com.progolf.app.api.dto.CommercialDto.Outcome(request,"RELOAD_REQUIRED","Unexpected partial processing: reload the last saved career");
+            try {
+                // A failed call can have committed its atomic move before returning an error.
+                try {
+                    var stored=saveStore.loadVersioned(owner,AUTOSAVE_ID).game();
+                    String player=requirePlayerId(w);
+                    var account=stored.snapshot().accounts().get(player);
+                    if(s.careerLineageId().equals(stored.careerLineageId())&&stored.autosaveGeneration()==s.autosaveGeneration()+1
+                            &&account!=null&&account.commercial()!=null
+                            &&w.playerCommercial().receipt(request).equals(account.commercial().decisions().get(request))) {
+                        sessions.put(id,new WorldSession(id,owner,s.seed(),w,s.originSaveId(),s.originRevision(),s.careerLineageId(),stored.autosaveGeneration()));
+                        commercialCheckpoints.remove(id);
+                        seasonAdvanceOperations.computeIfPresent(id,(key,op)->op.state()==SeasonAdvanceOperation.State.COMPLETED_UNSAVED?op.completed(w.currentSeason()):op);
+                        return new com.progolf.app.api.dto.CommercialDto.Outcome(request,"DURABLE","Checkpoint reconciled");
+                    }
+                } catch(SaveNotFoundException absent) { /* first checkpoint */ }
+                saveAutosave(owner,s);
+                commercialCheckpoints.remove(id);
+                        seasonAdvanceOperations.computeIfPresent(id,(key,op)->op.state()==SeasonAdvanceOperation.State.COMPLETED_UNSAVED?op.completed(w.currentSeason()):op);
+                return new com.progolf.app.api.dto.CommercialDto.Outcome(request,"DURABLE",w.playerCommercial().receipt(request).outcome()+" — saved");
+            } catch(RuntimeException failure) {
+                LOG.warn("Commercial checkpoint pending for {}: {}",id,failure.toString());
+                return new com.progolf.app.api.dto.CommercialDto.Outcome(request,"APPLIED_CHECKPOINT_PENDING",
+                        "Applied in memory, not confirmed saved. Retry checkpoint or reload; further career changes are blocked. "+failure.getMessage());
+            }
+        }
+    }
+
+    private void checkpointLifecycle(String owner,String id) {
+        var w=required(owner,id).world();
+        if(w.hasPendingPlayerEvent())return;
+        if(w.playerGolferId().isEmpty()){saveAutosave(owner,required(owner,id));return;}
+        String request="lifecycle/"+UUID.randomUUID();
+        w.playerCommercial().receipt(new com.progolf.sim.economy.SponsorshipBook.Decision(request,"lifecycle","APPLIED",null));
+        commercialCheckpoints.put(id,request);
+        var result=retryCommercialCheckpoint(owner,id);
+        if(!result.status().equals("DURABLE"))throw new IllegalStateException(result.message());
     }
 }

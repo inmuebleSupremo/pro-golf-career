@@ -62,14 +62,13 @@ class WorldPlayerControlTest {
         World world = World.create(4L, small());
         String id = world.activeGolferIds().get(0);
         world.assignPlayer(id);
-        world.advanceSeason(); // season-end generates offers into the player's pending queue
-
-        assertThat(world.pendingSponsorships()).isNotEmpty();
+        world.commercialCatalogue(new java.util.ArrayList<>(com.progolf.app.commercial.CommercialResources.bundled().brands().values()),true);
+        assertThat(world.playerCommercial().offers()).isNotEmpty();
         assertThat(world.financialAccountOf(id).sponsorshipIncome()).isZero(); // nothing auto-signed
 
-        int before = world.pendingSponsorships().size();
-        world.acceptSponsorship(0);
-        assertThat(world.pendingSponsorships()).hasSize(before - 1);
+        var offer=world.playerCommercial().offers().getFirst();
+        world.playerCommercial().command("accept",offer.terms().id(),offer.revision(),"ACCEPT",world.commercialTurn(),world.financialAccountOf(id),world.currentDate());
+        assertThat(world.playerCommercial().agreements()).hasSize(1);
         assertThat(world.financialAccountOf(id).sponsorshipIncome()).isGreaterThan(0.0); // signing bonus credited
     }
 
@@ -78,6 +77,7 @@ class WorldPlayerControlTest {
         World world = World.create(5L, small());
         String id = world.activeGolferIds().get(0);
         world.assignPlayer(id);
+        world.commercialCatalogue(new java.util.ArrayList<>(com.progolf.app.commercial.CommercialResources.bundled().brands().values()),true);
         world.advanceSeason();
         world.advanceSeason(); // player never accepts an offer
 

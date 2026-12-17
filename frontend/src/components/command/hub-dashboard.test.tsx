@@ -3,6 +3,10 @@ import { beforeEach, expect, it, vi } from "vitest";
 
 import { HubDashboard } from "./hub-dashboard";
 
+vi.mock("@/lib/api/commercial", () => ({
+  useCommercial: () => ({data:{commercialOverview:{agreements:[],notices:[]}}}),
+}));
+
 const state = vi.hoisted(() => ({
   overview: null as unknown,
   records: null as unknown,

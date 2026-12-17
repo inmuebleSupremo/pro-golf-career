@@ -50,6 +50,7 @@ const destinations = [
   ["Fitness", "/fitness"],
   ["Equipment", "/equipment"],
   ["Staff", "/staff"],
+  ["Sponsorships", "/sponsorships"],
   ["Finances", "/finances"],
   ["Profile", "/profile"],
   ["Season Stats", "/seasons"],

@@ -1,4 +1,5 @@
 "use client";
+import { CommercialSummary } from "@/components/career/views/sponsorships-view";
 
 import Image from "next/image";
 import {
@@ -114,6 +115,7 @@ export function HubDashboard({ id }: { id: string }) {
   return (
     <main className="career-hub flex min-w-0 flex-col gap-3.5 xl:gap-4">
       <FinishEventRecoveryNotice id={id} />
+      <CommercialSummary id={id} />
       <section
         aria-label="Next event and career progression"
         className="career-hub-hero border-border bg-surface relative isolate grid min-w-0 overflow-hidden rounded-xl border shadow-[var(--shadow-md)] lg:grid-cols-[minmax(0,1fr)_minmax(16rem,19rem)]"

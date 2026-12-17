@@ -2,7 +2,17 @@
 
 **Status updated: 17 December 2026.** This is the current handover and observation backlog, not a replacement for the [product requirements](backend/explore.md), [player decision surface](backend/player-experience.md), or applicable [OpenSpec specifications](../openspec/specs/). Update this page after each accepted workstream. Git and code remain the evidence for implementation; observations below are not all approved changes.
 
-## Commercial Brand Foundation — Package A owner-accepted, pending owner commit/merge
+## Commercial Sponsorship — Package B implemented, owner review pending
+
+**17 December 2026:** Package B implementation and focused automated evidence are prepared on `feature/player-sponsorship-and-finances`, HEAD `8ea85a3fe44c74b95fc26a28927e3909a159f3ed`. Owner browser acceptance, initial balance/performance review, closeout and Git operations remain pending. The change is not archived and Package C has not begun.
+
+Package A implementation `d910861` is committed and merged through `8ea85a3`; its closeout text below is historical. Product Specification **V1.2**, Tournament Commercial Assignments **V1.0**, A's approved catalogue/canonical specs and the approved B OpenSpec change remain governing references.
+
+B activates **V9-only supported new commercial careers**, with safe old-file admission/write guards and no migration. It adds sector-based personal agreements, stable offers/one-counter negotiations, future activation, objectives/satisfaction, renewals/closure, keyed financial/checkpoint receipts, simplified AI, independent equipment sponsor identities and Manage/Sponsorships with associated reporting/presentation. The owner accepted the measured effect of neutralising old shared equipment momentum; no compensation or other equipment tuning was introduced. Tournament sponsorship/attendance/Calendar commercial activation remains C-only. No planned C/D new-career reset is introduced.
+
+[Implementation handover](player-sponsorship-and-finances/handover.md), [automated results and limitations](player-sponsorship-and-finances/verification-results.md), [single owner exercise and exact fixture/restart instructions](player-sponsorship-and-finances/browser-acceptance.md). The full backend suite is not established green; known baseline exceptions are recorded separately. No owner saves, Docker or Git writes were performed by Codex. The next step is owner review/acceptance of B, not C implementation.
+
+## Commercial Brand Foundation — Package A historical accepted closeout
 
 **17 December 2026: implementation-complete and owner-accepted at the intended, proportionate scope.**
 The owner reports the application functions as expected with no unintended changes to previously

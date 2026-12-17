@@ -8,5 +8,5 @@ package com.progolf.app.api.dto;
  * for the active deal). Projects {@code sim.equipment.EquipmentDeal}.
  */
 public record EquipmentDealDto(String brand, double signingBonus, double perSeasonRetainer,
-                               int durationSeasons, double gearTier, double gearFit, int seasonsRemaining) {
+                               int durationSeasons, double gearTier, double gearFit, int seasonsRemaining, String offerId, String sponsorId) {
 }

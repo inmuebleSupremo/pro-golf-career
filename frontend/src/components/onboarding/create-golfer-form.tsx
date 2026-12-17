@@ -28,7 +28,7 @@ import {
   nationalityLabel,
 } from "@/lib/onboarding/options";
 import { useCreateCareer } from "@/lib/api/mutations";
-import { isUnauthorized } from "@/lib/api/graphql-client";
+import { GraphQLRequestError, isUnauthorized } from "@/lib/api/graphql-client";
 import "./create-golfer.css";
 
 const ageRange = `Between ${MIN_START_AGE} and ${MAX_START_AGE}.`;
@@ -104,7 +104,9 @@ export function CreateGolferForm() {
         router.refresh();
         return;
       }
-      setFormError("Couldn't create your golfer. Please try again.");
+      setFormError(error instanceof GraphQLRequestError && error.classification === "INCOMPATIBLE_SAVE"
+        ? `${error.message} Return to My Careers to review the preserved autosave. Deletion remains your choice.`
+        : "Couldn't create your golfer. Please try again.");
     }
   }
 

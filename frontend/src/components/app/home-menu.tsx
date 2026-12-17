@@ -264,12 +264,12 @@ function ContinueCard({ save }: { save: Save }) {
         <CareerFacts save={save} />
         <SaveCaption save={save} />
         <div className="mt-1 flex min-w-0 flex-wrap items-center gap-2 sm:hidden">
-          <ResumeButton saveId={save.saveId} label="Continue" />
+          <ResumeButton compatible={save.compatible} saveId={save.saveId} label="Continue" />
           <SaveActions save={save} />
         </div>
       </div>
       <div className="border-divider hidden items-center gap-2 border-l px-4 sm:flex">
-        <ResumeButton saveId={save.saveId} label="Continue" />
+        <ResumeButton compatible={save.compatible} saveId={save.saveId} label="Continue" />
         <SaveActions save={save} />
       </div>
     </section>
@@ -299,7 +299,7 @@ function SavedCard({ save, cardRef }: { save: Save; cardRef?: Ref<HTMLElement> }
           <CareerFacts save={save} />
           <SaveCaption save={save} />
         </div>
-        <ResumeButton saveId={save.saveId} label="Resume" variant="secondary" fullWidth />
+        <ResumeButton compatible={save.compatible} saveId={save.saveId} label="Resume" variant="secondary" fullWidth />
       </div>
       <div className="absolute top-2 right-2">
         <SaveActions save={save} />
@@ -309,11 +309,13 @@ function SavedCard({ save, cardRef }: { save: Save; cardRef?: Ref<HTMLElement> }
 }
 
 function ResumeButton({
+  compatible,
   saveId,
   label,
   variant,
   fullWidth = false,
 }: {
+  compatible?: boolean;
   saveId: string;
   label: string;
   variant?: "secondary";
@@ -341,10 +343,10 @@ function ResumeButton({
         size="sm"
         className={fullWidth ? "w-full" : undefined}
         onClick={onResume}
-        disabled={load.isPending}
+        disabled={load.isPending || compatible === false}
       >
         <Play className="size-4" aria-hidden="true" />
-        {load.isPending ? "Opening…" : label}
+        {compatible === false ? "Incompatible save — preserved" : load.isPending ? "Opening…" : label}
       </Button>
       {failed ? (
         <span role="alert" className="text-destructive text-xs">

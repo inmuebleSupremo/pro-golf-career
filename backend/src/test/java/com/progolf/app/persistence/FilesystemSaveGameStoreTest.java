@@ -97,7 +97,7 @@ class FilesystemSaveGameStoreTest {
     }
 
     @Test
-    void v8EnvelopeRetainsLineageAndReadsHistoricalV7V6V5AndV4() throws Exception {
+    void v9EnvelopeRetainsLineageAndRejectsHistoricalCommercialAdmission() throws Exception {
         World world = World.create(124L, SMALL);
         SaveGame base = gameFrom(world, 124L, "lineage");
         SaveGame game = new SaveGame(base.seed(), base.config(), base.snapshot(), base.metadata(),
@@ -106,25 +106,20 @@ class FilesystemSaveGameStoreTest {
 
         SaveEnvelope envelope = mapper.readValue(Files.readString(dir.resolve(OWNER).resolve("lineage.json")),
                 SaveEnvelope.class);
-        assertThat(envelope.formatVersion()).isEqualTo(8);
+        assertThat(envelope.formatVersion()).isEqualTo(9);
         var payload = mapper.readTree(envelope.payload());
         assertThat(payload.get("careerLineageId").asText()).isEqualTo("career-lineage-124");
         assertThat(payload.get("scheduleReviewAcknowledgedSeason").asInt()).isEqualTo(2);
         assertThat(payload.get("staffReviewAcknowledgedSeason").asInt()).isEqualTo(3);
         assertThat(payload.get("metadata").get("saveId").asText()).isEqualTo("lineage");
         assertThat(store.load(OWNER, "lineage")).isEqualTo(game);
-        Files.writeString(dir.resolve(OWNER).resolve("lineage.json"), mapper.writeValueAsString(
-                new SaveEnvelope(7, envelope.checksum(), envelope.payload())));
-        assertThat(store.load(OWNER, "lineage")).isEqualTo(game);
-        Files.writeString(dir.resolve(OWNER).resolve("lineage.json"), mapper.writeValueAsString(
-                new SaveEnvelope(6, envelope.checksum(), envelope.payload())));
-        assertThat(store.load(OWNER, "lineage")).isEqualTo(game);
-        Files.writeString(dir.resolve(OWNER).resolve("lineage.json"), mapper.writeValueAsString(
-                new SaveEnvelope(5, envelope.checksum(), envelope.payload())));
-        assertThat(store.load(OWNER, "lineage")).isEqualTo(game);
-        Files.writeString(dir.resolve(OWNER).resolve("lineage.json"), mapper.writeValueAsString(
-                new SaveEnvelope(4, envelope.checksum(), envelope.payload())));
-        assertThat(store.load(OWNER, "lineage")).isEqualTo(game);
+        for(int version=2;version<=8;version++) {
+            Files.writeString(dir.resolve(OWNER).resolve("lineage.json"), mapper.writeValueAsString(
+                    new SaveEnvelope(version,envelope.checksum(),envelope.payload())));
+            byte[] old=Files.readAllBytes(dir.resolve(OWNER).resolve("lineage.json"));
+            assertThatThrownBy(()->store.load(OWNER,"lineage")).isInstanceOf(SaveVersionMismatchException.class);
+            assertThat(Files.readAllBytes(dir.resolve(OWNER).resolve("lineage.json"))).isEqualTo(old);
+        }
     }
 
     @Test
@@ -362,7 +357,7 @@ class FilesystemSaveGameStoreTest {
     }
 
     @Test
-    void aLegacyV2EnvelopeWithoutGeneratorProvenanceRestoresThroughV1() throws Exception {
+    void productionRejectsV2WhileRetainingUnrelatedGeneratorDefaults() throws Exception {
         store.save(OWNER, "legacy", gameFrom(World.create(77L, SMALL), 77L, "legacy"));
         Path file = dir.resolve(OWNER).resolve("legacy.json");
         SaveEnvelope current = mapper.readValue(Files.readString(file), SaveEnvelope.class);
@@ -376,7 +371,9 @@ class FilesystemSaveGameStoreTest {
         String legacyPayload = mapper.writeValueAsString(payload);
         Files.writeString(file, mapper.writeValueAsString(new SaveEnvelope(2, sha256(legacyPayload), legacyPayload)));
 
-        SaveGame loaded = store.load(OWNER, "legacy");
+        assertThatThrownBy(()->store.load(OWNER,"legacy")).isInstanceOf(SaveVersionMismatchException.class);
+        // Isolated domain decoding retains unrelated defaults; this is not production career admission.
+        SaveGame loaded = mapper.readValue(legacyPayload,SaveGame.class);
         assertThat(loaded.snapshot().courseGeneratorVersion()).isNull();
         assertThat(loaded.snapshot().coursePoolPolicy()).isNull();
         assertThat(World.restore(loaded.seed(), loaded.config(), loaded.snapshot()).courseGeneratorVersion())

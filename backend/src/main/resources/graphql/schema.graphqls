@@ -7,6 +7,8 @@
 scalar Long
 
 type Query {
+    commercialCheckpoint(id: ID!): CommercialCheckpoint!
+    commercialOverview(id: ID!, golferId: ID): CommercialOverview!
     "The player's weekly career preparation ledger and standing automatic focus."
     careerPreparation(id: ID!): CareerPreparation!
     "The current or most recent playable Career Training session; null for older careers or simulated preparation."
@@ -144,6 +146,8 @@ type Query {
 }
 
 type Mutation {
+    commercialDecision(id: ID!, requestId: ID!, targetId: ID!, revision: Int!, action: String!): CommercialOutcome!
+    retryCommercialCheckpoint(id: ID!): CommercialOutcome!
     "Choose the standing preparation focus for future automatically resolved weeks."
     setStandingPreparationFocus(id: ID!, focus: String!): Boolean!
     "Spend this week's opportunity once; false means it was already consumed."
@@ -213,7 +217,7 @@ type Mutation {
     setCareerGoals(id: ID!, goals: [CareerGoalInput!]!): Boolean!
 
     "Accepts a pending sponsorship offer by index."
-    acceptSponsorship(id: ID!, index: Int!): Boolean!
+    acceptSponsorship(id: ID!, index: Int!): Boolean! @deprecated(reason: "Use commercialDecision with stable IDs and revisions")
 
     "Hires a pending staff candidate by index (if affordable)."
     hireStaff(id: ID!, index: Int!): Boolean!
@@ -225,7 +229,7 @@ type Mutation {
     buyEquipment(id: ID!, index: Int!): Boolean!
 
     "Signs a pending equipment brand deal by index: pays the signing bonus, kits + equips the brand's bag, locks in for the term."
-    acceptEquipmentDeal(id: ID!, index: Int!): Boolean!
+    acceptEquipmentDeal(id: ID!, index: Int!): Boolean! @deprecated(reason: "Use commercialDecision ACCEPT_EQUIPMENT with a stable offer ID")
 
     "Switches the tournament loadout to an already-owned item, addressed by its category (an EquipmentCategory enum name) and name."
     selectLoadoutItem(id: ID!, category: String!, name: String!): Boolean!
@@ -924,6 +928,8 @@ type EquipmentItem {
 }
 
 type EquipmentDeal {
+    offerId: ID!
+    sponsorId: String!
     "The brand offering the deal (its display name)."
     brand: String!
     "One-off signing bonus paid on accepting."
@@ -1151,6 +1157,8 @@ type SurfaceRegion {
 }
 
 type Save {
+    formatVersion: Int!
+    compatible: Boolean!
     saveId: ID!
     savedAt: String!
     season: Int!
@@ -1240,7 +1248,9 @@ input WorldConfigInput {
 
 
 "Read-only retained golfer facts; opening this query never advances the career."
+type CommercialPartner { brandId: String!, name: String!, sector: String! }
 type GolferProfile {
+    partners: [CommercialPartner!]!
     golferId: ID!
     name: String!
     compactName: String!
@@ -1280,3 +1290,30 @@ type HistoricalResult {
     week: Int
     result: EventResult!
 }
+
+type CommercialOverview {
+    turn: Int!
+    weeks: Int!
+    standing: Float!
+    checkpointPending: Boolean!
+    decisionsAvailable: Boolean!
+    offers: [CommercialOffer!]!
+    agreements: [CommercialAgreement!]!
+    notices: [CommercialNotice!]!
+    finance: CommercialFinance!
+    equipmentBrandId: String
+    equipmentHistory: [CommercialEndorsement!]!
+}
+type CommercialGoal { kind: String!, role: String!, target: Float!, bonus: Float! }
+type CommercialTerms {
+    id: ID!, brandId: String!, name: String!, sector: String!, start: Int!, end: Int!, weeks: Int!, annual: Float!, signing: Float!, goals: [CommercialGoal!]!, recoverable: Boolean!
+}
+type CommercialOffer { terms: CommercialTerms!, revision: Int!, deadline: Int!, status: String!, negotiated: Boolean!, predecessor: String }
+type CommercialAgreement { revision: Int!, terms: CommercialTerms!, status: String!, satisfaction: String!, warningTurn: Int!, events: Int!, cuts: Int!, wins: Int!, renewals: Int!, reason: String!, releaseRecovery: Float!, releaseEarned: Float!, releaseBonus: Float! }
+type CommercialNotice { id: ID!, text: String!, turn: Int!, read: Boolean! }
+type CommercialFinance { sporting: Float!, commercial: Float!, commercialNet: Float!, recoveries: Float!, income: Float!, expenditure: Float!, balance: Float!, ledger: [CommercialEntry!]! }
+type CommercialEntry { sequence: Int!, date: String!, type: String!, amount: Float!, balance: Float!, description: String! }
+type CommercialOutcome { requestId: String!, status: String!, message: String! }
+type CommercialCheckpoint { checkpointPending: Boolean! }
+
+type CommercialEndorsement { id: ID!, brandId: String!, mechanicalProfile: String!, startSeason: Int!, endSeason: Int!, annual: Float!, signing: Float!, status: String!, reason: String! }

@@ -65,6 +65,7 @@ const GROUPS: NavGroup[] = [
       { label: "Fitness", icon: Activity, path: "/fitness" },
       { label: "Equipment", icon: Wrench, path: "/equipment" },
       { label: "Staff", icon: Handshake, path: "/staff" },
+      { label: "Sponsorships", icon: Handshake, path: "/sponsorships" },
       { label: "Finances", icon: Wallet, path: "/finances" },
     ],
   },

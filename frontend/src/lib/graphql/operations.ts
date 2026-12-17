@@ -10,6 +10,8 @@ import { graphql } from "./generated";
 export const ListSavesDocument = graphql(`
   query ListSaves {
     listSaves {
+      formatVersion
+      compatible
       saveId
       savedAt
       season
@@ -718,6 +720,7 @@ export const EquipmentDocument = graphql(`
       fit
     }
     activeEquipmentDeal(id: $id) {
+      offerId sponsorId
       brand
       perSeasonRetainer
       signingBonus
@@ -727,6 +730,7 @@ export const EquipmentDocument = graphql(`
       seasonsRemaining
     }
     pendingEquipmentDeals(id: $id) {
+      offerId sponsorId
       brand
       perSeasonRetainer
       signingBonus
@@ -1255,6 +1259,7 @@ export const GolferProfileDocument = graphql(`
     golferProfile(id: $id, golferId: $golferId) {
       golferId name compactName nationality age hometown tour retired handedness
       worldRanking tourStanding tourSeasonPoints tourStandingTied wins majors careerEarnings playingCharacteristics
+      partners { brandId name sector }
       recentResults { eventName season week position score madeCut withdrawn earnings }
     }
   }
@@ -1271,4 +1276,31 @@ export const HistoricalResultsDocument = graphql(`
       }
     }
   }
+`);
+
+export const CommercialOverviewDocument = graphql(`
+  query CommercialOverview($id: ID!, $golferId: ID) {
+    commercialOverview(id: $id, golferId: $golferId) {
+      turn weeks standing checkpointPending decisionsAvailable equipmentBrandId
+      equipmentHistory { id brandId mechanicalProfile startSeason endSeason annual signing status reason }
+      offers { revision deadline status negotiated predecessor terms { id brandId name sector start end weeks annual signing recoverable goals { kind role target bonus } } }
+      agreements { revision status satisfaction warningTurn events cuts wins renewals reason releaseRecovery releaseEarned releaseBonus terms { id brandId name sector start end weeks annual signing recoverable goals { kind role target bonus } } }
+      notices { id text turn read }
+      finance { sporting commercial commercialNet recoveries income expenditure balance ledger { sequence date type amount balance description } }
+    }
+  }
+`);
+export const CommercialDecisionDocument = graphql(`
+  mutation CommercialDecision($id: ID!, $requestId: ID!, $targetId: ID!, $revision: Int!, $action: String!) {
+    commercialDecision(id: $id, requestId: $requestId, targetId: $targetId, revision: $revision, action: $action) { requestId status message }
+  }
+`);
+export const RetryCommercialCheckpointDocument = graphql(`
+  mutation RetryCommercialCheckpoint($id: ID!) {
+    retryCommercialCheckpoint(id: $id) { requestId status message }
+  }
+`);
+
+export const CommercialCheckpointDocument = graphql(`
+  query CommercialCheckpoint($id: ID!) { commercialCheckpoint(id: $id) { checkpointPending } }
 `);

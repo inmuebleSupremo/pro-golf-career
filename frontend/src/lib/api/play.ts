@@ -75,8 +75,10 @@ export function useAdvanceWeek(id: string) {
   return useMutation({
     mutationFn: () => gqlRequest(AdvanceWeekDocument, { id }),
     networkMode: "always",
-    onSuccess: () => {
+    onSettled: () => {
       invalidate();
+      queryClient.invalidateQueries({queryKey:["commercial-checkpoint",id]});
+      queryClient.invalidateQueries({queryKey:["commercial",id]});
       queryClient.invalidateQueries({ queryKey: ["profile", id] });
     },
   });
@@ -88,10 +90,12 @@ export function useAdvanceWeek(id: string) {
  * queries after confirmed completion, including when completion is learned from the status query.
  */
 export function useAdvanceSeason(id: string) {
+  const cache=useQueryClient();
   return useMutation({
     mutationFn: ({ requestId, expectedSeason }: { requestId: string; expectedSeason: number }) =>
       gqlRequest(AdvanceSeasonDocument, { id, requestId, expectedSeason }),
     networkMode: "always",
+    onSettled:()=>{cache.invalidateQueries({queryKey:["commercial-checkpoint",id]});cache.invalidateQueries({queryKey:["commercial",id]});},
   });
 }
 
@@ -182,8 +186,10 @@ export function useCompleteEvent(id: string) {
   return useMutation({
     mutationFn: () => gqlRequest(CompleteEventDocument, { id }),
     networkMode: "always",
-    onSuccess: () => {
+    onSettled: () => {
       invalidate();
+      queryClient.invalidateQueries({queryKey:["commercial-checkpoint",id]});
+      queryClient.invalidateQueries({queryKey:["commercial",id]});
       queryClient.invalidateQueries({ queryKey: ["profile", id] });
       queryClient.invalidateQueries({ queryKey: ["careerRecords", id] });
     },

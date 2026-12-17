@@ -33,6 +33,9 @@ public final class FinancialAccount {
     private final List<SponsorshipAgreement> activeAgreements = new ArrayList<>();
     private final List<SponsorshipAgreement> concludedAgreements = new ArrayList<>();
     private double commercialMomentum;
+    private SponsorshipBook commercial = new SponsorshipBook();
+    public SponsorshipBook commercial() { return commercial; }
+    public int ledgerSequence() { return sequence; }
 
     /** Opens an account with the default starting funds on {@code openedOn}. */
     public FinancialAccount(String golferId, LocalDate openedOn) {
@@ -58,7 +61,8 @@ public final class FinancialAccount {
                            double sponsorshipIncome, double careerExpenses, int sequence,
                            List<Transaction> ledger, Map<FinancialMilestone, LocalDate> milestones,
                            List<SponsorshipAgreement> activeAgreements,
-                           List<SponsorshipAgreement> concludedAgreements, double commercialMomentum) {
+                           List<SponsorshipAgreement> concludedAgreements, double commercialMomentum,
+                           SponsorshipBook.Snapshot commercial) {
         public Snapshot {
             ledger = List.copyOf(ledger);
             milestones = Map.copyOf(milestones);
@@ -70,7 +74,7 @@ public final class FinancialAccount {
     public Snapshot snapshot() {
         return new Snapshot(golferId, availableFunds, tournamentEarnings, sponsorshipIncome, careerExpenses,
                 sequence, new ArrayList<>(ledger), new LinkedHashMap<>(milestones),
-                new ArrayList<>(activeAgreements), new ArrayList<>(concludedAgreements), commercialMomentum);
+                new ArrayList<>(activeAgreements), new ArrayList<>(concludedAgreements), commercialMomentum, commercial.snapshot());
     }
 
     public static FinancialAccount restore(Snapshot s) {
@@ -85,6 +89,7 @@ public final class FinancialAccount {
         a.activeAgreements.addAll(s.activeAgreements());
         a.concludedAgreements.addAll(s.concludedAgreements());
         a.commercialMomentum = s.commercialMomentum();
+        a.commercial = s.commercial() == null ? new SponsorshipBook() : SponsorshipBook.restore(s.commercial());
         return a;
     }
 

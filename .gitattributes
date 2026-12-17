@@ -1,0 +1,5 @@
+backend/src/main/resources/commercial/catalogue.json text eol=lf
+backend/src/main/resources/commercial/catalogue.md text eol=lf
+backend/src/main/resources/commercial/asset-manifest.csv text eol=crlf
+frontend/src/lib/commercial/brands.generated.ts text eol=lf
+frontend/public/commercial-brands/assets/**/*.png -text
