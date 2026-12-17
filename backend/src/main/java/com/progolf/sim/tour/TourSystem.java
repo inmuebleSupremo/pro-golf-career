@@ -26,11 +26,21 @@ public final class TourSystem {
     private final SeasonStandings standings = new SeasonStandings();
     private final List<TourMovement> movementHistory = new ArrayList<>();
     private int season = 1;
+    private final Integer proCardTarget;
     /** Cache of {@link #isExempt} for {@code exemptSeason}; derived from movementHistory, never persisted. */
     private final Set<String> exempt = new HashSet<>();
     private int exemptSeason = -1;
 
     public TourSystem() {
+        this(null);
+    }
+
+    /** Allocation is supplied by the owning world's persisted configuration, never inferred from size. */
+    public TourSystem(Integer proCardTarget) {
+        if (proCardTarget != null && proCardTarget < 1) {
+            throw new IllegalArgumentException("proCardTarget must be positive");
+        }
+        this.proCardTarget = proCardTarget;
         for (TourTier tier : TourTier.values()) {
             tours.put(tier, new Tour("tour-" + tier.name().toLowerCase(), tierName(tier), tier));
         }
@@ -39,7 +49,7 @@ public final class TourSystem {
     /**
      * An immutable capture of the tour system (spec: world-snapshot). The Tour objects themselves are
      * deterministic (rebuilt by the constructor), so only membership, season standings, movement history,
-     * and the season are captured.
+     * and the season are captured. Allocation comes from the owning world configuration on restore.
      */
     public record Snapshot(Map<String, TourTier> membership, Map<String, Integer> standings,
                            List<TourMovement> movementHistory, int season) {
@@ -56,12 +66,22 @@ public final class TourSystem {
     }
 
     public static TourSystem restore(Snapshot s) {
-        TourSystem t = new TourSystem();
+        return restore(s, null);
+    }
+
+    public static TourSystem restore(Snapshot s, Integer proCardTarget) {
+        TourSystem t = new TourSystem(proCardTarget);
         t.membership.putAll(s.membership());
         t.standings.restoreFrom(s.standings());
         t.movementHistory.addAll(s.movementHistory());
         t.season = s.season();
         return t;
+    }
+
+    /** Single allocation calculation for both initial allocation and every annual review. */
+    public int targetSize(TourTier tier, int totalMembers) {
+        return tier == TourTier.PRO && proCardTarget != null
+                ? proCardTarget : TourConstants.targetSize(tier, totalMembers);
     }
 
     /** The Tour at a tier. */
@@ -209,7 +229,7 @@ public final class TourSystem {
             }
 
             // Refill the vacated cards from the top of the tour below.
-            int vacancies = Math.max(0, TourConstants.targetSize(tier, totalMembers) - here.size());
+            int vacancies = Math.max(0, targetSize(tier, totalMembers) - here.size());
             int promoteN = Math.min(vacancies, Math.min(lower.size(), maxMove(lower.size())));
             for (int k = 0; k < promoteN; k++) {
                 String id = lower.remove(0);

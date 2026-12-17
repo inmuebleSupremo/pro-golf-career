@@ -31,8 +31,8 @@ class WorldScaleTest {
 
     @Test
     void theDefaultWorldRunsAtRealisticScale() {
-        World world = World.create(7L); // defaults: population 640, fields up to 120
-        assertThat(world.activePopulationSize()).isEqualTo(640);
+        World world = World.create(7L); // defaults: population 480, fields up to 120
+        assertThat(world.activePopulationSize()).isEqualTo(480);
 
         world.advanceSeason();
         int maxFinishers = world.archives().get(0).results().stream()
