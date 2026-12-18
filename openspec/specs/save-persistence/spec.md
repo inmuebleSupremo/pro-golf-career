@@ -18,44 +18,23 @@ The application SHALL be able to write a world to durable storage and read it ba
 - **THEN** the world SHALL be reconstructed from the stored master seed, world configuration, and snapshot, with no dependence on the process that created it
 
 ### Requirement: Versioned, Corruption-Detecting Save Format
+At complete Package B activation the application SHALL write and admit supported new commercial careers as V9 (or the next free envelope version confirmed before implementation). Pre-feature V2–V8/A careers SHALL be rejected before session publication or commercial migration. The envelope SHALL retain checksum, owner isolation, conditional writes and atomic replacement protections. V9 SHALL persist complete commercial IDs/revisions, terms, progress/reviews, counters, policy revision, receipts and equipment endorsement references needed for deterministic continuation. Invalid/missing required commercial state SHALL fail clearly rather than activate a legacy policy. Harmless historical serializers/default helpers SHALL remain without enabling a parallel legacy gameplay path. Earlier-version binaries SHALL reject the new envelope before ignoring its state.
 
-Each save SHALL record a format version and a checksum of its payload. The application SHALL write new saves as **V8** and SHALL continue to read supported **V2–V7** envelopes with their established historical policy defaults. V7 protects explicit pending-tournament preparation provenance: a pre-Package-B binary whose highest supported version is V6 SHALL reject a V7 envelope as unsupported before deserializing or ignoring the new descriptor. Existing checksum validation, owner isolation, conditional writes and atomic replacement SHALL remain in effect. An unsupported format SHALL fail with a version-mismatch error; checksum failure, malformed payload or invalid required V7 or V8 preparation provenance SHALL fail as a corrupt/invalid save. V8 additionally protects assigned identity/name-order/locality metadata, durable migration provenance and new sporting nationality identifiers: readers supporting at most V7 SHALL reject V8 before dropping that metadata or interpreting those identifiers. Neither failure SHALL admit a partially restored world or silently choose another setup.
+#### Scenario: Supported commercial career continues (B01, B04)
+- **WHEN** a new B career is saved, loaded and advanced through identical actions
+- **THEN** its sporting state, terms/progress, reserved intervals, finances and receipts SHALL continue consistently without rerolling offers or duplicating settlement
 
-#### Scenario: A corrupt save is rejected
+#### Scenario: Old or corrupt input is non-destructive
+- **WHEN** B encounters a V2–V8/A envelope, unsupported future envelope or corrupt V9
+- **THEN** it SHALL report incompatibility or corruption accurately without publishing a partial session, converting, deleting or overwriting the input
 
-- **WHEN** a saved file's payload is altered after it was written and the save is loaded
-- **THEN** the load SHALL fail with a corruption error rather than returning a world.
+#### Scenario: Older reader cannot drop commercial obligations
+- **WHEN** an earlier binary supporting at most V8 opens a B envelope
+- **THEN** it SHALL reject the version before deserializing away new obligations/receipts
 
-#### Scenario: An unsupported format version is rejected
-
-- **WHEN** a save recorded with a format version the store does not support is loaded
-- **THEN** the load SHALL fail with a version-mismatch error.
-
-#### Scenario: A pre-Package-B reader rejects V7
-
-- **WHEN** a V7 save is opened by a pre-Package-B reader supporting at most V6
-- **THEN** that reader SHALL reject the envelope as an unsupported version before any unknown preparation field can be ignored.
-
-#### Scenario: Supported legacy save remains loadable
-
-- **WHEN** a supported V2–V7 save is loaded by the current binary
-- **THEN** its historical catalogue, calendar, course, schedule, result and review-checkpoint meanings SHALL remain unchanged
-- **AND THEN** a later write by that binary SHALL use V8 without requiring a bulk migration.
-
-#### Scenario: Assigned identities survive ordinary saving
-
-- **WHEN** a migrated or newly generated world is saved and restored
-- **THEN** the V8 payload SHALL retain assigned names, display order, locality and naming revision without another migration.
-
-#### Scenario: Pre-V8 reader rejects V8
-
-- **WHEN** a V8 save is opened by a binary supporting at most V7
-- **THEN** it SHALL reject the envelope before discarding migration provenance or interpreting unsupported nationality identifiers.
-
-#### Scenario: Legacy identity migration preserves sporting state
-
-- **WHEN** supported V2–V7 state is restored
-- **THEN** only explicitly authorised identity information and corresponding historical subject-name presentation SHALL migrate; unrelated sporting and career state SHALL remain unchanged.
+#### Scenario: B careers do not require a planned C reset
+- **WHEN** later C/D functionality is introduced
+- **THEN** B continuation SHALL be designed for additive safe defaults or narrowly compatible version handling rather than a planned mandatory career restart or new binding obligations on existing terms
 
 ### Requirement: Multiple Independent Saves
 
@@ -375,13 +354,26 @@ When a supported V2–V6 checkpoint has no preparation descriptor, the current b
 - **THEN** the later tournament SHALL select the current uncompressed new-event policy independently of the completed event's descriptor.
 
 ### Requirement: Additive allocation policy persistence
-V8 saves SHALL persist the world's nullable fixed total Pro-card target in WorldConfig and SHALL restore it before future allocation. An absent/null target in supported V2-V8 saves SHALL retain historical proportional allocation regardless of saved population size. Restoration SHALL NOT resize populations, rebalance memberships or rewrite unrelated identities, sporting state, history, earnings, achievements or replacement counters. Existing identity migration and legacy readers SHALL remain supported. No new envelope version SHALL be required for this additive field.
+The world's nullable fixed total Pro-card target SHALL remain persisted in WorldConfig and restored before allocation, including in V9. Missing/null policy SHALL preserve its established proportional semantics in retained domain fixtures/default handling. Restoration SHALL NOT resize population, rebalance memberships or rewrite unrelated identities, sporting state/history, earnings, achievements or replacement counters. The commercial envelope bump SHALL NOT change this sporting policy. Historical decoding/migration helpers MAY remain for unrelated compatibility tests, but pre-feature V2–V8 gameplay admission SHALL NOT be re-enabled by this requirement.
 
-#### Scenario: Retained target survives reload
-- **WHEN** a standard new career is saved and reloaded
-- **THEN** 480 AI, assigned V8 identities, memberships and the 102-total-card policy SHALL survive unchanged and subsequent reviews SHALL use that policy.
+#### Scenario: Retained target survives B reload
+- **WHEN** a supported new standard B career is saved/reloaded
+- **THEN** its 480 AI, assigned identities, memberships and 102-total-card policy SHALL survive unchanged
 
-#### Scenario: Existing career retains its meaning
-- **WHEN** a supported legacy or V8 career lacks the allocation field
-- **THEN** its saved population and sporting state SHALL remain intact and future review SHALL use the historical rounded 16% rule, including human accounting.
+#### Scenario: Historical policy helpers do not admit old commercial careers
+- **WHEN** a retained isolated domain fixture lacks the allocation field
+- **THEN** null SHALL retain its old proportional meaning without resizing state
+- **AND** production B loading SHALL still reject the incompatible pre-feature envelope
+
+### Requirement: Protected incompatible save destinations
+Listings SHALL identify incompatible careers without loading/publishing their worlds or hiding them as generic corruption. Every creation/save-as/checkpoint write SHALL inspect destination compatibility under the existing slot lock/revision protection. Incompatible named and reserved autosave files SHALL remain intact unless the owner explicitly deletes/replaces them. Preflight alone SHALL NOT permit a racing write to truncate a file. B SHALL disclose its recommended creation gate when an old reserved autosave requires owner action; no automatic deletion or alternative-slot fallback is permitted implicitly.
+
+#### Scenario: Old reserved autosave blocks implicit overwrite (B01)
+- **WHEN** a new B career would write over an incompatible reserved autosave
+- **THEN** creation/checkpointing SHALL explain the conflict and preserve its bytes until explicit owner action
+- **AND** cancellation SHALL not create a partially published career or alter the old file
+
+#### Scenario: Slot changes after inspection
+- **WHEN** another session changes the destination between inspection and write
+- **THEN** conditional replacement SHALL reject/reconcile the conflict without discarding the other session's progress or incompatible file
 

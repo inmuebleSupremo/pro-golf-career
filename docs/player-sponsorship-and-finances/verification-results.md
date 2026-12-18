@@ -1,5 +1,31 @@
 # Package B automated evidence — 17 December 2026
 
+## Documentation closeout disposition — 18 December 2026
+
+The owner authorises functional closeout using the retained evidence and explicitly deferred D/presentation scope. Final commercial UI/UX and visual presentation remain unaccepted. Warnings, Finance reconciliation, narrow rendering and keyboard access were not fully confirmed manually; no such pass is inferred. The prior review-pending text below is historical. See [archived acceptance](../../openspec/changes/archive/2026-12-18-player-sponsorship-and-finances/acceptance.md) and [deferred presentation/D evidence](../commercial-presentation-review.md).
+
+Closeout performs active-change/archived-change and canonical strict OpenSpec validation, task/reference/inventory checks, `git diff --check` and before/after hashes of the nine existing modified/new frontend files. No application tests, builds, asset processing, simulations or browser operations are rerun. The historical 130/131 targeted backend result, two separately characterised A failures, additional included provenance failure, incomplete long equipment simulation with bounded alternatives and 50/50 refinement frontend result retain their exact recorded meaning. No full-backend-green or final visual acceptance is claimed.
+
+Closeout result: standard archive `2026-12-18-player-sponsorship-and-finances` completed, synchronising ten capabilities (+18 added / 10 modified requirements, none removed). Active change and archived change strict validation passed; **87/87 canonical specifications** passed strict validation. The archive's suggestion to split more than ten deltas is non-blocking and the approved coherent package is retained. All 29 tasks are checked at the documented limited scope. All nine frontend files are byte-identical to their closeout-start versions. Final branch/HEAD remain `feature/player-sponsorship-and-finances` / `751aebe68ffba17b0786ab8958826c0261797fe5`; no staged files. All original refinement edits are retained; removed active-change paths are the normal archive move. See archived acceptance for the final inventory and operational confirmation.
+
+## Functional usability refinement — 18 December 2026
+
+Fresh baseline: clean `feature/player-sponsorship-and-finances`, HEAD `751aebe68ffba17b0786ab8958826c0261797fe5`; `develop` `8ea85a3fe44c74b95fc26a28927e3909a159f3ed`. The implementation and evidence below are retained historical B results, not simulations rerun for this frontend-only follow-up. See [refinement scope and acceptance disposition](usability-refinement.md).
+
+From `frontend`, final focused command:
+
+```text
+pnpm exec vitest run src/components/career/views/sponsorships-view.test.tsx src/components/career/views/commercial-surfaces.test.tsx src/components/career/golfer-profile.test.tsx src/components/app/brand-logo.test.tsx src/components/command/hub-dashboard.test.tsx src/components/command/sidebar.test.tsx --maxWorkers=2
+```
+
+**50/50 tests passed across six files**, final run 5.90 seconds. Repeated runs are not additional distinct checks. Coverage includes essentials outside collapsed details, final revised/late acceptance dates, exact stable IDs/revisions/actions, future-income exclusion, objective targets/progress, persisted recovery wording after acknowledgement, relationship anchors without duplicate IDs, received-versus-contracted finance/cents, equipment sponsor/profile separation and original gear command, save-pending gating/retry and decorative logo naming. Narrow-width evidence is semantic/local wrapping markup, not a rendered viewport measurement. Owner keyboard/visual confirmation is pending.
+
+`pnpm typecheck` (including GraphQL codegen), `pnpm lint`, `pnpm build`, and root `openspec validate player-sponsorship-and-finances --strict --no-interactive` passed. Production build retains the existing routes, including `/career/[id]/sponsorships`. No dependencies, schema or generated source files are added to version control. The scoped formatter's first sandboxed write attempt was denied with EPERM; the authorised run outside that filesystem boundary succeeded. Unrelated equipment formatting was subsequently retained as at baseline to keep the diff focused.
+
+No backend source/API/state changes justify a fresh backend test run, and no simulations or full frontend suite are rerun. The **130/131 targeted backend** result below remains historical: its one failure is the independently reproduced pre-existing pending-save message assertion; the two other accepted A failures were reproduced separately, not counted as current-tree successes. The full backend suite is not established green. The original long equipment simulation remains incomplete with its accepted bounded alternative. Earlier 54/54 focused frontend and 92/92 serial renderer results are historical, not this refinement's fresh count.
+
+Initial evidence does not establish natural-career commercial-to-sporting income, natural termination/recovery distributions, matched standard-population incremental full-season processing cost or long-term save growth. Named D deferrals are recommended for explicit owner approval, not claimed approved or verified. Task 6.2 remains open; broad satisfactory interim browser feedback does not complete 6.4 or final acceptance/6.5. Comprehensive commercial visual refinement follows C and D. No archive or C start.
+
 This is a focused verification ledger, not a full-suite-green or owner-browser-acceptance claim. Latest results per distinct targeted test are counted; repeated runs are not counted again. Commands ran on Windows with Java 21.0.12.1, the repository Maven/frontend toolchain and OpenSpec CLI 1.5.0. Production/owner save directories were not used.
 
 ## Backend command ledger

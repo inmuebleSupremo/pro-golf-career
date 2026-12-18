@@ -4,18 +4,19 @@
 TBD - created by archiving change add-economy. Update Purpose after archive.
 ## Requirements
 ### Requirement: Meaningful Financial Decisions
+Professional Golfers SHALL make meaningful financial decisions involving trade-offs rather than signing every available offer. Personal sponsorship choices SHALL use sector/interval compatibility, availability and contract risk/value, not the former arbitrary general cap. Simulation-controlled golfers SHALL use simple deterministic policies under the same applicable general rules. Ignoring player opportunities SHALL NOT block ordinary golf; existing expenses/debt may still affect financial stability.
 
-Professional Golfers SHALL make meaningful financial decisions throughout their Careers (for example accepting sponsorship offers and managing expenses), involving strategic trade-offs rather than automatic optimisation. Simulation-controlled golfers SHALL make these decisions through a deterministic policy, by the same rules used for any golfer.
-
-#### Scenario: Decisions involve trade-offs, not auto-optimisation
-
-- **WHEN** a golfer is presented with more offers than they may hold
-- **THEN** the decision SHALL select among them under a defined limit and trade-off rather than accepting every available offer
+#### Scenario: Sector choices replace global limits
+- **WHEN** several offers compete for one sector or more than three different sectors are available
+- **THEN** choices SHALL reflect compatible disclosed terms rather than an arbitrary three-agreement limit
 
 #### Scenario: AI decides deterministically
+- **WHEN** a simulated golfer faces the same offers/account/intervals/context
+- **THEN** the policy SHALL make the same compatible decisions without negotiating
 
-- **WHEN** a simulation-controlled golfer faces the same offers, account, and agreements
-- **THEN** a deterministic policy SHALL always make the same decision
+#### Scenario: Passive management remains playable (B15)
+- **WHEN** a human leaves offers unanswered
+- **THEN** play/save/advancement SHALL remain available under existing rules without manufactured affordability restrictions
 
 ### Requirement: Financial Progression Reflects Success
 

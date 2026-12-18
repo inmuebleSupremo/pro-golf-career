@@ -15,3 +15,11 @@ Commercial processing/season time, allocation and save-size implications SHALL b
 - **WHEN** B verification is handed over
 - **THEN** actual commands/environments/results, overhead measurements, baseline failures and limits SHALL be recorded
 - **AND** incomplete long runs SHALL not be claimed passed or used to require extensive owner-played seasons
+
+### Requirement: Initial functional closeout and integrated evidence boundary
+Initial Package B functional closeout MAY rely on its controlled-profile, compact World and commercial-only population measurements when the owner explicitly accepts their named limits. Naturally evolved commercial-to-sporting income, actual satisfaction/termination/loss/recovery patterns, matched standard-population incremental full-season processing cost, long-term save growth and consequential AI financial/sporting effects SHALL remain integrated Package D assessment obligations. This scope disposition SHALL NOT represent those measurements as completed, treat lower unmatched timings as speedup, create arbitrary budgets, or waive financial/persistence correctness and sporting/equipment safeguards.
+
+#### Scenario: B closes without claiming D certification
+- **WHEN** the owner authorises functional closeout with the named integrated-evidence deferrals
+- **THEN** the acceptance record SHALL distinguish initial measured diagnostics from outstanding D measurements and retain their seeds/configurations/method limitations
+- **AND** the 130/131 targeted backend result, separately characterised baseline failures and incomplete long equipment simulation SHALL remain distinct without claiming the full backend suite is green

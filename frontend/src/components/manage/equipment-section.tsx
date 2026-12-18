@@ -14,6 +14,7 @@ import {
 } from "@/lib/api/manage";
 import { usePlayerProfile } from "@/lib/api/queries";
 import { formatMoney } from "@/lib/career/labels";
+import { formatCommercialMoney } from "@/lib/commercial/money";
 import { humanize } from "@/lib/play/options";
 
 type Item = {
@@ -237,7 +238,10 @@ function DealsSection({
   if (activeDeal) {
     return (
       <section className="flex flex-col gap-4">
-        <SectionHeading title="Brand deal" hint="Your commercial sponsor funds this equipment profile. Inventory retains its own manufacturer identity." />
+        <SectionHeading
+          title="Equipment sponsorship"
+          hint="The commercial sponsor and mechanical equipment profile are separate identities. Owned items retain their actual manufacturer names."
+        />
         <ActiveDealBanner deal={activeDeal} />
       </section>
     );
@@ -247,7 +251,7 @@ function DealsSection({
   return (
     <section className="flex flex-col gap-4">
       <SectionHeading
-        title="Brand deals"
+        title="Equipment sponsorship offers"
         hint="Choose an endorsement and its equipment profile. Signing provides the bag immediately; retainers keep the existing seasonal schedule. Gear manufacturer identities remain unchanged."
       />
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
@@ -274,7 +278,11 @@ function ActiveDealBanner({ deal }: { deal: Deal }) {
             <Handshake className="size-5" aria-hidden="true" />
           </span>
           <div>
-            <BrandLogo brandId={deal.sponsorId} format="horizontal" className="max-w-48 rounded-lg bg-foreground p-2 text-background" />
+            <BrandLogo
+              brandId={deal.sponsorId}
+              format="horizontal"
+              className="bg-foreground text-background max-w-48 rounded-lg p-2"
+            />
             <p className="font-semibold tracking-[-0.01em]">Equipment profile: {deal.brand}</p>
             <p className="text-muted-foreground text-sm">
               {deal.seasonsRemaining} {deal.seasonsRemaining === 1 ? "season" : "seasons"} remaining
@@ -282,7 +290,7 @@ function ActiveDealBanner({ deal }: { deal: Deal }) {
           </div>
         </div>
         <span className="text-success font-mono text-sm font-semibold tabular-nums">
-          {formatMoney(deal.perSeasonRetainer)}/yr
+          {formatCommercialMoney(deal.perSeasonRetainer)}/year contracted
         </span>
       </div>
       <FitBar fit={deal.gearFit} />
@@ -308,10 +316,15 @@ function DealCard({
     <div className="border-border bg-surface flex flex-col gap-3.5 rounded-xl border px-4 py-3.5">
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-0.5">
-          <BrandLogo brandId={deal.sponsorId} format="horizontal" className="max-w-48 rounded-lg bg-foreground p-2 text-background" />
+          <BrandLogo
+            brandId={deal.sponsorId}
+            format="horizontal"
+            className="bg-foreground text-background max-w-48 rounded-lg p-2"
+          />
           <span className="font-semibold">Equipment profile: {deal.brand}</span>
           <span className="text-subtle-foreground text-xs">
-            Gear tier <span className="text-foreground font-mono tabular-nums">{pct(deal.gearTier)}</span> ·{" "}
+            Gear tier{" "}
+            <span className="text-foreground font-mono tabular-nums">{pct(deal.gearTier)}</span> ·{" "}
             {deal.durationSeasons} {deal.durationSeasons === 1 ? "season" : "seasons"}
           </span>
         </div>
@@ -324,11 +337,12 @@ function DealCard({
 
       <dl className="grid grid-cols-2 gap-x-4 gap-y-1">
         <Money label="Retainer / yr" value={deal.perSeasonRetainer} accent />
-        <Money label="Signing bonus" value={deal.signingBonus} />
+        <Money label="Signing payment" value={deal.signingBonus} />
       </dl>
       {funds != null ? (
         <p className="text-subtle-foreground inline-flex items-center gap-1 text-[0.7rem]">
-          <Lock className="size-3" aria-hidden="true" /> Locks you into {deal.brand}&apos;s gear for the term.
+          <Lock className="size-3" aria-hidden="true" /> Locks you into {deal.brand}&apos;s gear for
+          the term.
         </p>
       ) : null}
     </div>
@@ -339,8 +353,10 @@ function Money({ label, value, accent }: { label: string; value: number; accent?
   return (
     <div className="flex flex-col gap-0.5">
       <dt className="text-subtle-foreground text-[0.7rem] tracking-[0.04em] uppercase">{label}</dt>
-      <dd className={`font-mono text-sm tabular-nums ${accent ? "text-success" : "text-foreground"}`}>
-        {formatMoney(value)}
+      <dd
+        className={`font-mono text-sm tabular-nums ${accent ? "text-success" : "text-foreground"}`}
+      >
+        {formatCommercialMoney(value)}
       </dd>
     </div>
   );

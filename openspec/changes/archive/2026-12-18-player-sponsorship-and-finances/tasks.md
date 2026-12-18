@@ -1,6 +1,6 @@
-# Implementation tasks — authorised implementation, owner review pending
+# Implementation tasks — functional closeout; final presentation deferred
 
-Implementation was explicitly authorised by the owner. Checked tasks record completed implementation/automated evidence; 6.2, 6.4 and 6.5 retain owner review/acceptance obligations. One Package B delivery with internal checkpoints, not separate branches
+Implementation and this limited functional closeout were explicitly authorised by the owner. All 29 tasks close using the retained evidence and the explicit scope/deferrals in acceptance.md. Checked tasks do not mean individual manual scenarios or final visual acceptance. One Package B delivery with internal checkpoints, not separate branches
 or repeated owner acceptance programmes. Financial correctness accompanies every lifecycle stage.
 
 ## 1. Review, domain and admission
@@ -26,22 +26,24 @@ or repeated owner acceptance programmes. Financial correctness accompanies every
 
 ## 4. AI and initial economics
 - [x] 4.1 Extend deterministic AI general/apparel acceptance and shared objective/settlement/renewal rules at bounded lifecycle boundaries; preserve existing AI equipment/staff algorithms and omit negotiation/brand budgets.
-- [x] 4.2 Begin published-seed multi-season cohorts and commercial-only replay measurements; record income/funds/debt/portfolios/tiers/offers/turnover/recovery/expenditure/overhead/save size, including passive humans and combined equipment income.
+- [x] 4.2 Begin published-seed multi-season cohorts and commercial-only replay measurements; record available income/funds/debt/portfolios/tiers/offers/turnover/recovery/expenditure/overhead/save-size evidence, including passive humans and combined equipment income; explicitly retain unmeasured actual-career and matched-cost items for D under acceptance.md.
 - [x] 4.3 Calibrate shared commercial availability/value parameters from evidence; preserve sporting prizes/costs and expose unsuccessful hypotheses instead of hardcoding illustrative income ranges.
 
 ## 5. API and player experience
 - [x] 5.1 Add schema-first ownership-scoped read/detail/history/finance DTOs and stable-ID commands/status, removing old index/cap assumptions; run codegen and update cache invalidation.
 - [x] 5.2 Implement Manage/Sponsorships overview, active, opportunities/renewals and history with progressive disclosures and A BrandLogo; no new framework or separate screen per mechanic.
 - [x] 5.3 Move general decisions out of Finance, retain Equipment gear responsibility, integrate concise Hub/Inbox/player-AI profiles/selective news and explicit sporting/commercial/expense/funds reporting.
-- [x] 5.4 Verify desktop/mobile/keyboard/text states, stale/retry/error/fallback paths, nonblocking passive play and material-only deduplicated attention; no sponsored tournament/Calendar activation.
+- [x] 5.4 Retain automated desktop/mobile markup, accessible control/text-state, stale/retry/error/fallback, passive-play and deduplicated attention evidence; no C activation. Actual narrow rendering and keyboard access are manually unconfirmed and final presentation is deferred under acceptance.md.
+- [x] 5.5 Apply the 18 December owner-authorised functional clarity refinement: visible offer/final terms, active/future labels, existing objective progress/warnings, receipt-versus-rate financial precision and concise related-surface language, without backend/save/mechanics changes or comprehensive visual redesign.
+- [x] 5.6 Verify the refinement with focused frontend interaction/presentation tests, type checking, lint/build and strict OpenSpec validation; document DOM-only responsive limits and prepare a short owner follow-up using existing QA careers.
 
 ## 6. Integrated verification and owner acceptance
 - [x] 6.1 Execute targeted pure/lifecycle/store/concurrency/retirement/financial/equipment/sporting regression tests and ArchitecturePurityTest with temporary storage; classify/reproduce baseline failures and document legitimate changed commercial assertions transparently.
-- [ ] 6.2 Complete initial economic/performance evidence and agree measured acceptance limits, identifying causal expenditure changes and deferred D consolidation; no extensive owner-played seasons.
+- [x] 6.2 Close initial economic/performance review using the owner's explicit limited-scope disposition: existing diagnostics retained; natural income/satisfaction/termination/loss/recovery, matched standard-population season overhead, long-term save growth and consequential AI effects carried to D without claiming those measurements passed.
 - [x] 6.3 Run focused frontend tests, codegen/typecheck/lint/production build and strict OpenSpec/diff/inventory validation; record exact commands/results/limitations.
-- [ ] 6.4 Prepare the single focused owner browser exercise from verification.md and record actual owner acceptance or explicit automated alternatives; do not self-certify or archive early.
-- [ ] 6.5 Complete B handover/status/traceability and owner-approved closeout, preserving C-only assignments and all operational boundaries. Owner controls Docker, saved-career deletion and Git operations.
+- [x] 6.4 Record the owner's report that B works well enough to proceed, relying on retained automated evidence for limited functional closure. Warnings/Finance reconciliation and narrow/keyboard cases are not manually passed; final UI/UX/visual presentation is expressly deferred, as detailed in acceptance.md.
+- [x] 6.5 Complete owner-authorised functional closeout, handover/status/traceability and normal validated archive with D/presentation qualifications; preserve C-only assignments and operational boundaries. Owner controls Docker, saves and Git operations.
 
 ## Handover disposition
 
-Implementation and focused automated verification are complete at the recorded scope. 6.2 has completed initial economic/performance evidence but awaits owner review of calibration/acceptance limits; 6.4 has the prepared single browser exercise and QA saves but no owner confirmation; 6.5 has handover/status/traceability prepared but owner-approved closeout remains pending. No archive or Package C start. See `docs/player-sponsorship-and-finances/` for exact evidence and limitations.
+Functional implementation and refinement on top of `751aebe` are closed at the owner's explicitly limited scope. All 29 tasks are complete on retained evidence, not fresh application checks or final visual acceptance. Unknown incremental season cost and other named D evidence remain unverified. Dense terms, warning/Finance clarity, Hub placement, equipment names, logo backing, profiles and responsive presentation pass to the later screenshot-led review after C/D. Normal archive does not imply owner commit/merge, deployment, final presentation approval or C authorisation. See acceptance.md and `docs/commercial-presentation-review.md`.

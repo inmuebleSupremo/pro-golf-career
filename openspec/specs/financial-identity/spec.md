@@ -4,13 +4,12 @@
 TBD - created by archiving change add-economy. Update Purpose after archive.
 ## Requirements
 ### Requirement: Financial Identity
+Every Professional Golfer SHALL retain a persistent financial identity. Reporting SHALL distinguish sporting receipts, gross commercial receipts including equipment, combined gross income, recovery/other expenditure, net commercial cash and available funds. Opening funds SHALL NOT count as income. Sporting statistics/prize records/earnings leaderboards SHALL remain sporting-only. Existing ambiguous player-profile sporting earnings SHALL NOT silently become total commercial income.
 
-Every Professional Golfer SHALL possess a financial identity that persists throughout the Career, exposing available funds, career earnings, sponsorship income, tournament earnings, and career expenses.
-
-#### Scenario: A golfer has a persistent financial identity
-
-- **WHEN** a Professional Golfer exists in the world
-- **THEN** they SHALL have a financial identity exposing available funds, career earnings, sponsorship income, tournament earnings, and career expenses that persists for the life of the Career
+#### Scenario: Categories reconcile (B08, B11)
+- **WHEN** prizes, signing/retainer/bonus income and a disclosed recovery are posted
+- **THEN** funds SHALL equal opening plus receipts minus expenditure and each reporting total SHALL use its correct category
+- **AND** sporting earnings/leaderboards SHALL exclude commercial income/recovery
 
 ### Requirement: Tournament Earnings
 
@@ -36,23 +35,16 @@ Professional Golfers SHALL incur Career-related expenses (for example tournament
 - **THEN** the associated career expenses SHALL be debited from available funds and added to career expenses
 
 ### Requirement: Economic Integrity
+Every credit/debit SHALL retain an auditable immutable ledger record. Discretionary expenditure SHALL require available funds; mandatory obligations MAY create debt under existing rules. Commercial obligations SHALL use stable persisted settlement keys with amount/category and ledger references. Reprocessing SHALL NOT pay/charge twice; inconsistent key reuse SHALL fail. Existing tournament amounts and equipment benefit values SHALL remain unchanged.
 
-The Economy SHALL remain internally consistent: every financial transaction SHALL produce an auditable record; a discretionary spend SHALL be declined unless sufficient funds are available; and negative balances arising from mandatory obligations SHALL be handled by a defined rule rather than being silently discarded.
+#### Scenario: Commercial replay is deduplicated
+- **WHEN** activation, retainer, bonus or closure is retried after save/reload
+- **THEN** its receipt SHALL prevent duplicate posting, including a settled-zero obligation
+- **AND** conflicting amount/category for the same key SHALL be rejected
 
-#### Scenario: Every transaction is recorded
-
-- **WHEN** any credit or debit is applied to an account
-- **THEN** it SHALL append an auditable transaction record (type, amount, date, resulting balance)
-
-#### Scenario: Discretionary spending requires available funds
-
-- **WHEN** a discretionary spend exceeds available funds
-- **THEN** it SHALL be declined and the balance SHALL be unchanged
-
-#### Scenario: Mandatory obligations follow the negative-balance rule
-
-- **WHEN** a mandatory expense exceeds available funds
-- **THEN** the expense SHALL still be recorded and the balance SHALL follow the defined negative-balance rule
+#### Scenario: Negative-balance rules remain
+- **WHEN** a mandatory recovery exceeds funds or a discretionary purchase is unaffordable
+- **THEN** the charge SHALL be recorded as debt and the purchase SHALL be declined without inventing entry restrictions
 
 ### Requirement: Financial History
 
@@ -62,4 +54,22 @@ The simulation SHALL permanently preserve financial history — including career
 
 - **WHEN** financial activity occurs over a Career
 - **THEN** the account SHALL preserve the transaction history and major financial milestones for the life of the Career
+
+### Requirement: Disclosed activation accrual and closure settlement
+Signing rewards SHALL be paid once at activation, not future acceptance. General retainers SHALL settle seasonally using disclosed proportional partial-period rules. Earned closure/retirement amounts SHALL settle once accounting for already-paid amounts. Limited unearned signing recovery SHALL apply only under disclosed reviewed conditions; ordinary non-renewal/expiry/retirement SHALL NOT invent penalties. Equipment's original package/cadence SHALL be preserved and disclosed distinctly. Proposed exact general arithmetic P02/P03 and equipment exception P05 SHALL be reviewed before implementation.
+
+#### Scenario: Partial season and closing accrual (B08)
+- **WHEN** a general agreement activates/closes within a season
+- **THEN** credited retainer SHALL reflect the disclosed active completed-turn fraction rounded once, without duplicate season/closure reward
+- **AND** renewal SHALL NOT repeat signing money unless the new linked term explicitly includes it
+
+#### Scenario: Immediate release cannot create signing gain
+- **WHEN** a golfer activates and immediately voluntarily releases a recoverable-signing agreement before serving a turn
+- **THEN** disclosed unearned signing recovery SHALL eliminate that gain without extra invented penalties
+- **AND** replay SHALL NOT create another payment/charge
+
+#### Scenario: Retirement has a complete financial boundary
+- **WHEN** a golfer retires at the existing boundary
+- **THEN** earned applicable amounts and already-due equipment benefits SHALL settle once before exclusion from finance
+- **AND** future inactive commitments SHALL close without signing rewards or retrospective penalties
 

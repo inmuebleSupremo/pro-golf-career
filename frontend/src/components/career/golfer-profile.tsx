@@ -132,7 +132,24 @@ export function GolferProfileProvider({ id, children }: { id: string; children: 
               <Fact label="Career victories" value={String(profile.wins)} />
               <Fact label="Major victories" value={String(profile.majors)} />
               <Fact label="Tournament earnings" value={formatMoney(profile.careerEarnings)} />
-              {profile.partners?.length ? <div className="col-span-full"><p className="text-muted-foreground text-xs">Commercial partners</p><ul className="flex flex-wrap gap-3">{profile.partners.map(p=><li key={p.brandId}><BrandLogo brandId={p.brandId} format="symbol" className="max-w-10 rounded-lg bg-foreground p-1 text-background" />{p.name}</li>)}</ul></div>:null}
+              {profile.partners?.length ? (
+                <div className="col-span-full">
+                  <p className="text-muted-foreground text-xs">General commercial partners</p>
+                  <ul className="flex flex-wrap gap-3">
+                    {profile.partners.map((p) => (
+                      <li className="min-w-0 break-words" key={p.brandId}>
+                        <BrandLogo
+                          decorative
+                          brandId={p.brandId}
+                          format="symbol"
+                          className="bg-foreground text-background max-w-10 rounded-lg p-1"
+                        />
+                        {p.name}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
             </dl>
             <h3 className="mt-5 text-sm font-semibold">Playing characteristics</h3>
             <p className="text-muted-foreground mt-2 text-sm">

@@ -1,5 +1,15 @@
 # Package B implementation handover — 17 December 2026
 
+## Functional closeout — 18 December 2026
+
+Package B is closed at its implemented functional scope following the owner's report that it works well enough to proceed. **The current commercial UI/UX and visual presentation are not accepted as the intended final experience.** The owner finds necessary offer/agreement information dense, small and legalistic; warning behaviour and Finance reconciliation were not fully confirmed manually. Narrow-screen rendering and keyboard access are also not manually confirmed. Retained automated evidence supports functional closure without converting those gaps into browser passes. The [deferred screenshot-led presentation handover](../commercial-presentation-review.md) records the Hub, equipment naming, logo-backing, profile and responsive concerns in full.
+
+The owner authorises the named D deferrals: actual-career income/satisfaction/termination/loss/recovery patterns, matched standard-population incremental season cost, long-term save growth and consequential AI effects. Tasks 6.2/6.4/6.5 close on that limited disposition and existing automated evidence; all 29 tasks are complete at this scope. The standard B archive is `2026-12-18-player-sponsorship-and-finances`, including [criterion-by-criterion acceptance](../../openspec/changes/archive/2026-12-18-player-sponsorship-and-finances/acceptance.md). No material functional blocker is established; financial/persistence correctness is not waived. C is next but requires separate assessment and authorisation; comprehensive presentation refinement follows C and D.
+
+Branch/HEAD remain `feature/player-sponsorship-and-finances` / `751aebe68ffba17b0786ab8958826c0261797fe5`; `develop` is `8ea85a3`. The 18 starting refinement changes are retained. The refinement and documentation/archive outputs remain uncommitted pending owner Git review/commit/merge. V9 careers, application code, assets and saves are unchanged by this documentation closeout. Subsequent implementation-era statements and the evidence table below are historical except where explicitly updated by this disposition.
+
+## Historical implementation handover
+
 Package B is implemented for review. Owner browser acceptance, review of the initial balance/performance evidence, OpenSpec closeout and owner Git operations remain outstanding. This is not an owner-acceptance or full-backend-green declaration. Package C has not begun.
 
 ## Authority and repository
@@ -64,7 +74,7 @@ These are diagnostics, not promised income bands or final production thresholds.
 
 Three paired real World runs (1201–1203, 16 AI, 3 playable weeks/season, 3 seasons) compare the same current implementation with/without general commercial activation. Passive human commercial income is zero in all three; prize income is 208,802.88 / 391,600.00 / 104,401.44; expenses are 60,000 each; ending funds are 198,802.88 / 381,600 / 94,401.44. These samples have no passive-player debt. A separate controlled negative-balance fixture (1210) establishes actual mechanics: a player starting at −100,000 still enters an event, earns zero prize and ends at −120,000. It does not claim that normal sponsorship loss necessarily causes debt or prevents staff retention.
 
-Income changes affect AI spending: the paired samples show more equipment purchases and higher expenditure. Two samples retain identical mean AI prize outcomes; one changes from 271,571.68 to 269,731.27. This is an observed indirect expenditure/progression effect, not a change to scoring code or a promise of identical long-term outcomes.
+Income changes affect AI spending: the paired samples show higher expenditure and different final selected bags. The changed-bag counts are not equipment purchase counts; purchase frequency and category-specific expenditure were not separately recorded. Two samples retain identical mean AI prize outcomes; one changes from 271,571.68 to 269,731.27. This is an observed indirect financial effect, not a change to scoring code or a promise of identical long-term progression.
 
 Seed 1204 measures default 480-account commercial processing over five seasonal equivalents/72,000 account-turns, allocation and empty-versus-activated V9 save size. Representative full-world pair times and save-size changes are recorded with their limitations. Compact 3-week worlds are not a full standard-calendar performance guarantee; broader integrated C/D consolidation remains deferred. No arbitrary performance budget is asserted as owner-approved.
 
@@ -74,20 +84,20 @@ See `verification-results.md` for exact command families, counts, known baseline
 
 | Criteria | Implemented and automated evidence | Acceptance |
 |---|---|---|
-| B01 | V9 admission/round-trip, protected old files, actionable errors, 480 AI/102-card policy | Owner pending |
-| B02 | Sector intervals, >3 general partners, future reservations, human equipment boundary | Owner pending |
-| B03 | Stable offers, accept/decline, deadline, one final counter, persisted outcomes | Owner pending |
-| B04 | Pending/active/closed lifecycle, expiry/renewal/transition, durable receipts | Owner pending |
-| B05 | Absolute-rank/form/tour/achievement/reliability standing; isolated equipment valuation | Owner pending; neutral-input effect approved |
-| B06–B07 | Automatic objective progress, opportunity-aware reviews, warning/recovery/consequences | Owner pending |
-| B08 | Proration, signing/bonus/closure/retirement, replay/CAS/fault/retry protections | Owner pending |
-| B09 | Five GE identities, unchanged original gear/payment path and bounded differential evidence | Owner pending; measured input effect approved |
-| B10 | Shared automated AI rules, selective profiles/news, measured processing | Owner pending |
-| B11 | Sponsorships/Finance/Inbox/Hub/Equipment/profiles, responsive markup and UI tests | Browser pending |
-| B12 | Initial seeded cohorts, failed-hypothesis correction, economics/allocation/save-size diagnostics | Initial calibration/performance review pending |
-| B13 | Focused sporting/financial/equipment/persistence preservation, classified baseline exceptions | Owner pending |
-| B14 | No assignment loading, sponsored event presentation, attendance goals or Calendar obligations | Owner pending |
-| B15 | Ignored/declined offers expire without forced screens; actual passive career continuation | Owner pending |
+| B01 | V9 admission/round-trip, protected old files, actionable errors, 480 AI/102-card policy | Functionally closed on retained evidence |
+| B02 | Sector intervals, >3 general partners, future reservations, human equipment boundary | Functionally closed on retained evidence |
+| B03 | Stable offers, accept/decline, deadline, one final counter, persisted outcomes | Functionally closed; dense presentation deferred |
+| B04 | Pending/active/closed lifecycle, expiry/renewal/transition, durable receipts | Functionally closed on retained evidence |
+| B05 | Absolute-rank/form/tour/achievement/reliability standing; isolated equipment valuation | Functionally closed; neutral-input effect approved |
+| B06–B07 | Automatic objective progress, opportunity-aware reviews, warning/recovery/consequences | Automated basis retained; warnings not manually confirmed; presentation and actual-career patterns deferred |
+| B08 | Proration, signing/bonus/closure/retirement, replay/CAS/fault/retry protections | Automated basis retained; manual Finance reconciliation unconfirmed; clarity deferred |
+| B09 | Five GE identities, unchanged original gear/payment path and bounded differential evidence | Functionally closed; equipment naming presentation deferred |
+| B10 | Shared automated AI rules, selective profiles/news, measured processing | Initial bounded evidence accepted; matched season cost/AI effects carried to D |
+| B11 | Sponsorships/Finance/Inbox/Hub/Equipment/profiles, responsive markup and UI tests | Functional scope closed; final UI/UX expressly unaccepted; no manual narrow/keyboard pass |
+| B12 | Initial seeded cohorts, failed-hypothesis correction, economics/allocation/save-size diagnostics | Initial diagnostics accepted with named D deferrals, not integrated certification |
+| B13 | Focused sporting/financial/equipment/persistence preservation, classified baseline exceptions | Functionally closed; full backend suite not established green |
+| B14 | No assignment loading, sponsored event presentation, attendance goals or Calendar obligations | Closed; C requires separate direction |
+| B15 | Ignored/declined offers expire without forced screens; actual passive career continuation | Functionally closed; no guaranteed financial comfort claimed |
 
 D01 uses A identities with B's V9/GE activation; D02 relationships, D03 simplified contracts, D04 standing, D05 objectives/satisfaction and D06 commercial money are covered here. D08 renewals/loyalty/AI and D09 personal commercial interfaces are covered. D07 tournament sponsorship, D05 attendance-linked objectives and D09 tournament/Calendar/event commercial surfaces remain explicitly C-only. D consolidates integrated evidence after C. No approved B requirement is intentionally displaced into a new equipment, gameplay or management package.
 

@@ -1,5 +1,12 @@
 # Design — Package B
 
+## Functional closeout — 18 December 2026
+The owner authorises closure on retained evidence with the explicit limited scope in acceptance.md. Current commercial presentation is not the final accepted experience; warning/Finance reconciliation and narrow/keyboard manual gaps remain accurately recorded. Actual-career economics, matched standard-population incremental season cost, long-term save growth and consequential AI effects carry into D; screenshot-led presentation refinement follows C/D. All 29 tasks close at that scope and normal archive is authorised. API wording is aligned to the implemented career history/latest-100 ledger delivery; earlier proposed pagination is not claimed implemented and belongs to later history/volume review. No application/schema/asset/save change occurs in closeout. Subsequent implementation/review-pending wording is historical; C remains separately authorised work.
+
+## Functional refinement update — 18 December 2026
+
+The owner authorised a narrow usability follow-up to committed implementation `751aebe`. Existing typed frontend data/components suffice for essential offer summaries, active/future distinctions, current objective progress, persisted concern/warning association, receipt-versus-contract labels and displayed cents. No backend/schema/save/command/calculation change is introduced. Exact next-review dates and review explanations are shown only where supplied by persisted messages; no client recreation of satisfaction rules is added. See `docs/player-sponsorship-and-finances/usability-refinement.md` for current scope, verification, limitations and owner acceptance obligations. Comprehensive commercial UI/UX/visual refinement follows C and D; this supersedes earlier sequencing assumptions, not approved mechanics. Tasks 6.2/6.4/6.5 remain open; no archive or C start.
+
 **Current disposition:** owner-authorised implementation prepared for review on 17 December 2026; the preparation-era statements below are historical. See the final implementation disposition and linked handover.
 
 

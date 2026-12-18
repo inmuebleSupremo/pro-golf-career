@@ -1,5 +1,12 @@
 # Verification, traceability and acceptance
 
+## Functional closeout — 18 December 2026
+Acceptance.md records the owner's authority to close implemented functional B scope using existing automated evidence and explicit D/presentation deferrals. The system works well enough to proceed, but final commercial UI/UX/visual presentation is unaccepted. Warnings, Finance reconciliation, narrow rendering and keyboard access are not individually manually confirmed. Existing evidence is retained with exact count/method limitations; no application tests/builds/simulations/browser checks are rerun. Tasks 6.2/6.4/6.5 close on this expressly limited disposition, not invented passes. Normal archive synchronises the qualified canonical specifications; strict validation and documentation/repository integrity are the closeout checks. The review-pending statements below are historical. See `docs/commercial-presentation-review.md` for the owner-specific future work and D evidence.
+
+## Functional refinement update — 18 December 2026
+
+The scoped frontend follow-up verifies terms visible outside collapsed disclosures, final dated negotiation terms, future-income exclusion, target/progress/satisfaction text, authoritative warning windows after acknowledgement, relationship anchors, displayed cents, readable labels and unchanged action payloads/checkpoint gating. Fresh commands/results and DOM-only responsive limits are recorded in `docs/player-sponsorship-and-finances/verification-results.md`. No backend or expensive economic/performance tests are rerun because backend/API/state behaviour is unchanged. The owner has reported broad satisfactory functional testing, but the short refinement exercise and final B acceptance remain pending. Initial diagnostics do not establish standard-population incremental full-season cost, long-term save growth or natural career income/termination/recovery distributions. Task 6.2 requires explicit owner disposition of these named D deferrals; task 6.4 requires acceptance/explicit alternatives and 6.5 owner-approved closeout. No unmeasured behaviour is called verified.
+
 **Implementation update, 17 December 2026:** focused automated verification has now been executed under explicit owner authorisation. The proposed/preparation text below is retained as history; final commands, results, limitations and the prepared owner exercise are in `../../../docs/player-sponsorship-and-finances/verification-results.md` and `browser-acceptance.md`. Owner browser acceptance is pending.
 
 

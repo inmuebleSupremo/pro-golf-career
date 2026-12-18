@@ -34,9 +34,9 @@ const ITEM_DETAILS: Record<
     icon: Dumbbell,
   },
   SPONSORSHIP: {
-    title: "Commercial developments",
+    title: "Sponsorship updates",
     detail: (count) =>
-      `${count} consequential development${count === 1 ? "" : "s"} to review.`,
+      `${count} sponsorship update${count === 1 ? "" : "s"} to review. Check offers, deadlines and sponsor messages in Sponsorships.`,
     path: "/sponsorships",
     icon: Wallet,
   },

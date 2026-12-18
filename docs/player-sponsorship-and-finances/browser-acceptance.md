@@ -1,6 +1,20 @@
 # One owner browser exercise — Package B
 
-Status: prepared; **not owner-accepted**. The owner operates restart/Docker, any save deletion and fixture installation. No numerous manually played seasons are required.
+Status, 18 December 2026: **functional closeout authorised; final commercial UI/UX and visual presentation expressly unaccepted/deferred**. The owner says the system works well enough to proceed. Necessary information is present but dense, small and legalistic. Warning behaviour, Finance reconciliation, narrow rendering and keyboard access were not fully confirmed manually and are not recorded as passed. Existing automated evidence supports the limited functional disposition. See the [deferred presentation record](../commercial-presentation-review.md) and [archived acceptance](../../openspec/changes/archive/2026-12-18-player-sponsorship-and-finances/acceptance.md).
+
+The checklists and fixture/restart instructions below are historical/reference material, not proof of completed manual steps or a requirement to repeat testing during closeout. Their earlier pending-review wording is superseded by this limited disposition. The owner retains all restart/Docker, save and browser responsibilities. No further manual exercise is required by this documentation closeout; future screenshot-led presentation acceptance follows C and D.
+
+## Short functional-refinement follow-up
+
+Use the existing B career or the prepared `commercial-b-qa-review` and `commercial-b-qa-closure` careers described below. Both generated QA files remain available under `backend/target/commercial-acceptance/review/`. There is no new save format or requirement to start another career. If using Docker, the owner rebuilds/restarts with the command below, then reopens the career through My Careers to obtain a current session URL.
+
+1. **Visible decisions:** Manage → Sponsorships, or `/career/<live-session-id>/sponsorships`. Follow “View opportunities and renewals”. Before expanding details, check annual/signing payments, dates/duration, sector, expectations/optional bonuses, response deadline and recovery conditions. Inspect one final negotiated response if available; a withdrawal remains a valid outcome. No second counter should appear.
+2. **Relationships:** distinguish active from signed future agreements; the top annual rate excludes future/equipment/signing/bonus income. On the review QA career, compare progress with its target, satisfaction and the persisted sponsor concern/recovery message. Follow the relationship link from an unread update; acknowledging an update must not erase the relevant current concern from its agreement.
+3. **Financial reconciliation and continuation:** Finance shows career receipts, expenditure, recoveries and available funds to cents. Annual rates/future commitments stay in Sponsorships; gear terms stay in Equipment. Compare one existing recorded payment/closure with its contract, then save/reload normally and check continued B career use. Do not induce storage failures.
+4. **Related surfaces:** Equipment distinguishes the approved commercial sponsor from the actual mechanical profile and owned-item manufacturers. Hub/Inbox/profile wording identifies general partnerships or sponsorship updates accurately. One AI profile is sufficient; no new AI equipment endorsements are expected.
+5. **Basic access:** inspect one long brand name at desktop and approximately 320–390 px width. Tab to offer actions, disclosures and release confirmation; readable short button labels must retain brand-specific accessible names. Check that normal golf remains available while offers are ignored and Package C names/attendance/Calendar obligations remain absent.
+
+Record any unexercised item and any explicitly accepted automated alternative. The owner must separately accept or decline the named initial evidence limitations in [usability-refinement.md](usability-refinement.md) before task 6.2 can close. The original implementation exercise below remains available as reference, not a requirement to repeat already satisfactory testing.
 
 ## Restart and fresh career
 

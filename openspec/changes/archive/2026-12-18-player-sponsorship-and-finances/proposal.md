@@ -1,5 +1,8 @@
 # Package B — Player Sponsorship and Commercial Finances
 
+## Functional closeout — 18 December 2026
+The owner authorises closeout at the implemented functional scope: the system works well enough to proceed, while current commercial UI/UX/visual presentation is expressly unaccepted as the intended final experience. Retained automated evidence supports closure; warnings/Finance reconciliation, narrow rendering and keyboard access are not manually passed. Named integrated measurements carry into D and screenshot-led presentation review follows C/D. See acceptance.md for B01–B15 disposition and evidence limits. Standard archive is authorised at this scope; owner Git review/commit/merge remain pending. No C assessment/implementation is authorised here. Earlier authority and pending-review paragraphs below are historical.
+
 ## Why
 Package A is merged and supplies approved identities/assets but deliberately leaves the old sponsorship gameplay active. B makes commercial relationships meaningful and reliable in supported new careers. Sponsorship is a component of the golfing career, not a game within a game: decisions are optional, automated progress is quiet, and attention is reserved for consequential developments.
 
