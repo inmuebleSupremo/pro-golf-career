@@ -22,7 +22,7 @@ class PopulationPolicyPersistenceTest {
                 world.playerGolferId().orElse(null)), null, null);
     }
 
-    @Test void v8StandardPopulationIdentitiesAndPolicySurviveServiceReloadAndReview() throws Exception {
+    @Test void v9StandardPopulationIdentitiesAndPolicySurviveServiceReloadAndReview() throws Exception {
         var store = new FilesystemSaveGameStore(directory.toString());
         var world = World.create(42, WorldConfig.defaults(), 1, IdentityResources.bundled());
         world.createPlayer("Alex", "Example", Nationality.ENG, 19, Archetype.ALL_ROUNDER);
@@ -37,7 +37,7 @@ class PopulationPolicyPersistenceTest {
         }
         var mapper = FilesystemSaveGameStore.persistenceMapper();
         var envelope = mapper.readValue(Files.readString(directory.resolve("owner/new.json")), SaveEnvelope.class);
-        assertThat(envelope.formatVersion()).isEqualTo(8);
+        assertThat(envelope.formatVersion()).isEqualTo(9);
         assertThat(mapper.readTree(envelope.payload()).path("config").path("proCardTarget").asInt()).isEqualTo(102);
     }
 
@@ -54,7 +54,10 @@ class PopulationPolicyPersistenceTest {
         for (int version = 2; version <= 8; version++) {
             String slot = "legacy-" + version;
             Files.writeString(directory.resolve("owner/" + slot + ".json"), mapper.writeValueAsString(new SaveEnvelope(version, checksum, payload)));
-            var loaded = new WorldService(store).load("owner", slot).world();
+            assertThatThrownBy(()->new WorldService(store).load("owner",slot)).isInstanceOf(SaveVersionMismatchException.class);
+            // Retained unrelated decoder/default policy only; no old commercial career is admitted.
+            var decoded=mapper.readValue(payload,SaveGame.class);
+            var loaded=World.restore(decoded.seed(),decoded.config(),decoded.snapshot());
             assertThat(loaded.config().populationSize()).isEqualTo(640);
             assertThat(loaded.config().proCardTarget()).isNull();
             assertThat(loaded.snapshot()).isEqualTo(world.snapshot());

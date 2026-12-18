@@ -41,6 +41,7 @@ class WorldConcurrentEventCompletionTest {
         AtomicInteger earnings = new AtomicInteger();
         AtomicInteger standings = new AtomicInteger();
         World world = controlledWorld();
+        when(world.hasPendingPlayerEvent()).thenAnswer(ignored->pending.get());
         doAnswer(invocation -> {
             // Model World's pending-event check followed by its non-idempotent consumer feed.
             boolean observedPending = pending.get();
@@ -84,8 +85,8 @@ class WorldConcurrentEventCompletionTest {
         assertThat(second.isAlive()).isFalse();
         assertThat(firstFailure.get()).isNull();
         assertThat(secondFailure.get()).isInstanceOf(IllegalStateException.class)
-                .hasMessage("No player event is pending");
-        assertThat(completions.get()).isEqualTo(2); // the second call only checks the cleared pending event
+                .hasMessage("The player event must be complete before recording its result");
+        assertThat(completions.get()).isEqualTo(1); // rejected at the app guard before a second consumer call
         assertThat(careerEvents.get()).isEqualTo(1);
         assertThat(earnings.get()).isEqualTo(100);
         assertThat(standings.get()).isEqualTo(10);
@@ -99,6 +100,7 @@ class WorldConcurrentEventCompletionTest {
         WorldService service = new WorldService(store);
         AtomicInteger completions = new AtomicInteger();
         World world = controlledWorld();
+        when(world.hasPendingPlayerEvent()).thenAnswer(ignored->completions.get()==0);
         doAnswer(invocation -> { completions.incrementAndGet(); return null; })
                 .when(world).completePlayerEvent();
         String id = attach(service, world);
@@ -139,6 +141,8 @@ class WorldConcurrentEventCompletionTest {
         when(world.config()).thenReturn(SMALL);
         when(world.snapshot()).thenReturn(World.create(501L, SMALL).snapshot());
         when(world.playerGolferId()).thenReturn(Optional.empty());
+        var playable=mock(com.progolf.sim.play.PlayableEvent.class);
+        when(playable.isComplete()).thenReturn(true);when(world.playerEvent()).thenReturn(playable);
         return world;
     }
 

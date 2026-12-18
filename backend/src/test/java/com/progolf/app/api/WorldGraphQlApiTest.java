@@ -436,8 +436,7 @@ class WorldGraphQlApiTest {
         double funds = world.financialAccountOf(playerId).availableFunds();
         int schedule = world.currentWeek() == 1 ? world.playerSchedule().size() : 0;
         int development = allocatableDevelopmentRaises(session).isEmpty() ? 0 : world.playerDevelopmentPoints();
-        int sponsorships = world.activeSponsorships().size() < world.maxConcurrentSponsorships()
-                ? world.pendingSponsorships().size() : 0;
+        int sponsorships=(int)world.playerCommercial().notices().stream().filter(n->!n.read()).count();
         int equipment = (int) world.pendingEquipmentOffers().stream().filter(item -> item.cost() <= funds).count()
                 + world.pendingEquipmentDeals().size();
         int staff = (int) world.pendingStaffOffers().stream().filter(item -> item.hiringCost() <= funds).count();

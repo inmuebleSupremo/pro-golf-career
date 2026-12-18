@@ -4,6 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { CreateGolferForm } from "./create-golfer-form";
+import { GraphQLRequestError } from "@/lib/api/graphql-client";
 
 const state = vi.hoisted(() => ({
   create: vi.fn(),
@@ -220,6 +221,13 @@ describe("golfer creation steps", () => {
     expect(state.create).toHaveBeenCalledTimes(2);
     expect(state.create.mock.calls[1][0]).toEqual(state.create.mock.calls[0][0]);
     expect(state.push).toHaveBeenCalledWith("/career/world-two");
+  });
+  it("explains a preserved incompatible autosave instead of inviting a blind retry",async()=>{
+    state.create.mockRejectedValueOnce(new GraphQLRequestError("Incompatible autosave. The file is preserved.",200,"INCOMPATIBLE_SAVE"));
+    await confirmation();await click("Start your career");
+    expect(host.querySelector('[role="alert"]')?.textContent).toContain("The file is preserved");
+    expect(host.querySelector('[role="alert"]')?.textContent).toContain("Deletion remains your choice");
+    expect(state.push).not.toHaveBeenCalled();
   });
 });
 

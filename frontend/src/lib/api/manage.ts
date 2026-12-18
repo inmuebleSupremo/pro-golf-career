@@ -2,11 +2,12 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { useCommercialDecision } from "@/lib/api/commercial";
 import { gqlRequest } from "@/lib/api/graphql-client";
 import {
   AcknowledgeStaffReviewDocument,
   AcknowledgeScheduleReviewDocument,
-  AcceptEquipmentDealDocument,
+
   AdoptV5PinPlacementDocument,
   AcceptSponsorshipDocument,
   BuyEquipmentDocument,
@@ -169,12 +170,7 @@ export function useBuyEquipment(id: string) {
 
 /** Sign a brand deal: refreshes equipment (deals/bag/loadout) and the profile (signing bonus credits funds). */
 export function useAcceptEquipmentDeal(id: string) {
-  const invalidate = useInvalidateEquipment(id);
-  return useMutation({
-    mutationFn: (index: number) => gqlRequest(AcceptEquipmentDealDocument, { id, index }),
-    networkMode: "always",
-    onSuccess: invalidate,
-  });
+  return useCommercialDecision(id);
 }
 
 export function useSelectLoadoutItem(id: string) {

@@ -135,6 +135,12 @@ it("keeps a single named save in the collection and available through Continue",
   expect(host.textContent).toContain("Latest save");
   expect(host.textContent).toContain("1 save");
 });
+it("keeps incompatible saves visible while preventing resume or automatic deletion",()=>{
+  state.saves=[save("autosave",{compatible:false,formatVersion:8})];render();
+  const buttons=[...host.querySelectorAll<HTMLButtonElement>("button")].filter(b=>b.textContent?.includes("Incompatible save"));
+  expect(buttons.length).toBeGreaterThan(0);expect(buttons.every(b=>b.disabled)).toBe(true);
+  expect(state.load).not.toHaveBeenCalled();expect(state.remove).not.toHaveBeenCalled();
+});
 
 it("uses truthful legacy metadata fallbacks and stable lineage thumbnails", () => {
   const legacy = save("old-slot", { playerName: null, currentTour: null, careerLineageId: null });

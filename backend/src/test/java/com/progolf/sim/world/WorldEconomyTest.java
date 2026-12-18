@@ -65,6 +65,7 @@ class WorldEconomyTest {
     @Test
     void theSeasonalSponsorshipCycleRuns() {
         World world = World.create(444L, small());
+        world.commercialCatalogue(new java.util.ArrayList<>(com.progolf.app.commercial.CommercialResources.bundled().brands().values()),true);
         world.advanceSeason();
         world.advanceSeason();
 

@@ -1,4 +1,6 @@
 export type Save = {
+  formatVersion?: number;
+  compatible?: boolean;
   saveId: string;
   savedAt: string;
   season: number;

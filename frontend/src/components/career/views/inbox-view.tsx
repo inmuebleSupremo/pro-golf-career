@@ -34,10 +34,10 @@ const ITEM_DETAILS: Record<
     icon: Dumbbell,
   },
   SPONSORSHIP: {
-    title: "Sponsorship offers to review",
+    title: "Sponsorship updates",
     detail: (count) =>
-      `${count} offer${count === 1 ? "" : "s"} can be considered while your book has room.`,
-    path: "/finances",
+      `${count} sponsorship update${count === 1 ? "" : "s"} to review. Check offers, deadlines and sponsor messages in Sponsorships.`,
+    path: "/sponsorships",
     icon: Wallet,
   },
   EQUIPMENT: {

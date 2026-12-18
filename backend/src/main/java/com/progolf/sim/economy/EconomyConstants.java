@@ -19,6 +19,9 @@ public final class EconomyConstants {
 
     // --- Financial identity ---
     public static final double STARTING_FUNDS = 50_000.0;
+    /** Package B initial calibration, not promised income bands. Applies to newly issued general terms. */
+    public static final double COMMERCIAL_BASE_RETAINER = 12_000.0;
+    public static final double COMMERCIAL_STANDING_SCALE = 800_000.0;
 
     // --- Career expenses (per event) ---
     public static final double ENTRY_FEE_ELITE = 40_000.0;

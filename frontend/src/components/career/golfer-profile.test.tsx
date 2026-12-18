@@ -97,6 +97,25 @@ it("lazily opens one read-only profile and returns focus without losing sporting
   expect(host.querySelector<HTMLInputElement>("input")?.value).toBe("Pro");
   expect(gqlRequest).toHaveBeenCalledTimes(1);
 });
+it("names general commercial partners once without duplicating decorative logo announcements", async () => {
+  vi.mocked(gqlRequest).mockResolvedValue({
+    golferProfile: {
+      ...profile,
+      partners: [{ brandId: "TH02", name: "Ribera de Albor Hotels & Resorts" }],
+    },
+  } as never);
+  render();
+  await open();
+  await act(async () => {
+    await vi.waitFor(() =>
+      expect(host.querySelector("dialog")?.textContent).toContain("General commercial partners"),
+    );
+  });
+  const image = host.querySelector('dialog img[src*="commercial-brands"]');
+  expect(image?.getAttribute("alt")).toBe("");
+  expect(image?.getAttribute("aria-hidden")).toBe("true");
+  expect(host.querySelector("dialog")?.textContent).toContain("Ribera de Albor Hotels & Resorts");
+});
 it("handles unavailable retained identities and Escape without changing the underlying screen", async () => {
   vi.mocked(gqlRequest).mockResolvedValue({ golferProfile: null } as never);
   render();

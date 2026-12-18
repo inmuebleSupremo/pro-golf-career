@@ -38,7 +38,8 @@ public final class GolferProfiles {
         return new GolferProfileDto(id, identity.fullName(), identity.compactName(), identity.nationality().name(),
                 career.age(), identity.hometown(), tour.map(Enum::name).orElse(null), career.isRetired(), career.player().handedness().name(),
                 career.isRetired() ? null : world.currentRanking().positionOf(id).orElse(null), seasonPlace, seasonPoints, seasonTied, career.statistics().wins(), career.statistics().majorsWon(),
-                world.financialAccountOf(id).tournamentEarnings(), List.copyOf(characteristics), recent.stream().limit(5).toList());
+                world.financialAccountOf(id).tournamentEarnings(), List.copyOf(characteristics), recent.stream().limit(5).toList(),world.financialAccountOf(id).commercial().agreements().stream()
+                    .filter(a->a.status().equals("ACTIVE")).map(a->new GolferProfileDto.Partner(a.terms().brandId(),a.terms().name(),a.terms().sector())).toList());
     }
     private static void addResults(List<GolferProfileDto.RecentResult> output, List<TournamentResult> results, List<ScheduledTournament> schedule, int season, String id) {
         var weeks = new HashMap<Long,Integer>(); schedule.forEach(e -> weeks.put(e.tournamentId(), e.week()));

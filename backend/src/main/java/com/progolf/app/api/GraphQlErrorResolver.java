@@ -34,6 +34,10 @@ public class GraphQlErrorResolver extends DataFetcherExceptionResolverAdapter {
     }
 
     private static ErrorClassification classify(Throwable ex) {
+        if(ex instanceof com.progolf.app.persistence.SaveVersionMismatchException)
+            return ErrorClassification.errorClassification("INCOMPATIBLE_SAVE");
+        if(ex instanceof com.progolf.app.persistence.SaveCorruptedException)
+            return ErrorClassification.errorClassification("CORRUPT_SAVE");
         if (ex instanceof CompletedWithoutAutosaveException) {
             return ErrorClassification.errorClassification("COMPLETED_UNSAVED");
         }

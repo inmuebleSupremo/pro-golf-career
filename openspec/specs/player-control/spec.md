@@ -37,18 +37,16 @@ The player SHALL configure standing decisions for their golfer — a development
 - **THEN** their golfer SHALL be excluded from event fields and SHALL recover rather than compete
 
 ### Requirement: Sponsorship Accept or Decline
+Human general offers SHALL await an optional player decision, never automatic signing, and allow direct accept/decline or one simplified counter. Commands SHALL use stable IDs/expected revisions, replay-safe outcomes, compatible intervals and disclosure before signing. Unanswered offers SHALL expire without blocking play. Future acceptance SHALL reserve the interval but defer rewards until activation. Existing equipment decisions SHALL use their mechanical path with shared sector/durability checks.
 
-For the player's golfer, generated sponsorship offers SHALL be presented as pending for the player to accept or decline, rather than being accepted automatically. Accepting an offer SHALL sign it within the permitted limits; unaccepted offers SHALL lapse.
+#### Scenario: Offers await an optional decision
+- **WHEN** player opportunities are issued
+- **THEN** they SHALL remain pending with readable deadline/terms/actions while ordinary golf remains available
 
-#### Scenario: Offers await the player's decision
-
-- **WHEN** the world generates sponsorship offers for the player's golfer
-- **THEN** they SHALL be held as pending offers and SHALL NOT be signed automatically
-
-#### Scenario: Accepting an offer signs it
-
-- **WHEN** the player accepts a pending offer they are permitted to hold
-- **THEN** it SHALL be signed to their financial account and removed from the pending offers
+#### Scenario: Stable compatible acceptance (B03, B04)
+- **WHEN** a current compatible offer revision is accepted
+- **THEN** one signed agreement/reservation SHALL result and durable success SHALL require its receipt-containing checkpoint
+- **AND** reorder/replay/stale revision SHALL NOT sign a different agreement or duplicate rewards
 
 ### Requirement: Staff Hire and Release
 

@@ -53,6 +53,10 @@ class WorldUnsavedCheckpointOutcomeTest {
         WorldService service = new WorldService(store);
         World world = controlledWorld(new AtomicInteger(1));
         AtomicInteger completions = new AtomicInteger();
+        var playable=mock(com.progolf.sim.play.PlayableEvent.class);
+        when(playable.isComplete()).thenReturn(true);
+        when(world.playerEvent()).thenReturn(playable);
+        when(world.hasPendingPlayerEvent()).thenAnswer(ignored->completions.get()==0);
         doAnswer(invocation -> {
             if (completions.getAndIncrement() > 0) {
                 throw new IllegalStateException("No player event is pending");
@@ -69,9 +73,9 @@ class WorldUnsavedCheckpointOutcomeTest {
         assertThat(checkpointAttempts).isPositive();
         assertThatThrownBy(() -> service.completeEvent(OWNER, id))
                 .isInstanceOf(IllegalStateException.class)
-                .hasMessage("No player event is pending");
+                .hasMessage("The player event must be complete before recording its result");
         assertThat(store.autosaveAttempts.get()).isEqualTo(checkpointAttempts);
-        assertThat(completions.get()).isEqualTo(2);
+        assertThat(completions.get()).isEqualTo(1); // rejected before an unsafe second engine call
         assertThat(new FilesystemSaveGameStore(dir.toString()).exists(OWNER, WorldService.AUTOSAVE_ID)).isFalse();
     }
 

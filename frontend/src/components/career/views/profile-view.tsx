@@ -1,5 +1,6 @@
 "use client";
 
+import { CommercialSummary } from "./sponsorships-view";
 import { AttributeRadar } from "@/components/career/attribute-radar";
 import { GolferHeader } from "@/components/career/golfer-header";
 import { SpokeShell, SpokeEmpty, useSpokeGate } from "@/components/career/spoke";
@@ -27,6 +28,7 @@ export function ProfileView({ id }: { id: string }) {
   return (
     <SpokeShell title="Profile" description="Your golfer’s identity, form, and record.">
       <GolferHeader profile={profile} />
+      <CommercialSummary id={id} />
       <AttributesCard attributes={profile.attributes} />
       <ul className="divide-divider border-border bg-surface flex flex-col divide-y overflow-hidden rounded-lg border sm:flex-row sm:divide-x sm:divide-y-0">
         <RecordStat label="Tour" value={profile.tour ? tourTierLabel(profile.tour) : "—"} />

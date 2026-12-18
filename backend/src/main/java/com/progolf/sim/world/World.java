@@ -19,12 +19,10 @@ import com.progolf.sim.core.SeasonProfile;
 import com.progolf.sim.core.SeedCoordinate;
 import com.progolf.sim.core.Seeds;
 import com.progolf.sim.core.SplitMix64Rng;
-import com.progolf.sim.economy.CommercialReputation;
 import com.progolf.sim.economy.EconomyConstants;
 import com.progolf.sim.economy.FinancialAccount;
 import com.progolf.sim.economy.PerformanceSnapshot;
 import com.progolf.sim.economy.SponsorshipAgreement;
-import com.progolf.sim.economy.SponsorshipMarket;
 import com.progolf.sim.economy.SponsorshipOffer;
 import com.progolf.sim.economy.TransactionType;
 import com.progolf.sim.equipment.AcquisitionPolicy;
@@ -162,7 +160,6 @@ public final class World {
     private final Map<Integer, Course> proCourses = new LinkedHashMap<>();
     private final WeatherSystem weatherSystem;
     private final List<EnvironmentalRecord> environmentalHistory = new ArrayList<>();
-    private final SponsorshipMarket sponsorshipMarket = new SponsorshipMarket();
     private final Map<String, FinancialAccount> accounts = new LinkedHashMap<>();
     private final Map<String, PhysicalState> physicalStates = new LinkedHashMap<>();
     private final Map<String, CareerPreparation> careerPreparation = new LinkedHashMap<>();
@@ -182,6 +179,59 @@ public final class World {
     private StatisticsArchive statistics = new StatisticsArchive();
     private PlayerControl playerControl; // null = fully autonomous world (unchanged behaviour)
     private final List<SponsorshipOffer> playerPendingOffers = new ArrayList<>();
+    private List<com.progolf.sim.economy.CommercialBrand> commercialCatalogue = List.of();
+    public int commercialTurn() { return (calendar.currentSeason()-1)*calendar.weeksPerSeason()+calendar.currentWeek()-1; }
+    public int commercialWeeks() { return calendar.weeksPerSeason(); }
+    public void commercialCatalogue(List<com.progolf.sim.economy.CommercialBrand> brands, boolean bootstrap) {
+        commercialCatalogue=List.copyOf(brands);
+        accounts.forEach((id,account)->account.commercial().notifications(isPlayer(id)));
+        if(bootstrap) issueSeasonalCommercial();
+    }
+    private void issueSeasonalCommercial() {
+        var ranks=currentRanking();
+        for(String id:activeGolfers)issueCommercial(id,false,ranks);
+    }
+    public double commercialStanding(String id) { return commercialStanding(id,currentRanking()); }
+    private double commercialStanding(String id,RankingSnapshot ranks) {
+        int rank=ranks.positionOf(id).orElse(Integer.MAX_VALUE);
+        double position=rank==Integer.MAX_VALUE?0:1.0/(1+(rank-1)/60.0);
+        var recent=buildPerformanceSnapshot(id,ranks);
+        double form=recent.consistency();
+        var stats=careers.get(id).statistics();
+        return clamp01(.55*position+.1*form+.15*(tours.membershipOf(id).orElse(TourTier.DEVELOPMENT)==TourTier.PRO?1:0)
+                +.15*Math.min(1,stats.wins()/10.0)+.05*Math.min(1,stats.majorsWon())+accounts.get(id).commercial().reliability());
+    }
+    private void issueCommercial(String id,boolean milestone) {issueCommercial(id,milestone,currentRanking());}
+    private void issueCommercial(String id,boolean milestone,RankingSnapshot ranks) {
+        if(commercialCatalogue.isEmpty()||careers.get(id).isRetired())return;
+        var book=accounts.get(id).commercial();
+        book.notifications(isPlayer(id));
+        var rng=new SplitMix64Rng(Seeds.deriveSeed(Seeds.deriveSeed(masterSeed ^ 0x434f4d4d455243L,calendar.currentSeason()),id.hashCode()));
+        book.generate(commercialCatalogue,id,commercialTurn(),commercialWeeks(),commercialStanding(id,ranks),rng,milestone,careers.get(id).player().identity().nationality().name());
+        acceptAiCommercial(id);
+    }
+    private void acceptAiCommercial(String id) {
+        var book=accounts.get(id).commercial();
+        if(!isPlayer(id)) for(var o:book.offers()) if(o.status().equals("OPEN")&&commercialTurn()<o.deadline()&&book.compatible(o.terms().sector(),o.terms().start(),o.terms().end()))
+        { book.command("ai/"+o.terms().id(),o.terms().id(),o.revision(),"ACCEPT",commercialTurn(),accounts.get(id),calendar.currentDate());
+          announceCommercial(id,o.terms().id()); }
+    }
+    public com.progolf.sim.economy.SponsorshipBook playerCommercial() { return accounts.get(requirePlayer().golferId()).commercial(); }
+    public String equipmentOfferId(com.progolf.sim.equipment.EquipmentDeal d) { return "equipment/"+d.startSeason()+"/"+d.brand().name(); }
+    public String equipmentSponsor(com.progolf.sim.equipment.EquipmentDeal d) {
+        return "GE0"+(1+Math.floorMod(Seeds.deriveSeed(masterSeed ^ 0x454e444f525345L,d.startSeason()*31L+d.brand().ordinal()),5));
+    }
+    /** Selective existing-news projection: first elite personal agreement, never routine renewals. */
+    public void announceCommercial(String golferId,String agreementId) {
+        var book=accounts.get(golferId).commercial();
+        var agreement=book.agreements().stream().filter(a->a.terms().id().equals(agreementId)).findFirst().orElse(null);
+        if(agreement==null||!agreement.status().equals("ACTIVE")||agreement.predecessor()!=null)return;
+        boolean elite=commercialCatalogue.stream().anyMatch(b->b.id().equals(agreement.terms().brandId())&&b.tier()==1);
+        if(elite&&(isPlayer(golferId)||currentRanking().positionOf(golferId).orElse(Integer.MAX_VALUE)<=10)&&book.agreements().stream().filter(a->commercialCatalogue.stream().anyMatch(b->b.id().equals(a.terms().brandId())&&b.tier()==1)).count()==1)
+            media.publish(new NewsEvent(calendar.currentSeason(),com.progolf.sim.media.NewsType.COMMERCIAL_PARTNERSHIP,
+                    java.util.Optional.of(golferId),nameOf(golferId)+" signs a leading partnership with "+agreement.terms().name(),55));
+    }
+
     // For the player's golfer, staff hiring and equipment purchases defer to the human: the World generates
     // candidates/upgrades each season and holds them as pending offers (spec: player-control).
     private final List<StaffMember> playerPendingStaff = new ArrayList<>();
@@ -1123,11 +1173,22 @@ public final class World {
 
     /** Weekly wrap-up after all of this week's events: recovery, any seasonal transition, then the calendar. */
     private void finishWeek() {
+        int completed = commercialTurn()+1;
+        for(String id:activeGolfers) accounts.get(id).commercial().boundary(completed,commercialWeeks(),accounts.get(id),calendar.currentDate());
+        var transitionIds=activeGolfers.stream().filter(id->accounts.get(id).commercial().transitionDue(completed)).toList();
+        if(!commercialCatalogue.isEmpty()&&!transitionIds.isEmpty()) {
+            var ranks=currentRanking();
+            for(String id:transitionIds)accounts.get(id).commercial().transitions(commercialCatalogue,id,completed,commercialWeeks(),commercialStanding(id,ranks),
+                    new SplitMix64Rng(Seeds.deriveSeed(Seeds.deriveSeed(masterSeed^0x5452414e534954L,completed),id.hashCode())));
+        }
+        for(String id:activeGolfers) acceptAiCommercial(id);
         recoverHealth(); // fatigue recovers and rehabilitation advances each week (REQ-218/220)
         if (calendar.isSeasonEnd()) {
             seasonalTransition();
         }
         calendar.advance();
+        for(String id:activeGolfers)accounts.get(id).commercial().activate(commercialTurn(),accounts.get(id),calendar.currentDate());
+        if(calendar.currentWeek()==1&&!commercialCatalogue.isEmpty()) issueSeasonalCommercial();
     }
 
     /**
@@ -1410,6 +1471,7 @@ public final class World {
             media.publish(NewsFactory.majorUpset(season, winnerId, winnerName, def.name(), winnerRankBefore));
         }
 
+        RankingSnapshot commercialRanks=commercialCatalogue.isEmpty()?null:currentRanking();
         // Statistics: record every finish and the champion (with its prestige) into the archive (REQ-251/254/256).
         for (TournamentResult.Finish finish : result.finishingOrder()) {
             String id = finish.golfer().player().id();
@@ -1419,6 +1481,8 @@ public final class World {
                     shots.fairwaysHit(), shots.fairwaysPossible(), shots.greensInRegulation(),
                     shots.holesPlayed(), shots.putts());
             statistics.observeEvent(outcome, def.name(), tier.name(), prestige.name(), id.equals(winnerId));
+            if(commercialRanks!=null&&!finish.withdrawn()) accounts.get(id).commercial().result(result.tournamentId(),commercialTurn(),finish.madeCut(),finish.position(),commercialRanks.positionOf(id).orElse(Integer.MAX_VALUE));
+            if(commercialRanks!=null&&finish.position()==1&&(careers.get(id).statistics().wins()==1||prestige.isMajor()))issueCommercial(id,true,commercialRanks);
         }
 
         // Economy: competing costs entry + travel; a paying finish awards prize money (REQ-178/182).
@@ -1534,6 +1598,11 @@ public final class World {
                     career.retireEarly(date);
                 }
                 if (career.isRetired()) {
+                    accounts.get(id).commercial().retire(commercialTurn()+1,accounts.get(id),date);
+                    if(isPlayer(id) && playerActiveEquipmentDeal!=null && playerActiveEquipmentDeal.isActiveIn(season))
+                        accounts.get(id).commercial().settleEquipment(accounts.get(id),accounts.get(id).commercial().equipmentId()+"/retainer/"+season,
+                            TransactionType.SPONSORSHIP_INCOME,playerActiveEquipmentDeal.perSeasonRetainer(),date,"Equipment final retainer");
+                    if(isPlayer(id)&&playerActiveEquipmentDeal!=null){accounts.get(id).commercial().endEquipment("RETIREMENT");playerActiveEquipmentDeal=null;}
                     retirees.add(id);
                     retirementSeason.putIfAbsent(id, season); // for seasons-since-retirement (spec: career-legacy)
                     media.publish(NewsFactory.retirement(season, id, nameOf(id), career.statistics().wins()));
@@ -1553,7 +1622,6 @@ public final class World {
         SeasonProfile.time(SeasonProfile.Metric.FINANCE, () -> {
             for (String id : new ArrayList<>(activeGolfers)) {
                 if (!careers.get(id).isRetired()) {
-                    runFinancialSeason(id, season, date, snapshot);
                     runStaffSeason(id, season, date);
                     runEquipmentSeason(id, season, date, snapshot);
                 }
@@ -1648,49 +1716,6 @@ public final class World {
     }
 
     /**
-     * Runs one golfer's end-of-season financial cycle (REQ-178/183/187/188): pay active sponsorships and
-     * evaluate their objectives (bonuses + standing), conclude ended agreements, then generate
-     * reputation-gated offers and sign the ones a deterministic policy accepts. The economy random stream
-     * is derived from an isolated per-golfer/season seed, so the world stays reproducible.
-     */
-    private void runFinancialSeason(String id, int season, LocalDate date, RankingSnapshot rankingSnapshot) {
-        FinancialAccount account = accounts.get(id);
-        PerformanceSnapshot snapshot = buildPerformanceSnapshot(id, rankingSnapshot);
-
-        for (SponsorshipAgreement agreement : account.activeAgreements(season)) {
-            account.award(TransactionType.SPONSORSHIP_INCOME, agreement.perSeasonPayment(), date,
-                    "Sponsor: " + agreement.sponsor());
-            var review = agreement.evaluate(snapshot);
-            if (review.bonusEarned() > 0) {
-                account.award(TransactionType.SPONSORSHIP_BONUS, review.bonusEarned(), date,
-                        "Objectives met: " + agreement.sponsor());
-            }
-            if (review.objectivesTotal() > 0) {
-                account.recordObjectiveOutcome(review.metFraction());
-            }
-        }
-        account.concludeExpiredAgreements(season);
-
-        long seed = Seeds.deriveSeed(
-                Seeds.deriveSeed(Seeds.deriveSeed(masterSeed, season), EconomyConstants.ECONOMY_SALT),
-                id.hashCode());
-        Rng rng = new SplitMix64Rng(seed);
-        CommercialReputation reputation = CommercialReputation.fromCompetitive(
-                competitiveReputation(id, rankingSnapshot), rng);
-        List<SponsorshipOffer> offers = sponsorshipMarket.generateOffers(reputation, season + 1, rng);
-        if (isPlayer(id)) {
-            // The player reviews and accepts offers between advances (spec: player-control); unaccepted
-            // offers from a prior season lapse when this season's are generated.
-            playerPendingOffers.clear();
-            playerPendingOffers.addAll(offers);
-        } else {
-            for (SponsorshipOffer offer : com.progolf.sim.economy.AcceptancePolicy.choose(account, offers, season + 1)) {
-                account.signSponsorship(offer.agreement(), date);
-            }
-        }
-    }
-
-    /**
      * Runs one golfer's end-of-season staff cycle (REQ-195/196/198): pay employed staff salaries through
      * the Economy, release the costliest member while in the red, then hire one new member per the
      * deterministic policy if affordable. Deterministic from an isolated per-golfer/season seed.
@@ -1778,14 +1803,15 @@ public final class World {
     private void runPlayerEquipmentSeason(String id, int season, LocalDate date, RankingSnapshot rankingSnapshot) {
         EquipmentDeal active = playerActiveEquipmentDeal;
         if (active != null && active.isActiveIn(season)) {
-            accounts.get(id).award(TransactionType.SPONSORSHIP_INCOME, active.perSeasonRetainer(), date,
-                    "Equipment deal: " + active.brand().displayName());
+            accounts.get(id).commercial().settleEquipment(accounts.get(id),accounts.get(id).commercial().equipmentId()+"/retainer/"+season,
+                    TransactionType.SPONSORSHIP_INCOME,active.perSeasonRetainer(),date,"Equipment deal: "+active.brand().displayName());
             if (season < active.lastActiveSeason()) {
                 // Still locked in next season: no offers of any kind.
                 playerPendingEquipment.clear();
                 playerPendingEquipmentDeals.clear();
                 return;
             }
+            accounts.get(id).commercial().endEquipment("EXPIRED");
             playerActiveEquipmentDeal = null; // the deal ends this season → a free agent for the next
         }
 
@@ -1844,8 +1870,8 @@ public final class World {
     }
 
     /**
-     * A golfer's [0,1] competitive reputation from ranking position and career wins, nudged by their
-     * commercial momentum (past objective outcomes). Fed to the sponsorship market (REQ-183/186).
+     * The retained equipment valuation input from the original ranking/wins coefficients.
+     * General commercial standing is independent; former shared momentum is deliberately neutral.
      */
     private double competitiveReputation(String id, RankingSnapshot rankingSnapshot) {
         int size = Math.max(1, rankingSnapshot.size());
@@ -1856,7 +1882,7 @@ public final class World {
         double winReputation = Math.min(1.0, wins * EconomyConstants.WIN_REPUTATION_WEIGHT);
         double base = clamp01(EconomyConstants.POSITION_REPUTATION_WEIGHT * positionReputation
                 + EconomyConstants.WINS_REPUTATION_WEIGHT * winReputation);
-        return clamp01(base + accounts.get(id).commercialMomentum());
+        return base; // TD-B05: neutral former shared momentum; equipment coefficients/draws are unchanged.
     }
 
     private static double clamp01(double v) {
@@ -2223,6 +2249,7 @@ public final class World {
             throw new IllegalArgumentException("No such golfer: " + golferId);
         }
         this.playerControl = new PlayerControl(golferId);
+        accounts.get(golferId).commercial().notifications(true);
         this.playerPendingOffers.clear();
         this.playerPendingStaff.clear();
         this.playerPendingEquipment.clear();
@@ -2260,6 +2287,7 @@ public final class World {
                 archetype, WorldConstants.BASE_YEAR, handedness, background);
         admit(golfer, TourTier.DEVELOPMENT);
         assignPlayer(id);
+        issueCommercial(id,false);
         return id;
     }
 
@@ -2601,21 +2629,7 @@ public final class World {
 
     /** Accepts a pending sponsorship offer by index, signing it within the concurrent-agreement limit. */
     public boolean acceptSponsorship(int index) {
-        requirePlayer();
-        if (index < 0 || index >= playerPendingOffers.size()) {
-            throw new IndexOutOfBoundsException("No pending offer at index " + index);
-        }
-        SponsorshipOffer offer = playerPendingOffers.get(index);
-        FinancialAccount account = accounts.get(playerControl.golferId());
-        int startSeason = offer.agreement().startSeason();
-        // The concurrent-agreement cap can block a sign (spec: sponsorship); report whether it went through so
-        // the UI can explain a full book rather than silently doing nothing.
-        if (account.activeAgreementCount(startSeason) >= EconomyConstants.MAX_CONCURRENT_AGREEMENTS) {
-            return false;
-        }
-        account.signSponsorship(offer.agreement(), calendar.currentDate());
-        playerPendingOffers.remove(index);
-        return true;
+        throw new IllegalStateException("Use stable commercial decision IDs; index acceptance is retired");
     }
 
     /** The player's currently-active (signed) sponsorship agreements this season. */
@@ -2625,7 +2639,7 @@ public final class World {
 
     /** The maximum number of sponsorships a golfer may hold at once (the concurrent-agreement cap). */
     public int maxConcurrentSponsorships() {
-        return EconomyConstants.MAX_CONCURRENT_AGREEMENTS;
+        return com.progolf.sim.economy.CommercialSector.values().length;
     }
 
     // --- Staff (spec: player-control) ---
@@ -2724,8 +2738,10 @@ public final class World {
         }
         EquipmentDeal deal = playerPendingEquipmentDeals.get(index);
         String id = playerControl.golferId();
-        accounts.get(id).award(TransactionType.SPONSORSHIP_SIGNING, deal.signingBonus(),
-                calendar.currentDate(), "Equipment deal signing: " + deal.brand().displayName());
+        String equipmentId=equipmentOfferId(deal);
+        accounts.get(id).commercial().equipment(equipmentId,equipmentSponsor(deal),deal.brand().displayName(),deal.startSeason(),deal.lastActiveSeason(),deal.perSeasonRetainer(),deal.signingBonus());
+        accounts.get(id).commercial().settleEquipment(accounts.get(id),equipmentId+"/activation",TransactionType.SPONSORSHIP_SIGNING,
+                deal.signingBonus(),calendar.currentDate(),"Equipment endorsement signing: "+equipmentSponsor(deal));
 
         EquipmentInventory inventory = equipment.get(id);
         Map<EquipmentCategory, EquipmentItem> loadout = new java.util.EnumMap<>(EquipmentCategory.class);

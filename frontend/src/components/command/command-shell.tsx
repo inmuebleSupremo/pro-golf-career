@@ -1,3 +1,4 @@
+import { CommercialCheckpointNotice } from "@/components/career/views/sponsorships-view";
 import { Sidebar } from "@/components/command/sidebar";
 import { IdentityStrip } from "@/components/command/identity-strip";
 
@@ -15,6 +16,7 @@ export function CommandShell({ id, children }: { id: string; children: React.Rea
       <div className="flex min-w-0 flex-1">
         <Sidebar id={id} />
         <div className="mx-auto min-w-0 w-full max-w-[1500px] flex-1 px-5 py-6 md:px-7 md:py-7">
+          <CommercialCheckpointNotice id={id} />
           {children}
         </div>
       </div>

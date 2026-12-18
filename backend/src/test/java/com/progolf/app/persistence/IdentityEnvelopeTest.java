@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 class IdentityEnvelopeTest {
     @TempDir Path directory;
-    @Test void v2ThroughV7MissingMetadataMigrateAndV8PreservesAssignedUnicodeIdentities() throws Exception {
+    @Test void oldCommercialAdmissionIsRejectedWhileUnrelatedIdentityHelperRemainsPure() throws Exception {
         var mapper=FilesystemSaveGameStore.persistenceMapper();var store=new FilesystemSaveGameStore(directory.toString());
         var config=new WorldConfig(12,2,1,6,1,0,0);var world=World.create(42,config,1);
         String human=world.createPlayer("Émile","O’Connor",Nationality.GBR,19,Archetype.ALL_ROUNDER);
@@ -25,16 +25,13 @@ class IdentityEnvelopeTest {
         for(int version=2;version<=7;version++){
             String slot="legacy-"+version;
             Files.writeString(directory.resolve("owner").resolve(slot+".json"),mapper.writeValueAsString(new SaveEnvelope(version,checksum,payload)));
-            var service=new WorldService(store);var session=service.load("owner",slot);
-            var migrated=session.world().snapshot();
+            assertThatThrownBy(()->new WorldService(store).load("owner",slot)).isInstanceOf(SaveVersionMismatchException.class);
+            byte[] original=Files.readAllBytes(directory.resolve("owner").resolve(slot+".json"));
+            var decoded=mapper.readValue(payload,SaveGame.class);
+            var migrated=com.progolf.app.identity.IdentityMigration.migrate(decoded.snapshot(),com.progolf.app.identity.IdentityResources.bundled());
             assertThat(migrated.golfers().stream().filter(g->!g.player().id().equals(human))).allMatch(g->g.player().identity().namingRevision()==1);
-            assertThat(session.world().careerOf(human).player().identity().fullName()).isEqualTo("Émile O’Connor");
-            assertThat(session.world().careerOf(human).player().identity().nationality()).isEqualTo(Nationality.GBR);
             assertThat(migrated).usingRecursiveComparison().ignoringFields("golfers").isEqualTo(world.snapshot());
-            service.save("owner",session.id(),"migrated-"+version);
-            var envelope=mapper.readValue(Files.readString(directory.resolve("owner").resolve("migrated-"+version+".json")),SaveEnvelope.class);
-            assertThat(envelope.formatVersion()).isEqualTo(8); // old max-version-7 readers reject before discarding provenance
-            assertThat(service.load("owner","migrated-"+version).world().snapshot()).isEqualTo(migrated);
+            assertThat(Files.readAllBytes(directory.resolve("owner").resolve(slot+".json"))).isEqualTo(original);
         }
     }
 }

@@ -6,5 +6,5 @@ package com.progolf.app.api.dto;
  * lineage. Projects {@code com.progolf.app.persistence.SaveMetadata}.
  */
 public record SaveDto(String saveId, String savedAt, int season, int week, String playerGolferId,
-                      String playerName, String currentTour, String careerLineageId) {
+                      String playerName, String currentTour, String careerLineageId, int formatVersion, boolean compatible) {
 }

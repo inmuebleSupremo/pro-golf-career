@@ -13,6 +13,7 @@ import { X } from "lucide-react";
 import { gqlRequest } from "@/lib/api/graphql-client";
 import { GolferProfileDocument } from "@/lib/graphql/operations";
 import { formatMoney, tourTierLabel } from "@/lib/career/labels";
+import { BrandLogo } from "@/components/app/brand-logo";
 import { NationalityFlag } from "./nationality-flag";
 
 const ProfileContext = createContext<((id: string) => void) | null>(null);
@@ -131,6 +132,24 @@ export function GolferProfileProvider({ id, children }: { id: string; children: 
               <Fact label="Career victories" value={String(profile.wins)} />
               <Fact label="Major victories" value={String(profile.majors)} />
               <Fact label="Tournament earnings" value={formatMoney(profile.careerEarnings)} />
+              {profile.partners?.length ? (
+                <div className="col-span-full">
+                  <p className="text-muted-foreground text-xs">General commercial partners</p>
+                  <ul className="flex flex-wrap gap-3">
+                    {profile.partners.map((p) => (
+                      <li className="min-w-0 break-words" key={p.brandId}>
+                        <BrandLogo
+                          decorative
+                          brandId={p.brandId}
+                          format="symbol"
+                          className="bg-foreground text-background max-w-10 rounded-lg p-1"
+                        />
+                        {p.name}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
             </dl>
             <h3 className="mt-5 text-sm font-semibold">Playing characteristics</h3>
             <p className="text-muted-foreground mt-2 text-sm">
