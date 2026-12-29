@@ -1,0 +1,21 @@
+/* Keep the full fade outside the PNG box. The ellipse extends 63% of the
+   logo width and 66% of its height from the centre, without taking up space. */
+.light, .dark {
+  position: relative;
+  isolation: isolate;
+}
+
+.light:has(> img)::before, .dark:has(> img)::before {
+  content: "";
+  position: absolute;
+  inset: calc(50% - 66%) calc(50% - 63%);
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse closest-side at center, var(--sponsor-stops), transparent 100%);
+}
+
+.light { --sponsor-stops: rgba(255,251,238,.59), rgba(255,251,238,.50) 59%; }
+.dark { --sponsor-stops: rgba(6,19,17,.78), rgba(6,19,17,.68) 59%; }
+
+.light > img { filter: drop-shadow(0 0 1px rgba(255,255,255,.84)); }
+.dark > img { filter: drop-shadow(0 0 1px rgba(0,0,0,.73)); }

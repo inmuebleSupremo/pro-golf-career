@@ -1,5 +1,7 @@
 "use client";
-import { EventCommercialCredits, eventDisplayName } from "@/components/app/event-commercial";
+import { BrandLogo } from "@/components/app/brand-logo";
+import { horizontalSponsorContrast } from "@/components/app/sponsor-contrast";
+import { eventDisplayName, eventPresentingCredit, type EventCommercialIdentity } from "@/components/app/event-commercial";
 
 import { GolferName } from "@/components/career/golfer-profile";
 
@@ -142,6 +144,30 @@ function FinalStandings({ result }: { result: FinishedResult }) {
   </section>;
 }
 
+function ConclusionSponsors({ identity }: { identity?: EventCommercialIdentity | null }) {
+  if (!identity) return null;
+  const lead = identity.titleBrandId ?? identity.presentingBrandId;
+  const partners = identity.officialPartnerIds;
+  if (!lead && !partners.length) return null;
+  const credit = eventPresentingCredit(identity);
+
+  return <section className={styles.sponsors} aria-label="Tournament sponsors">
+    {lead ? <div className={styles.principal}>
+      {credit ? <span className={styles.credit}>
+        <span aria-hidden="true">Presented by</span>
+        <span className="sr-only">{credit}</span>
+      </span> : null}
+      <BrandLogo brandId={lead} format="horizontal" loading="eager" decorative={Boolean(credit)}
+        className={horizontalSponsorContrast(lead)} />
+    </div> : null}
+    {partners.length ? <ol aria-label="Official partners" className={styles.partners}>
+      {partners.map((id) => <li key={id}>
+        <BrandLogo brandId={id} format="horizontal" loading="eager" className={horizontalSponsorContrast(id)} />
+      </li>)}
+    </ol> : null}
+  </section>;
+}
+
 export function EventComplete({ id, season, week, result }: { id: string; season: number; week: number; result: FinishedResult | null }) {
   const router = useRouter();
   const complete = useCompleteEvent(id);
@@ -194,15 +220,17 @@ export function EventComplete({ id, season, week, result }: { id: string; season
       <span>Season {season} · Week {week}</span>
     </header>
     <div className={styles.layout}>
-      <section className={styles.identity} aria-label="Tournament identity">
-        <div className={styles.identityEmblem}><TournamentEmblem catalogueId={result?.catalogueId} className={styles.emblem} sizes="(max-width: 700px) 112px, (max-width: 1050px) 200px, 14vw" loading="eager" fallback={<Flag className={styles.emblemFallback} aria-hidden="true" />} /></div>
-        <div className={styles.identityText}>
-          <span className={styles.kicker}>{result ? eventClassification(result) : "Event complete"}</span>
-          <p className={styles.identityTitle}>{result ? eventDisplayName(result.tournamentName, result.commercialIdentity) : "Tournament complete"}</p>
-          <EventCommercialCredits identity={result?.commercialIdentity} partners />
-          {venue ? <p>{venue}</p> : null}
-        </div>
-      </section>
+      <div className={styles.eventHeader}>
+        <section className={styles.identity} aria-label="Tournament identity">
+          <div className={styles.identityEmblem}><TournamentEmblem catalogueId={result?.catalogueId} className={styles.emblem} sizes="(max-width: 700px) 112px, (max-width: 1050px) 200px, 14vw" loading="eager" fallback={<Flag className={styles.emblemFallback} aria-hidden="true" />} /></div>
+          <div className={styles.identityText}>
+            <span className={styles.kicker}>{result ? eventClassification(result) : "Event complete"}</span>
+            <p className={styles.identityTitle}>{result ? eventDisplayName(result.tournamentName, result.commercialIdentity) : "Tournament complete"}</p>
+            {venue ? <p>{venue}</p> : null}
+          </div>
+        </section>
+        <ConclusionSponsors identity={result?.commercialIdentity} />
+      </div>
       <section className={styles.hero} aria-label="Your result">
         {result?.won && variant !== "major" ? <div className={styles.victoryEmblem} aria-hidden="true"><TournamentEmblem catalogueId={result.catalogueId} className={styles.emblem} sizes="(max-width: 950px) 160px, (max-width: 1050px) 240px, 17vw" loading="eager" fallback={<Flag className={styles.emblemFallback} aria-hidden="true" />} /></div> : null}
         <p className={styles.heroLabel}>{variant === "missed" ? "Tournament result" : variant === "ordinary" ? "Your finish" : "Your tournament"}</p>

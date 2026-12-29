@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { GraphQLRequestError } from "@/lib/api/graphql-client";
+import { commercialBrand } from "@/lib/commercial/brands";
 import type { FinishedResult } from "./event-complete";
 import { PlayEvent } from "./play-event";
 
@@ -285,6 +286,7 @@ it("keeps an event with missing optional identity details readable and finishabl
     tournamentName: "The Long Running Winter Invitational Championship at North Coast" };
   render();
   expect(host.textContent).toContain(state.result.tournamentName);
+  expect(host.querySelector('[aria-label="Tournament sponsors"]')).toBeNull();
   expect(host.textContent).toContain("Minnesota");
   expect(button("Finish event").disabled).toBe(false);
 });
@@ -299,4 +301,56 @@ it("shows the captured commercial identity at completion while retaining sportin
   expect(host.textContent).toContain("Presented by Ashcombe Golf");
   expect(host.querySelectorAll('ol[aria-label="Official partners"] li')).toHaveLength(2);
   expect(button("Finish event").disabled).toBe(false);
+});
+
+it.each([
+  ["missed", "carolina-gateway", "PaceHarbor Carolina Gateway Open", "FB01", null, ["GE01"]],
+  ["ordinary", "sandhills-classic", "Sandhills Classic", null, "GE03", ["FB02"]],
+  ["strong", "lowcountry-coastal", "Lowcountry Coastal Open", null, null, ["TH03", "TH04"]],
+  ["development", "fife-coast", "Fife Coast Championship", null, null, ["GE03", "SA03", "LG03"]],
+  ["pro", "pro-baja-peninsula", "Ribera de Albor Baja Peninsula Open", "TH02", null, ["TH04", "FB04"]],
+  ["signature", "pro-sunshine-state", "Sunshine State Showdown", null, "TH03", ["TH01", "GE01"]],
+  ["major", "pro-grandmaster", "The Grandmaster Invitational", null, null, ["AU01", "LG01", "FS02"]],
+  ["championship", "pro-tour-championship", "Pro Tour Championship", null, "FS02", ["AU02", "TH01"]],
+] as const)("shows ordered horizontal marks beside the %s tournament identity (%s)", (
+  outcome, catalogueId, displayTitle, titleBrandId, presentingBrandId, partners,
+) => {
+  const won = !["missed", "ordinary", "strong"].includes(outcome);
+  const prestige = outcome === "championship" ? "TOUR_CHAMPIONSHIP" : outcome === "major" ? "MAJOR"
+    : outcome === "signature" ? "SIGNATURE" : "REGULAR";
+  state.result = { ...finishedResult(), catalogueId, prestige, won, madeCut: outcome !== "missed",
+    playerPosition: won ? 1 : outcome === "strong" ? 6 : 12, tourTier: catalogueId.startsWith("pro-") ? "PRO" : "DEVELOPMENT",
+    commercialIdentity: { catalogueId, revision: 1, fingerprint: "a".repeat(64), displayTitle,
+      titleBrandId, presentingBrandId, officialPartnerIds: [...partners] } };
+  render();
+
+  const identity = host.querySelector('[aria-label="Tournament identity"]')!;
+  const sponsors = host.querySelector('[aria-label="Tournament sponsors"]')!;
+  expect(identity.textContent).toContain(displayTitle);
+  expect(identity.textContent).not.toContain("Presented by");
+  expect(identity.nextElementSibling).toBe(sponsors);
+  expect(host.textContent).not.toContain("Commercial partners");
+  expect(sponsors.textContent).not.toContain("Title sponsor");
+  const lead = titleBrandId ?? presentingBrandId;
+  const ids = lead ? [lead, ...partners] : partners;
+  const marks = [...sponsors.querySelectorAll("img")];
+  expect(marks.map((img) => img.getAttribute("src"))).toEqual(ids.map((id) => commercialBrand(id)?.assets.horizontal.src));
+  expect([...sponsors.querySelectorAll('ol[aria-label="Official partners"] img')].map((img) => img.getAttribute("alt")))
+    .toEqual(partners.map((id) => commercialBrand(id)?.name));
+  if (presentingBrandId) {
+    expect(sponsors.textContent).toContain("Presented by " + commercialBrand(presentingBrandId)?.name);
+    expect(marks[0].alt).toBe("");
+  } else {
+    expect(sponsors.textContent).not.toContain("Presented by");
+    if (titleBrandId) expect(marks[0].alt).toBe(commercialBrand(titleBrandId)?.name);
+    else expect(sponsors.children).toHaveLength(1);
+  }
+  expect(identity.querySelector('img[src^="/tournament-emblems/"]')).toBeTruthy();
+  expect(host.querySelectorAll('[aria-label="Your result"] img[src^="/tournament-emblems/"]'))
+    .toHaveLength(won && outcome !== "major" ? 1 : 0);
+  expect(host.querySelector('[aria-label="Final standings"]')).toBeTruthy();
+  expect(button("Finish event").disabled).toBe(false);
+
+  act(() => marks.at(-1)!.dispatchEvent(new Event("error")));
+  expect(sponsors.querySelector("ol")?.textContent).toContain(commercialBrand(partners.at(-1))?.name);
 });

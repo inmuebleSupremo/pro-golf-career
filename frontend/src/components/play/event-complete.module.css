@@ -58,6 +58,32 @@
   overflow-y: auto;
   padding: clamp(.65rem, 1.8vh, 1.25rem) clamp(1rem, 2.3vw, 2rem) max(.65rem, env(safe-area-inset-bottom));
 }
+/* The sporting identity alone sizes row one. Keep the former closed credit lines'
+   space around the metadata when it is taller than the emblem (notably victories). */
+.eventHeader { display: contents; }
+.eventHeader:has(.sponsors) .identityText { margin-block: calc((1rem + .25rem) / 2); }
+.eventHeader:has(.credit) .identityText { margin-block: calc((1rem + .25rem + .3rem + clamp(.8rem, .95vw, 1rem) * 4 / 3) / 2); }
+.sponsors {
+  grid-column: 2;
+  grid-row: 1;
+  contain: size;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .25rem;
+  min-width: 0;
+  min-height: 0;
+}
+.principal { display: flex; flex-direction: column; align-items: center; width: min(100%, 15rem); min-height: 0; }
+.credit { flex: none; font-size: .75rem; line-height: 1rem; opacity: .8; }
+.principal > span:not(.credit) { height: 5rem; min-height: 0; }
+.partners { display: flex; justify-content: center; gap: .5rem; width: 100%; height: 2.5rem; min-height: 0; }
+.partners li { display: flex; flex: 0 1 7.5rem; min-width: 0; }
+.partners:only-child { height: 4rem; }
+.partners:only-child li { flex-basis: 12rem; }
+.partners li > span { height: 100%; min-width: 0; }
+.partners li > span > span { font-size: .75rem; line-height: 1.15; overflow-wrap: anywhere; }
 .identity { grid-column: 1; position: relative; display: flex; align-items: center; min-width: 0; min-height: 6.8rem; gap: clamp(.7rem, 1.7vw, 1.6rem); }
 .identityEmblem { flex: none; }
 .emblem { width: clamp(8rem, 9vw, 10rem); height: clamp(8rem, 9vw, 10rem); flex: none; object-fit: contain; filter: drop-shadow(0 10px 20px color-mix(in srgb, var(--background) 70%, transparent)); }
@@ -175,6 +201,20 @@
   .hero h1, .major .hero h1, .championship .hero h1, .signature .hero h1 { font-size: clamp(3.1rem, 6.5vw, 6rem); }
   .boardRow { font-size: .76rem; }
 }
+/* Stacked layouts and short landscape have no free cell above the board.
+   Keep the marks in the identity block, clear of the mobile results column. */
+@media (max-width: 700px), (max-width: 950px) and (orientation: portrait), (max-height: 500px) and (max-width: 1050px) {
+  .eventHeader { display: block; grid-column: 1; min-width: 0; }
+  .eventHeader:has(.sponsors) .identityText { margin-block: 0; }
+  .sponsors { contain: none; flex-direction: row; gap: .5rem; }
+  .principal { width: auto; flex: 0 1 9rem; min-width: 0; }
+  .principal > span:not(.credit) { height: 3rem; }
+  .partners { width: 14rem; height: 2.25rem; }
+  .partners:has(li:only-child) { width: 6.75rem; }
+  .partners:only-child { width: 100%; height: 2.25rem; }
+  .partners li, .partners:only-child li { flex: 0 1 6.75rem; }
+}
+
 @media (min-width: 701px) and (max-width: 950px) and (orientation: portrait) {
   .root { overflow-y: auto; }
   .layout { display: flex; flex-direction: column; height: auto; max-height: none; min-height: calc(100dvh - 3.2rem); margin-block: 0; gap: 1rem; overflow: visible; }
