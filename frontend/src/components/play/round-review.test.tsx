@@ -130,6 +130,98 @@ afterEach(() => {
 });
 
 describe("completed-round review", () => {
+  it("shows the assigned title sponsor primary artwork beside the retained emblem without a disclosure", () => {
+    state.getReview.mockReturnValue({ ...review, catalogueId: "carolina-gateway",
+      commercialIdentity: { displayTitle: "PaceHarbor Carolina Gateway Open", titleBrandId: "FB01",
+        presentingBrandId: null, officialPartnerIds: ["GE01"] } });
+    render();
+    const identity = host.querySelector('[data-review-identity]')!;
+    expect(identity.querySelector('img[alt="PaceHarbor Performance"]')?.getAttribute("src"))
+      .toContain("fb01-paceharbor-performance-primary.png");
+    expect(identity.querySelector('img[src*="/tournament-emblems/"]')).not.toBeNull();
+    expect(identity.querySelector("details")).toBeNull();
+    expect(identity.textContent).not.toContain("Title sponsor");
+    const marks = identity.firstElementChild!;
+    expect(marks.querySelectorAll("img")).toHaveLength(2);
+    expect(marks.children[0]?.getAttribute("src")).toContain("/tournament-emblems/");
+    expect(marks.children[1]?.querySelector("img")?.getAttribute("alt"))
+      .toBe("PaceHarbor Performance");
+    expect(identity.children[1]?.textContent).toContain("PaceHarbor Carolina Gateway Open");
+    expect(identity.lastElementChild?.getAttribute("aria-label")).toBe("Official partners");
+    expect(identity.textContent).not.toContain("PaceHarbor Performance"); // wordmark is not repeated below the image
+    expect(identity.querySelector('ol[aria-label="Official partners"] img')?.getAttribute("src"))
+      .toContain("ge01-rookspan-golf-horizontal.png");
+    expect(button("Begin Round 2").disabled).toBe(false);
+  });
+
+  it("retains the exact presenting credit and only displays assigned partner roles", () => {
+    state.getReview.mockReturnValue({ ...review, catalogueId: "sandhills-classic",
+      commercialIdentity: { displayTitle: "Sandhills Classic", titleBrandId: null,
+        presentingBrandId: "GE03", officialPartnerIds: ["FB02"] } });
+    render();
+    const identity = host.querySelector('[data-review-identity]')!;
+    expect(identity.textContent?.match(/Presented by Ashcombe Golf/g)).toHaveLength(1);
+    expect(identity.textContent).not.toContain("Title sponsor");
+    expect(identity.querySelector('img[src*="ge03-ashcombe-golf-horizontal.png"]')?.getAttribute("alt"))
+      .toBe(""); // canonical credit provides the accessible name once
+    expect(identity.querySelector("details")).toBeNull();
+  });
+
+  it("keeps the maximum approved official-partner count in its exact order without inventing a lead", () => {
+    state.getReview.mockReturnValue({ ...review, catalogueId: "fife-coast",
+      commercialIdentity: { displayTitle: "Fife Coast Championship", titleBrandId: null,
+        presentingBrandId: null, officialPartnerIds: ["GE03", "SA03", "LG03"] } });
+    render();
+    const identity = host.querySelector('[data-review-identity]')!;
+    const names = [...identity.querySelectorAll('ol[aria-label="Official partners"] img')].map(e => e.getAttribute("alt"));
+    expect(names).toEqual(["Ashcombe Golf", "Fjällsund Active", "Toseki"]);
+    expect(identity.textContent).not.toContain("Title sponsor");
+    expect(identity.textContent).not.toContain("Presented by");
+    expect(identity.firstElementChild?.children).toHaveLength(1);
+    expect(host.querySelector("h1")?.textContent).toBe("Round 2 awaits");
+  });
+
+  it("keeps canonical names available when primary or partner images fail", () => {
+    state.getReview.mockReturnValue({ ...review, catalogueId: "carolina-gateway",
+      commercialIdentity: { displayTitle: "PaceHarbor Carolina Gateway Open", titleBrandId: "FB01",
+        presentingBrandId: null, officialPartnerIds: ["GE01"] } });
+    render();
+    const identity = host.querySelector('[data-review-identity]')!;
+    for (const img of [...identity.querySelectorAll('img[src*="commercial-brands"]')]) {
+      act(() => img.dispatchEvent(new Event("error")));
+    }
+    expect(identity.textContent).toContain("PaceHarbor Performance");
+    expect(identity.textContent).toContain("Rookspan Golf");
+    expect(identity.querySelectorAll('img[src*="commercial-brands"]')).toHaveLength(0);
+    expect(button("Save & Return").disabled).toBe(false);
+    expect(button("Begin Round 2").disabled).toBe(false);
+  });
+
+  it("retains the longest approved headline and leaves unassigned reviews without sponsor marks", () => {
+    state.getReview.mockReturnValue({ ...review, commercialIdentity: {
+      displayTitle: "Grafton & Weller Lone Star Invitational", titleBrandId: "FS01",
+      presentingBrandId: null, officialPartnerIds: ["IE01", "SA01"] } });
+    render();
+    expect(host.textContent).toContain("Grafton & Weller Lone Star Invitational");
+    state.getReview.mockReturnValue({ ...review, commercialIdentity: null });
+    render();
+    expect(host.querySelectorAll('img[src*="commercial-brands"]')).toHaveLength(0);
+    expect(host.querySelector('[data-review-identity] ol')).toBeNull();
+    expect(host.querySelector('[data-review-identity] p')).toBeNull();
+    expect(button("Begin Round 2").disabled).toBe(false);
+  });
+
+  it("keeps captured commercial text and ordered credits at the review boundary", () => {
+    state.getReview.mockReturnValue({ ...review,
+      commercialIdentity: { displayTitle: "Captured Commercial Open", titleBrandId: null,
+        presentingBrandId: "GE03", officialPartnerIds: ["FB02", "TH04"] } });
+    render();
+    expect(host.querySelector('[role="region"]')?.getAttribute("aria-label"))
+      .toBe("Captured Commercial Open round 1 review");
+    expect(host.textContent).toContain("Presented by Ashcombe Golf");
+    expect(host.querySelectorAll('ol[aria-label="Official partners"] li')).toHaveLength(2);
+    expect(button("Begin Round 2").disabled).toBe(false);
+  });
   it("keeps the approved desktop sizing bands and the tablet layout boundary", () => {
     // Source contract only: happy-dom cannot verify rendered geometry or visual fidelity.
     const compact = layoutCss.indexOf("@media (max-height: 620px) and (min-width: 901px)");
@@ -144,15 +236,19 @@ describe("completed-round review", () => {
     expect(tablet).toBeGreaterThan(tall);
     const ordinaryRules = layoutCss.slice(ordinary, tall);
     const tallRules = layoutCss.slice(tall, tablet);
-    expect(ordinaryRules).toContain("padding-top: clamp(1.5rem, 7vh, 3rem)");
+    expect(ordinaryRules).toContain("--review-top-space: clamp(1.5rem, 7vh, 3rem)");
     expect(ordinaryRules).toContain("padding-top: clamp(0.5rem, 4vh, 1.5rem)");
-    expect(tallRules).toContain("grid-template-rows: minmax(10rem, 0.52fr) minmax(0, 1fr) auto");
+    expect(tallRules).toContain("minmax(10rem, 0.52fr) minmax(min-content, 1fr) auto");
+    // The footer follows content-sized sporting rows; identity size must not grow the headline row.
+    expect(layoutCss).toContain("grid-template-rows: auto minmax(min-content, 1fr) auto");
+    expect(layoutCss).toContain("grid-row: 1 / 3");
+    expect(layoutCss).toContain("contain: size");
+    expect(layoutCss).toContain("grid-row: 4");
     expect(tallRules).toContain("font-size: clamp(7rem, 9.5vw, 10.5rem)");
-    expect(ordinaryRules).toContain(".brandEmblem {\n    width: 6.25rem;\n    height: 6.25rem;");
-    expect(layoutCss).toContain("grid-template-columns: auto minmax(0, 1fr)");
-    expect(layoutCss).toContain(".brand:has(.brandFlag)");
+    expect(ordinaryRules).toContain(".brandEmblem {\n    width: 5rem;\n    height: 5rem;");
+    expect(layoutCss).toContain("grid-template-columns: minmax(0, 1fr)");
     expect(layoutCss).toContain(".brandEmblem,\n  .brand span,");
-    expect(tallRules).toContain("min-height: clamp(6.25rem, 14vh, 8.25rem)");
+    expect(tallRules).toContain("min-height: clamp(5.25rem, 11vh, 6.75rem)");
     expect(tallRules).toContain("min-height: clamp(17rem, 39vh, 23rem)");
     expect(tallRules).toContain("min-width: clamp(13.5rem, 25vw, 27rem)");
   });
@@ -171,7 +267,7 @@ describe("completed-round review", () => {
       host.querySelector('img[src*="/tournament-emblems/pro/the-grandmaster-invitational/"]'),
     ).not.toBeNull();
     expect(host.querySelector('img[src*="/tournament-emblems/"]')?.getAttribute("sizes")).toContain(
-      "(max-height: 759px) 100px",
+      "(max-height: 759px) 80px",
     );
     expect(host.textContent).toContain("Autumn Open");
     expect(host.textContent).toContain("Minnesota");

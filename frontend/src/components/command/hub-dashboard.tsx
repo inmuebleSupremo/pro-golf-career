@@ -1,4 +1,6 @@
 "use client";
+import { EventCommercialCredits, eventDisplayName } from "@/components/app/event-commercial";
+
 import { CommercialSummary } from "@/components/career/views/sponsorships-view";
 
 import Image from "next/image";
@@ -160,10 +162,11 @@ export function HubDashboard({ id }: { id: string }) {
               <h1
                 className={`${event && tournamentEmblem(event.catalogueId) ? "" : "col-span-2"} max-w-3xl min-w-0 text-2xl leading-tight font-bold tracking-[-0.025em] text-balance sm:text-3xl`}
               >
-                {event?.name ?? (world.hasPendingEvent ? "Current event" : "No upcoming event")}
+                {event ? eventDisplayName(event.name, event.commercialIdentity) : (world.hasPendingEvent ? "Current event" : "No upcoming event")}
               </h1>
               {event && (
                 <div className="col-span-2 flex min-w-0 flex-col gap-1.5 text-sm">
+                  <EventCommercialCredits identity={event.commercialIdentity} />
                   <p className="inline-flex items-start gap-2">
                     <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                     <span>{event.location}</span>

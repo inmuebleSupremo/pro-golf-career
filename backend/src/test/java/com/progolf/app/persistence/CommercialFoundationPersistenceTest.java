@@ -9,7 +9,7 @@ import java.time.Instant;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-/** Package B supersedes the deferred A baseline with V9; no owner storage. */
+/** Package C's fresh V10 baseline; no owner storage. */
 class CommercialFoundationPersistenceTest {
     @TempDir Path directory;
     @Test void newHumanCareerRoundTripsAndUnsafeInputDoesNotChangeStoredBytes() throws Exception {
@@ -26,7 +26,7 @@ class CommercialFoundationPersistenceTest {
         var saved = directory.resolve("fixture/foundation.json");
         var mapper = FilesystemSaveGameStore.persistenceMapper();
         var envelope = mapper.readValue(Files.readAllBytes(saved), SaveEnvelope.class);
-        assertThat(envelope.formatVersion()).isEqualTo(9);
+        assertThat(envelope.formatVersion()).isEqualTo(10);
         var loaded = store.load("fixture", "foundation");
         var restored = World.restore(loaded.seed(), loaded.config(), loaded.snapshot());
         assertThat(restored.snapshot()).isEqualTo(before);
@@ -35,12 +35,12 @@ class CommercialFoundationPersistenceTest {
         // A complete player season uses existing simulated event settlement on both paths.
         original.advanceSeason(); restored.advanceSeason();
         assertThat(restored.snapshot()).isEqualTo(original.snapshot());
-        for (var bad : new SaveEnvelope[]{new SaveEnvelope(10, envelope.checksum(), envelope.payload()),
-                new SaveEnvelope(9, "broken", envelope.payload())}) {
+        for (var bad : new SaveEnvelope[]{new SaveEnvelope(11, envelope.checksum(), envelope.payload()),
+                new SaveEnvelope(10, "broken", envelope.payload())}) {
             Files.writeString(saved, mapper.writeValueAsString(bad));
             byte[] bytes = Files.readAllBytes(saved);
             assertThatThrownBy(() -> store.load("fixture", "foundation"))
-                    .isInstanceOf(bad.formatVersion() == 10 ? SaveVersionMismatchException.class : SaveCorruptedException.class);
+                    .isInstanceOf(bad.formatVersion() == 11 ? SaveVersionMismatchException.class : SaveCorruptedException.class);
             assertThat(Files.readAllBytes(saved)).isEqualTo(bytes);
         }
     }

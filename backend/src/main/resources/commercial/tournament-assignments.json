@@ -1,0 +1,516 @@
+{
+  "schemaVersion": 1,
+  "revision": 1,
+  "sourceSha256": "3f0649524f9253d695fd8d5b7a6da3dec5939a86fa4686ef9e8b8e12f967a1e0",
+  "assignments": [
+    {
+      "catalogueId": "carolina-gateway",
+      "tour": "DEVELOPMENT",
+      "week": 1,
+      "sportingName": "Carolina Gateway Open",
+      "displayTitle": "PaceHarbor Carolina Gateway Open",
+      "titleBrandId": "FB01",
+      "presentingBrandId": null,
+      "officialPartnerIds": [
+        "GE01"
+      ]
+    },
+    {
+      "catalogueId": "sandhills-classic",
+      "tour": "DEVELOPMENT",
+      "week": 2,
+      "sportingName": "Sandhills Classic",
+      "displayTitle": "Sandhills Classic",
+      "titleBrandId": null,
+      "presentingBrandId": "GE03",
+      "officialPartnerIds": [
+        "FB02"
+      ]
+    },
+    {
+      "catalogueId": "lowcountry-coastal",
+      "tour": "DEVELOPMENT",
+      "week": 3,
+      "sportingName": "Lowcountry Coastal Open",
+      "displayTitle": "Lowcountry Coastal Open",
+      "titleBrandId": null,
+      "presentingBrandId": null,
+      "officialPartnerIds": [
+        "TH03",
+        "TH04"
+      ]
+    },
+    {
+      "catalogueId": "piedmont-challenge",
+      "tour": "DEVELOPMENT",
+      "week": 4,
+      "sportingName": "Piedmont Challenge",
+      "displayTitle": "Rivetmarch Piedmont Challenge",
+      "titleBrandId": "IE01",
+      "presentingBrandId": null,
+      "officialPartnerIds": [
+        "SA01"
+      ]
+    },
+    {
+      "catalogueId": "southeastern-invitational",
+      "tour": "DEVELOPMENT",
+      "week": 5,
+      "sportingName": "Southeastern Invitational",
+      "displayTitle": "Southeastern Invitational",
+      "titleBrandId": null,
+      "presentingBrandId": "GE01",
+      "officialPartnerIds": [
+        "TH03"
+      ]
+    },
+    {
+      "catalogueId": "ohio-valley",
+      "tour": "DEVELOPMENT",
+      "week": 8,
+      "sportingName": "Ohio Valley Open",
+      "displayTitle": "Ternrelay Ohio Valley Open",
+      "titleBrandId": "TT01",
+      "presentingBrandId": null,
+      "officialPartnerIds": [
+        "AU04"
+      ]
+    },
+    {
+      "catalogueId": "lake-michigan-dunes",
+      "tour": "DEVELOPMENT",
+      "week": 9,
+      "sportingName": "Lake Michigan Dunes Classic",
+      "displayTitle": "Lake Michigan Dunes Classic",
+      "titleBrandId": null,
+      "presentingBrandId": "FB02",
+      "officialPartnerIds": [
+        "IE02"
+      ]
+    },
+    {
+      "catalogueId": "pine-barrens",
+      "tour": "DEVELOPMENT",
+      "week": 10,
+      "sportingName": "Pine Barrens Open",
+      "displayTitle": "Breakstride Pine Barrens Open",
+      "titleBrandId": "SA01",
+      "presentingBrandId": null,
+      "officialPartnerIds": [
+        "TT03"
+      ]
+    },
+    {
+      "catalogueId": "hudson-valley",
+      "tour": "DEVELOPMENT",
+      "week": 12,
+      "sportingName": "Hudson Valley Open",
+      "displayTitle": "Hudson Valley Open",
+      "titleBrandId": null,
+      "presentingBrandId": "FS03",
+      "officialPartnerIds": [
+        "FB03"
+      ]
+    },
+    {
+      "catalogueId": "westchester-championship",
+      "tour": "DEVELOPMENT",
+      "week": 13,
+      "sportingName": "Westchester Championship",
+      "displayTitle": "Westchester Championship",
+      "titleBrandId": null,
+      "presentingBrandId": "TH03",
+      "officialPartnerIds": [
+        "GE01"
+      ]
+    },
+    {
+      "catalogueId": "ardennes-woodland",
+      "tour": "DEVELOPMENT",
+      "week": 15,
+      "sportingName": "Ardennes Woodland Open",
+      "displayTitle": "Valokide Ardennes Woodland Open",
+      "titleBrandId": "TT02",
+      "presentingBrandId": null,
+      "officialPartnerIds": [
+        "SA02"
+      ]
+    },
+    {
+      "catalogueId": "surrey-heath",
+      "tour": "DEVELOPMENT",
+      "week": 17,
+      "sportingName": "Surrey Heath Invitational",
+      "displayTitle": "Surrey Heath Invitational",
+      "titleBrandId": null,
+      "presentingBrandId": "GE03",
+      "officialPartnerIds": [
+        "SA03"
+      ]
+    },
+    {
+      "catalogueId": "northumbria-links",
+      "tour": "DEVELOPMENT",
+      "week": 18,
+      "sportingName": "Northumbria Links Classic",
+      "displayTitle": "Wattleforge Northumbria Links Classic",
+      "titleBrandId": "GE05",
+      "presentingBrandId": null,
+      "officialPartnerIds": [
+        "AU04"
+      ]
+    },
+    {
+      "catalogueId": "irish-midlands",
+      "tour": "DEVELOPMENT",
+      "week": 19,
+      "sportingName": "Irish Midlands Open",
+      "displayTitle": "Irish Midlands Open",
+      "titleBrandId": null,
+      "presentingBrandId": "FB03",
+      "officialPartnerIds": [
+        "FB04"
+      ]
+    },
+    {
+      "catalogueId": "fife-coast",
+      "tour": "DEVELOPMENT",
+      "week": 20,
+      "sportingName": "Fife Coast Championship",
+      "displayTitle": "Fife Coast Championship",
+      "titleBrandId": null,
+      "presentingBrandId": null,
+      "officialPartnerIds": [
+        "GE03",
+        "SA03",
+        "LG03"
+      ]
+    },
+    {
+      "catalogueId": "pacific-coast",
+      "tour": "DEVELOPMENT",
+      "week": 23,
+      "sportingName": "Pacific Coast Classic",
+      "displayTitle": "Jinweft Pacific Coast Classic",
+      "titleBrandId": "TT03",
+      "presentingBrandId": null,
+      "officialPartnerIds": [
+        "GE02",
+        "TH04"
+      ]
+    },
+    {
+      "catalogueId": "coachella-valley",
+      "tour": "DEVELOPMENT",
+      "week": 26,
+      "sportingName": "Coachella Valley Classic",
+      "displayTitle": "Coachella Valley Classic",
+      "titleBrandId": null,
+      "presentingBrandId": "TH04",
+      "officialPartnerIds": [
+        "SA04",
+        "FB04"
+      ]
+    },
+    {
+      "catalogueId": "sonoran-invitational",
+      "tour": "DEVELOPMENT",
+      "week": 27,
+      "sportingName": "Sonoran Invitational",
+      "displayTitle": "Sonoran Invitational",
+      "titleBrandId": null,
+      "presentingBrandId": "AU03",
+      "officialPartnerIds": [
+        "FB01",
+        "GE04"
+      ]
+    },
+    {
+      "catalogueId": "rio-grande-valley",
+      "tour": "DEVELOPMENT",
+      "week": 28,
+      "sportingName": "Rio Grande Valley Open",
+      "displayTitle": "Frutalume Rio Grande Valley Open",
+      "titleBrandId": "FB04",
+      "presentingBrandId": null,
+      "officialPartnerIds": [
+        "IE03"
+      ]
+    },
+    {
+      "catalogueId": "development-championship",
+      "tour": "DEVELOPMENT",
+      "week": 29,
+      "sportingName": "Development Tour Championship",
+      "displayTitle": "Development Tour Championship",
+      "titleBrandId": null,
+      "presentingBrandId": "SA01",
+      "officialPartnerIds": [
+        "TT01",
+        "GE01"
+      ]
+    },
+    {
+      "catalogueId": "pro-baja-peninsula",
+      "tour": "PRO",
+      "week": 1,
+      "sportingName": "Baja Peninsula Open",
+      "displayTitle": "Ribera de Albor Baja Peninsula Open",
+      "titleBrandId": "TH02",
+      "presentingBrandId": null,
+      "officialPartnerIds": [
+        "TH04",
+        "FB04"
+      ]
+    },
+    {
+      "catalogueId": "pro-lone-star",
+      "tour": "PRO",
+      "week": 2,
+      "sportingName": "Lone Star Invitational",
+      "displayTitle": "Grafton & Weller Lone Star Invitational",
+      "titleBrandId": "FS01",
+      "presentingBrandId": null,
+      "officialPartnerIds": [
+        "IE01",
+        "SA01"
+      ]
+    },
+    {
+      "catalogueId": "pro-sunshine-state",
+      "tour": "PRO",
+      "week": 4,
+      "sportingName": "Sunshine State Showdown",
+      "displayTitle": "Sunshine State Showdown",
+      "titleBrandId": null,
+      "presentingBrandId": "TH03",
+      "officialPartnerIds": [
+        "TH01",
+        "GE01"
+      ]
+    },
+    {
+      "catalogueId": "pro-palmetto",
+      "tour": "PRO",
+      "week": 5,
+      "sportingName": "Palmetto Classic",
+      "displayTitle": "Rookspan Palmetto Classic",
+      "titleBrandId": "GE01",
+      "presentingBrandId": null,
+      "officialPartnerIds": [
+        "FB01",
+        "LG03"
+      ]
+    },
+    {
+      "catalogueId": "pro-grandmaster",
+      "tour": "PRO",
+      "week": 7,
+      "sportingName": "The Grandmaster Invitational",
+      "displayTitle": "The Grandmaster Invitational",
+      "titleBrandId": null,
+      "presentingBrandId": null,
+      "officialPartnerIds": [
+        "AU01",
+        "LG01",
+        "FS02"
+      ]
+    },
+    {
+      "catalogueId": "pro-queen-city",
+      "tour": "PRO",
+      "week": 8,
+      "sportingName": "Queen City Championship",
+      "displayTitle": "Ternrelay Queen City Championship",
+      "titleBrandId": "TT01",
+      "presentingBrandId": null,
+      "officialPartnerIds": [
+        "FS03"
+      ]
+    },
+    {
+      "catalogueId": "pro-great-lakes",
+      "tour": "PRO",
+      "week": 9,
+      "sportingName": "Great Lakes Classic",
+      "displayTitle": "Mizuhane Great Lakes Classic",
+      "titleBrandId": "AU03",
+      "presentingBrandId": null,
+      "officialPartnerIds": [
+        "GE04",
+        "FB02"
+      ]
+    },
+    {
+      "catalogueId": "pro-prairie-state",
+      "tour": "PRO",
+      "week": 10,
+      "sportingName": "Prairie State Open",
+      "displayTitle": "Rivetmarch Prairie State Open",
+      "titleBrandId": "IE01",
+      "presentingBrandId": null,
+      "officialPartnerIds": [
+        "SA04",
+        "GE05"
+      ]
+    },
+    {
+      "catalogueId": "pro-canadian-national",
+      "tour": "PRO",
+      "week": 11,
+      "sportingName": "Canadian National Open",
+      "displayTitle": "Canadian National Open",
+      "titleBrandId": null,
+      "presentingBrandId": "FS03",
+      "officialPartnerIds": [
+        "IE02",
+        "FB02"
+      ]
+    },
+    {
+      "catalogueId": "pro-new-england",
+      "tour": "PRO",
+      "week": 12,
+      "sportingName": "New England Invitational",
+      "displayTitle": "New England Invitational",
+      "titleBrandId": null,
+      "presentingBrandId": "FS01",
+      "officialPartnerIds": [
+        "LG03",
+        "TH03"
+      ]
+    },
+    {
+      "catalogueId": "pro-national-open",
+      "tour": "PRO",
+      "week": 14,
+      "sportingName": "The National Open",
+      "displayTitle": "The National Open",
+      "titleBrandId": null,
+      "presentingBrandId": null,
+      "officialPartnerIds": [
+        "FS01",
+        "SA01",
+        "TT01"
+      ]
+    },
+    {
+      "catalogueId": "pro-irish-links",
+      "tour": "PRO",
+      "week": 15,
+      "sportingName": "Irish Links Open",
+      "displayTitle": "Ashcombe Irish Links Open",
+      "titleBrandId": "GE03",
+      "presentingBrandId": null,
+      "officialPartnerIds": [
+        "FB03",
+        "SA03"
+      ]
+    },
+    {
+      "catalogueId": "pro-berkshire",
+      "tour": "PRO",
+      "week": 16,
+      "sportingName": "Berkshire Classic",
+      "displayTitle": "Wethercombe Berkshire Classic",
+      "titleBrandId": "AU01",
+      "presentingBrandId": null,
+      "officialPartnerIds": [
+        "TT02"
+      ]
+    },
+    {
+      "catalogueId": "pro-links-of-britain",
+      "tour": "PRO",
+      "week": 17,
+      "sportingName": "Links of Britain Championship",
+      "displayTitle": "Links of Britain Championship",
+      "titleBrandId": null,
+      "presentingBrandId": "AU01",
+      "officialPartnerIds": [
+        "GE03",
+        "LG01"
+      ]
+    },
+    {
+      "catalogueId": "pro-seaside-open",
+      "tour": "PRO",
+      "week": 21,
+      "sportingName": "The Seaside Open",
+      "displayTitle": "The Seaside Open",
+      "titleBrandId": null,
+      "presentingBrandId": null,
+      "officialPartnerIds": [
+        "LG01",
+        "AU01",
+        "TH01"
+      ]
+    },
+    {
+      "catalogueId": "pro-low-countries",
+      "tour": "PRO",
+      "week": 22,
+      "sportingName": "Low Countries Invitational",
+      "displayTitle": "Low Countries Invitational",
+      "titleBrandId": null,
+      "presentingBrandId": "AU02",
+      "officialPartnerIds": [
+        "SA02",
+        "TT02"
+      ]
+    },
+    {
+      "catalogueId": "pro-continental",
+      "tour": "PRO",
+      "week": 24,
+      "sportingName": "The Continental Championship",
+      "displayTitle": "The Continental Championship",
+      "titleBrandId": null,
+      "presentingBrandId": null,
+      "officialPartnerIds": [
+        "FS02",
+        "LG02",
+        "AU02"
+      ]
+    },
+    {
+      "catalogueId": "pro-desert-mountain",
+      "tour": "PRO",
+      "week": 27,
+      "sportingName": "Desert Mountain Challenge",
+      "displayTitle": "Marazin Desert Mountain Challenge",
+      "titleBrandId": "FS04",
+      "presentingBrandId": null,
+      "officialPartnerIds": [
+        "IE03",
+        "GE02"
+      ]
+    },
+    {
+      "catalogueId": "pro-blue-ridge",
+      "tour": "PRO",
+      "week": 28,
+      "sportingName": "Blue Ridge Mountain Open",
+      "displayTitle": "Kisane Blue Ridge Mountain Open",
+      "titleBrandId": "GE02",
+      "presentingBrandId": null,
+      "officialPartnerIds": [
+        "FB01",
+        "TT03"
+      ]
+    },
+    {
+      "catalogueId": "pro-tour-championship",
+      "tour": "PRO",
+      "week": 30,
+      "sportingName": "Pro Tour Championship",
+      "displayTitle": "Pro Tour Championship",
+      "titleBrandId": null,
+      "presentingBrandId": "FS02",
+      "officialPartnerIds": [
+        "AU02",
+        "TH01"
+      ]
+    }
+  ]
+}

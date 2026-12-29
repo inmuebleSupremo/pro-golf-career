@@ -65,7 +65,8 @@ class CommercialCommandsTest {
     @Test void incompatibleReservedAndNamedFilesRemainByteIdentical() throws Exception {
         var store=new FaultStore(dir);var s=new WorldService(store);var w=career(s);
         byte[] current=Files.readAllBytes(dir.resolve("owner/career.json"));
-        byte[] old=new String(current,java.nio.charset.StandardCharsets.UTF_8).replace("\"formatVersion\":9","\"formatVersion\":8").getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        byte[] old=new String(current,java.nio.charset.StandardCharsets.UTF_8).replace("\"formatVersion\":10","\"formatVersion\":9").getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        assertThat(old).isNotEqualTo(current);
         Files.write(dir.resolve("owner/old.json"),old);Files.write(dir.resolve("owner/autosave.json"),old);
         assertThatThrownBy(()->s.create("owner",1,SMALL)).isInstanceOf(SaveVersionMismatchException.class);
         assertThatThrownBy(()->s.load("owner","old")).isInstanceOf(SaveVersionMismatchException.class);

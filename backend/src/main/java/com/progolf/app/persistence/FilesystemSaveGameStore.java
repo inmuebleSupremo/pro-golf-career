@@ -45,7 +45,7 @@ public class FilesystemSaveGameStore implements SaveGameStore {
     private static final Logger LOG = LoggerFactory.getLogger(FilesystemSaveGameStore.class);
 
     /**
-     * V9 establishes the approved new commercial-career baseline. Production admission is V9 only.
+     * V10 establishes the approved fresh tournament-commercial baseline. Production admission is V10 only.
      * Old careers remain intact and visible but require the owner to remove an incompatible destination
      * explicitly. Historical snapshot helpers are retained without admitting old commercial careers.
      *
@@ -54,10 +54,10 @@ public class FilesystemSaveGameStore implements SaveGameStore {
      * generation, and their attributes today say nothing about how much headroom they were born with. Such a
      * save is rejected rather than loaded against a guessed ceiling.
      */
-    static final int FORMAT_VERSION = 9;
+    static final int FORMAT_VERSION = 10;
     /** The envelope stores the full snapshot as one string; 256 MiB allows roughly 11x the Season 5 payload. */
     static final int MAX_SAVE_STRING_LENGTH = 256 * 1024 * 1024;
-    private static final int MIN_READABLE_FORMAT_VERSION = 9;
+    private static final int MIN_READABLE_FORMAT_VERSION = 10;
     private static final String EXTENSION = ".json";
     private static final ConcurrentMap<Path, ReentrantLock> LOCAL_SLOT_LOCKS = new ConcurrentHashMap<>();
 
@@ -198,6 +198,7 @@ public class FilesystemSaveGameStore implements SaveGameStore {
                         || a.commercial().rules() != 1))
                 throw new SaveCorruptedException(saveId, "missing commercial continuation state");
             validateCommercialState(saveId,game);
+            validateTournamentCommercialState(saveId, game);
             if (game.snapshot() != null && game.snapshot().reviewCheckpoint() != null) {
                 boolean hasPreparation = game.snapshot().reviewCheckpoint().preparation() != null;
                 if (hasPreparation != (envelope.formatVersion() >= 7)) {
@@ -234,6 +235,27 @@ public class FilesystemSaveGameStore implements SaveGameStore {
                 }
             }
         }catch(RuntimeException invalid){throw new SaveCorruptedException(saveId,"invalid commercial continuation references/receipts");}
+    }
+
+    private static void validateTournamentCommercialState(String saveId, SaveGame game) {
+        try {
+            var brands = com.progolf.app.commercial.CommercialResources.bundled().brands();
+            var schedules = new ArrayList<com.progolf.sim.world.ScheduledTournament>(game.snapshot().schedule());
+            game.snapshot().archives().forEach(a -> schedules.addAll(a.schedule()));
+            var known = new java.util.HashSet<String>();
+            com.progolf.sim.world.DevelopmentTourCatalogue.events().forEach(e -> known.add(e.id()));
+            com.progolf.sim.world.ProTourCatalogue.events().forEach(e -> known.add(e.id()));
+            for (var event : schedules) {
+                var identity = event.commercialIdentity();
+                if (known.contains(event.catalogueId()) && identity == null)
+                    throw new IllegalArgumentException("Missing frozen identity");
+                if (identity != null && (!identity.catalogueId().equals(event.catalogueId())
+                        || identity.brandIds().stream().anyMatch(id -> !brands.containsKey(id))))
+                    throw new IllegalArgumentException("Invalid frozen identity references");
+            }
+        } catch (RuntimeException invalid) {
+            throw new SaveCorruptedException(saveId, "invalid frozen tournament commercial identity");
+        }
     }
 
     @Override

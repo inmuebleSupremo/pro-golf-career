@@ -1,4 +1,6 @@
 "use client";
+import { EventCommercialCredits, eventDisplayName, eventPresentingCredit, type EventCommercialIdentity } from "@/components/app/event-commercial";
+
 import { GolferName } from "@/components/career/golfer-profile";
 
 import { useEffect, useRef, useState } from "react";
@@ -35,6 +37,7 @@ export type EventResult = {
   playerFinish: Finisher | null;
 };
 export type CalendarEntry = {
+  commercialIdentity?: EventCommercialIdentity | null;
   tournamentId: string;
   week: number;
   date?: string;
@@ -250,6 +253,13 @@ export function SeasonCalendar({
         </AnimatePresence>
       </div>
 
+      {entries.some(e => e.commercialIdentity) ? <details className="text-muted-foreground max-h-40 shrink-0 overflow-auto text-xs">
+        <summary className="cursor-pointer">Tournament partner credits</summary>
+        <ul className="flex flex-col gap-3 py-2">{entries.filter(e => { const date = eventDate(e); return date.getMonth() === calendarMonth && date.getFullYear() === year; }).map(e => <li key={e.tournamentId}>
+          <p className="font-medium break-words">{eventDisplayName(e.name, e.commercialIdentity)}</p>
+          <EventCommercialCredits identity={e.commercialIdentity} partners />
+        </li>)}</ul>
+      </details> : null}
       <Legend />
     </section>
   );
@@ -515,7 +525,7 @@ function EventChip({
   const locationTitle = entry.hostName
     ? `${entry.location} · ${entry.hostName}, ${entry.hostRegion}`
     : entry.location;
-  const subtitle = `${entry.location}${entry.hostName ? ` · ${entry.hostName}` : ""} · ${eventPrestigeLabel(entry.prestige)}`;
+  const subtitle = `${eventPresentingCredit(entry.commercialIdentity) ? eventPresentingCredit(entry.commercialIdentity) + " · " : ""}${entry.location}${entry.hostName ? ` · ${entry.hostName}` : ""} · ${eventPrestigeLabel(entry.prestige)}`;
 
   if (actionable) {
     const tone = entry.entered
@@ -528,7 +538,7 @@ function EventChip({
           entry.entered ? skip.mutate(entry.tournamentId) : enter.mutate(entry.tournamentId)
         }
         disabled={pending}
-        aria-label={entry.entered ? `Skip ${entry.name}` : `Enter ${entry.name}`}
+        aria-label={entry.entered ? `Skip ${eventDisplayName(entry.name, entry.commercialIdentity)}` : `Enter ${eventDisplayName(entry.name, entry.commercialIdentity)}`}
         className={`hover:border-primary/60 pointer-events-auto flex ${cardHeight} w-full ${mobileAgenda ? "flex-col items-stretch gap-1" : "items-center gap-2"} rounded-md border px-2.5 ${cardPadding} text-left transition-colors disabled:opacity-60 ${tone} ${ring}`}
       >
         {mobileAgenda ? (
@@ -540,7 +550,7 @@ function EventChip({
                 <Plus className="size-4 shrink-0" aria-hidden="true" />
               )}
               {emblem}
-              <span className={`min-w-0 flex-1 ${nameClass}`}>{entry.name}</span>
+              <span className={`min-w-0 flex-1 ${nameClass}`}>{eventDisplayName(entry.name, entry.commercialIdentity)}</span>
             </span>
             <span className="flex w-full min-w-0 items-start justify-between gap-2">
               <span className={`min-w-0 flex-1 ${detailClass}`} title={locationTitle}>
@@ -561,7 +571,7 @@ function EventChip({
               )}
               {emblem}
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className={nameClass}>{entry.name}</span>
+                <span className={nameClass}>{eventDisplayName(entry.name, entry.commercialIdentity)}</span>
                 <span className={detailClass} title={locationTitle}>
                   {subtitle}
                 </span>
@@ -600,7 +610,7 @@ function EventChip({
               />
             )}
             {emblem}
-            <span className={`min-w-0 flex-1 ${nameClass}`}>{entry.name}</span>
+            <span className={`min-w-0 flex-1 ${nameClass}`}>{eventDisplayName(entry.name, entry.commercialIdentity)}</span>
           </span>
           <div className="flex w-full min-w-0 items-start justify-between gap-2">
             <span className={`min-w-0 flex-1 ${detailClass}`} title={locationTitle}>
@@ -622,7 +632,7 @@ function EventChip({
           )}
           {emblem}
           <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span className={nameClass}>{entry.name}</span>
+            <span className={nameClass}>{eventDisplayName(entry.name, entry.commercialIdentity)}</span>
             <span className={detailClass} title={locationTitle}>
               {subtitle}
             </span>

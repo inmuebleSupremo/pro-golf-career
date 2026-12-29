@@ -8,5 +8,9 @@ package com.progolf.app.api.dto;
  */
 public record CalendarEntryDto(long tournamentId, int week, String tier, String prestige, boolean entered,
                                String name, String location, String puttingPolicy, boolean played, EventResultDto result,
-                               String hostName, String hostRegion, String date, String catalogueId, String venueId) {
+                               String hostName, String hostRegion, String date, String catalogueId, String venueId, TournamentCommercialDto commercialIdentity) {
+    public CalendarEntryDto(long tournamentId, int week, String tier, String prestige, boolean entered,
+                               String name, String location, String puttingPolicy, boolean played, EventResultDto result,
+                               String hostName, String hostRegion, String date, String catalogueId, String venueId) { this(tournamentId, week, tier, prestige, entered, name, location, puttingPolicy, played, result, hostName, hostRegion, date, catalogueId, venueId, null); }
+
 }

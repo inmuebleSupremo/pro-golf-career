@@ -180,6 +180,25 @@ public final class World {
     private PlayerControl playerControl; // null = fully autonomous world (unchanged behaviour)
     private final List<SponsorshipOffer> playerPendingOffers = new ArrayList<>();
     private List<com.progolf.sim.economy.CommercialBrand> commercialCatalogue = List.of();
+    private Map<String, TournamentCommercialIdentity> tournamentAssignments = Map.of();
+    /** Only fresh unpublished schedules are decorated. Restored occurrences are never re-resolved. */
+    public void tournamentCommercialAssignments(Map<String, TournamentCommercialIdentity> assignments, boolean fresh) {
+        tournamentAssignments = Map.copyOf(assignments);
+        if (fresh) {
+            if (!archives.isEmpty() || calendar.currentWeek() != 1 || pendingEvent != null)
+                throw new IllegalStateException("Cannot redecorate an existing career");
+            schedule = schedule.stream().map(this::decorateTournament).collect(java.util.stream.Collectors.toCollection(ArrayList::new));
+        }
+    }
+    private ScheduledTournament decorateTournament(ScheduledTournament event) {
+        return event.commercialIdentity() != null || event.catalogueId() == null ? event
+                : event.withCommercialIdentity(tournamentAssignments.get(event.catalogueId()));
+    }
+    public TournamentCommercialIdentity tournamentCommercialIdentity(long occurrenceId) {
+        for (var e : schedule) if (e.tournamentId() == occurrenceId) return e.commercialIdentity();
+        for (var a : archives) for (var e : a.schedule()) if (e.tournamentId() == occurrenceId) return e.commercialIdentity();
+        return null;
+    }
     public int commercialTurn() { return (calendar.currentSeason()-1)*calendar.weeksPerSeason()+calendar.currentWeek()-1; }
     public int commercialWeeks() { return calendar.weeksPerSeason(); }
     public void commercialCatalogue(List<com.progolf.sim.economy.CommercialBrand> brands, boolean bootstrap) {
@@ -382,7 +401,7 @@ public final class World {
         List<ScheduledTournament> migrated = schedule.stream().map(event -> isUnstarted(event)
                 ? new ScheduledTournament(event.week(), event.tier(), event.courseIndex(), event.prestige(),
                 event.tournamentId(), PinPlacementVersion.V5_EFFECTIVE_GREEN, event.puttingPolicy(),
-                event.catalogueId(), event.venueId()) : event).toList();
+                event.catalogueId(), event.venueId(), event.commercialIdentity()) : event).toList();
         defaultPinPlacementVersion = PinPlacementVersion.V5_EFFECTIVE_GREEN;
         schedule = new ArrayList<>(migrated);
     }
@@ -406,7 +425,7 @@ public final class World {
                     throw new IllegalArgumentException("Putting policy can only change for an upcoming unstarted event");
                 }
                 revised.add(new ScheduledTournament(event.week(), event.tier(), event.courseIndex(), event.prestige(),
-                        event.tournamentId(), event.pinPlacementVersion(), policy, event.catalogueId(), event.venueId()));
+                        event.tournamentId(), event.pinPlacementVersion(), policy, event.catalogueId(), event.venueId(), event.commercialIdentity()));
                 updated = true;
             } else {
                 revised.add(event);
@@ -700,7 +719,7 @@ public final class World {
         w.schedule = s.schedule().stream().map(event -> event.pinPlacementVersion() == null
                 ? new ScheduledTournament(event.week(), event.tier(), event.courseIndex(), event.prestige(),
                 event.tournamentId(), PinPlacementVersion.LEGACY_V1, event.puttingPolicy(),
-                event.catalogueId(), event.venueId()) : event).collect(java.util.stream.Collectors.toCollection(ArrayList::new));
+                event.catalogueId(), event.venueId(), event.commercialIdentity()) : event).collect(java.util.stream.Collectors.toCollection(ArrayList::new));
         w.announcedProspects.addAll(s.announcedProspects());
         // 6) Player-control state (null/empty for an autonomous world).
         if (s.playerControl() != null) {
@@ -1353,7 +1372,7 @@ public final class World {
         ScheduledTournament effectiveEvent = playable && event.puttingPolicy() != PuttingPolicy.PHYSICAL_V1
                 ? new ScheduledTournament(event.week(), event.tier(), event.courseIndex(), event.prestige(),
                         event.tournamentId(), event.pinPlacementVersion(), PuttingPolicy.PHYSICAL_V1,
-                        event.catalogueId(), event.venueId())
+                        event.catalogueId(), event.venueId(), event.commercialIdentity())
                 : event;
 
         // The cut is sized to the actual field so it bites at any scale (~45% make the weekend); making the
@@ -1893,7 +1912,8 @@ public final class World {
         // At the standard scale, use the designed tier-specific cadence (majors at chapter weeks, signature
         // spotlights, rest weeks, a per-tour championship finale); otherwise a simple proportional schedule
         // (spec: world-schedule). Both are deterministic — courses/ids are assigned here from the seed order.
-        return SeasonCadence.appliesTo(config) ? generateStructuredSchedule(season) : generateProportionalSchedule();
+        var generated = SeasonCadence.appliesTo(config) ? generateStructuredSchedule(season) : generateProportionalSchedule();
+        return generated.stream().map(this::decorateTournament).collect(java.util.stream.Collectors.toCollection(ArrayList::new));
     }
 
     /** The designed 30-week cadence (spec: world-schedule structured cadence). */
@@ -2616,7 +2636,7 @@ public final class World {
                         courseTypeFor(event), event.puttingPolicy(),
                         hostIdentity == null ? null : hostIdentity.name(), hostIdentity == null ? null : hostIdentity.region(),
                         calendar.dateFor(calendar.currentSeason(), event.week()).toString(),
-                        event.catalogueId(), event.venueId()));
+                        event.catalogueId(), event.venueId(), event.commercialIdentity()));
             }
         }
         return out;
@@ -2852,7 +2872,7 @@ public final class World {
         return Optional.of(new PendingEventScene(nameFor(event), locationFor(event), courseTypeFor(event),
                 hostIdentity == null ? null : hostIdentity.name(), hostIdentity == null ? null : hostIdentity.region(),
                 calendar.dateFor(calendar.currentSeason(), event.week()).toString(),
-                event.catalogueId(), event.venueId()));
+                event.catalogueId(), event.venueId(), event.commercialIdentity()));
     }
 
     /** The pinned scheduled occurrence behind the pending event, for review identity and catalogue context. */
@@ -2862,7 +2882,10 @@ public final class World {
 
     /** Descriptive context for a pending interactive event: display name, place, and course-type name. */
     public record PendingEventScene(String name, String location, String courseType, String hostName, String hostRegion,
-                                    String date, String catalogueId, String venueId) {
+                                    String date, String catalogueId, String venueId, TournamentCommercialIdentity commercialIdentity) {
+        public PendingEventScene(String name, String location, String courseType, String hostName, String hostRegion,
+                                    String date, String catalogueId, String venueId) { this(name, location, courseType, hostName, hostRegion, date, catalogueId, venueId, null); }
+
     }
 
     /** The event built for the player, plus the paused week's position, held while the event is in progress. */

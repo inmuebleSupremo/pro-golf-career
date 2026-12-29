@@ -28,6 +28,19 @@ const entry = (week: number, overrides: Partial<CalendarEntry> = {}): CalendarEn
   ...overrides,
 });
 
+it("shows the captured headline and credits while sending the unchanged occurrence ID", () => {
+  (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT=true;
+  const host=document.createElement("div");document.body.append(host);const root=createRoot(host);
+  const assigned=entry(1,{name:"Sporting Open",commercialIdentity:{displayTitle:"Captured Commercial Open",titleBrandId:null,presentingBrandId:"GE03",officialPartnerIds:["TH03","TH04"]}});
+  act(()=>root.render(<SeasonCalendar id="career" entries={[assigned]} currentWeek={1} season={1} playedCount={0} />));
+  const button=host.querySelector<HTMLButtonElement>('button[aria-label="Enter Captured Commercial Open"]')!;
+  expect(button).not.toBeNull();expect(host.textContent).toContain("Presented by Ashcombe Golf");
+  expect(host.textContent).toContain("Tournament partner credits");
+  act(()=>button.click());expect(enter).toHaveBeenCalledWith("event-1");
+  expect(assigned.name).toBe("Sporting Open");expect(button.querySelector("details")).toBeNull();
+  act(()=>root.unmount());
+});
+
 afterEach(() => {
   enter.mockClear();
   skip.mockClear();

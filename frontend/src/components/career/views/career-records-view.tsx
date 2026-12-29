@@ -1,4 +1,6 @@
 "use client";
+import { EventCommercialCredits, eventDisplayName, type EventCommercialIdentity } from "@/components/app/event-commercial";
+
 
 import { useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
@@ -11,6 +13,7 @@ import { useCareerRecords } from "@/lib/api/queries";
 import { eventPrestigeLabel, formatMoney, formatScore, ordinalPosition } from "@/lib/career/labels";
 
 type ScoringHighlight = {
+  commercialIdentity?: EventCommercialIdentity | null;
   scoreToPar: number;
   eventName: string;
   location: string;
@@ -20,6 +23,7 @@ type ScoringHighlight = {
 };
 
 type Result = {
+  commercialIdentity?: EventCommercialIdentity | null;
   season: number;
   date: string;
   position: number;
@@ -263,7 +267,8 @@ function ScoringTile({
               {formatScore(highlight.scoreToPar)}
             </span>
           </div>
-          <p className="text-foreground mt-1.5 text-sm font-medium">{highlight.eventName}</p>
+          <p className="text-foreground mt-1.5 text-sm font-medium">{eventDisplayName(highlight.eventName, highlight.commercialIdentity)}</p>
+          <EventCommercialCredits identity={highlight.commercialIdentity} />
           <p className="text-subtle-foreground mt-1 flex items-center gap-1.5 text-xs">
             <MapPin className="size-3" aria-hidden="true" />
             {highlight.location}
@@ -495,7 +500,7 @@ function ResultLine({ result }: { result: Result }) {
         {formatScore(result.scoreToPar)}
       </span>
       <span className="text-subtle-foreground truncate text-xs">
-        Season {result.season} · {formatEventDate(result.date)}
+        {result.commercialIdentity ? result.commercialIdentity.displayTitle + " · " : ""}Season {result.season} · {formatEventDate(result.date)}
         {result.hostName ? ` · ${result.hostName}, ${result.hostRegion}` : ""}
       </span>
     </li>
@@ -519,6 +524,8 @@ function VictoryCard({ result }: { result: Result }) {
         </span>
       </div>
 
+      {result.commercialIdentity ? <p className="text-sm break-words">{result.commercialIdentity.displayTitle}</p> : null}
+      <EventCommercialCredits identity={result.commercialIdentity} partners />
       <div className="text-subtle-foreground flex items-center gap-1.5 text-xs">
         <MapPin className="size-3" aria-hidden="true" />
         {result.location}

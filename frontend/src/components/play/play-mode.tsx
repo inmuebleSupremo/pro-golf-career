@@ -1,4 +1,6 @@
 "use client";
+import { EventCommercialCredits, eventDisplayName } from "@/components/app/event-commercial";
+
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -236,7 +238,7 @@ export function PlayMode({
   return (
     <div ref={rootRef}
       role="dialog"
-      aria-label={`Playing ${event?.name ?? "your event"}`}
+      aria-label={`Playing ${event ? eventDisplayName(event.name, event.commercialIdentity) : "your event"}`}
       className="bg-background fixed inset-0 z-[var(--z-modal)] isolate flex flex-col overflow-hidden"
     >
       <div ref={headerRef} className={cn(fullBleed && "relative z-20 shrink-0")}><PlayHud
@@ -328,7 +330,7 @@ export function PlayMode({
           courseGeneratorVersion={courseGeneratorVersion} hole={hole} />
       </div>
       <ExitConfirmationDialog open={confirmLeave} title="Leave tournament?" icon={Flag}
-        subtitle={event?.name ?? "Current tournament"} resumeFrom="the Career Hub"
+        subtitle={event ? eventDisplayName(event.name, event.commercialIdentity) : "Current tournament"} resumeFrom="the Career Hub"
         keepLabel="Keep playing" leaveLabel="Leave tournament" busy={exitBusy}
         onCancel={() => setConfirmLeave(false)}
         onConfirm={() => { if (exitBusy) return; golfAudio.stopScene(); router.push(`/career/${id}`); }}>
@@ -392,7 +394,7 @@ function PlayHud({
       </button>
       {event ? (
         <span className="min-w-0 truncate font-serif text-base font-medium tracking-[-0.01em]">
-          {event.name}
+          {eventDisplayName(event.name, event.commercialIdentity)}
           <span className="text-subtle-foreground ml-2 hidden text-xs font-normal md:inline">{event.location}</span>
         </span>
       ) : null}
@@ -835,7 +837,8 @@ function DetailsTab({ event, scorecard, courseGeneratorVersion, hole }: {
 }) {
   return (
     <div className="grid grid-cols-2 gap-5">
-      {event ? <Stat label="Event" value={event.name} /> : null}
+      {event ? <Stat label="Event" value={eventDisplayName(event.name, event.commercialIdentity)} /> : null}
+      {event ? <div className="col-span-2"><EventCommercialCredits identity={event.commercialIdentity} partners /></div> : null}
       {event ? <Stat label="Location" value={event.location} /> : null}
       {event?.hostName ? <Stat label="Host venue" value={`${event.hostName} · ${event.hostRegion}`} /> : null}
       {event ? <Stat label="Scene biome" value={humanize(event.courseType)} /> : null}

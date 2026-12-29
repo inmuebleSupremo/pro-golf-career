@@ -308,6 +308,7 @@ type BeginNextRoundResult {
 }
 
 type RoundReview {
+    commercialIdentity: TournamentCommercialIdentity
     tournamentId: Long!
     catalogueId: String
     tournamentName: String!
@@ -348,6 +349,7 @@ type CompletedReviewRound {
 
 "A settled tournament result that has not yet been committed to the career."
 type FinishedEvent {
+    commercialIdentity: TournamentCommercialIdentity
     tournamentId: Long!
     catalogueId: String
     tournamentName: String!
@@ -430,6 +432,7 @@ type Golfer {
 }
 
 type ScheduleEntry {
+    commercialIdentity: TournamentCommercialIdentity
     tournamentId: Long!
     week: Int!
     "Policy-resolved local commencement date (YYYY-MM-DD)."
@@ -475,6 +478,7 @@ enum CareerInboxKind {
 }
 
 type CalendarEntry {
+    commercialIdentity: TournamentCommercialIdentity
     tournamentId: Long!
     week: Int!
     "Policy-resolved local commencement date (YYYY-MM-DD)."
@@ -567,6 +571,7 @@ type CareerRecordsSummary {
 
 "A standout scoring mark with the context that makes it a story."
 type ScoringHighlight {
+    commercialIdentity: TournamentCommercialIdentity
     "The score relative to par."
     scoreToPar: Int!
     eventName: String!
@@ -597,6 +602,7 @@ type CareerEventHistory {
 
 "One of the player's results in an event — the when/where/how of a single appearance."
 type CareerEventResult {
+    commercialIdentity: TournamentCommercialIdentity
     season: Int!
     "ISO calendar date the event finished."
     date: String!
@@ -970,6 +976,7 @@ type HoleScore {
 }
 
 type CurrentEvent {
+    commercialIdentity: TournamentCommercialIdentity
     "The event's realistic display name."
     name: String!
     "The tournament's location; catalogue hosts have a separate region."
@@ -1284,6 +1291,7 @@ type GolferRecentResult {
 
 
 type HistoricalResult {
+    commercialIdentity: TournamentCommercialIdentity
     tournamentId: Long!
     name: String!
     season: Int!
@@ -1317,3 +1325,14 @@ type CommercialOutcome { requestId: String!, status: String!, message: String! }
 type CommercialCheckpoint { checkpointPending: Boolean! }
 
 type CommercialEndorsement { id: ID!, brandId: String!, mechanicalProfile: String!, startSeason: Int!, endSeason: Int!, annual: Float!, signing: Float!, status: String!, reason: String! }
+
+"Frozen event-time commercial presentation, independent of sporting names and personal contracts."
+type TournamentCommercialIdentity {
+    catalogueId: String!
+    revision: Int!
+    fingerprint: String!
+    displayTitle: String!
+    titleBrandId: String
+    presentingBrandId: String
+    officialPartnerIds: [String!]!
+}

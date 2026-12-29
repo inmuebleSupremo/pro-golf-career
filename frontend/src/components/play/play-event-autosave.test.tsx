@@ -158,7 +158,7 @@ it("keeps a manual Retry when the coherent play-state read fails", () => {
 
 function finishedResult(): FinishedResult {
   return {
-    tournamentId: "22", catalogueId: null, tournamentName: "Autumn Open", location: "Minnesota",
+    commercialIdentity: null, tournamentId: "22", catalogueId: null, tournamentName: "Autumn Open", location: "Minnesota",
     tourTier: "PRO", prestige: "REGULAR", courseType: "PARKLAND", hostName: "Oak Course", hostRegion: "Minnesota",
     season: 1, week: 1, scheduledRounds: 4, rounds: [
       { number: 1, strokes: 72, toPar: 0 }, { number: 2, strokes: 74, toPar: 2 },
@@ -286,5 +286,17 @@ it("keeps an event with missing optional identity details readable and finishabl
   render();
   expect(host.textContent).toContain(state.result.tournamentName);
   expect(host.textContent).toContain("Minnesota");
+  expect(button("Finish event").disabled).toBe(false);
+});
+
+it("shows the captured commercial identity at completion while retaining sporting results", () => {
+  state.result = { ...finishedResult(), commercialIdentity: { catalogueId: "autumn-open", revision: 1,
+    fingerprint: "a".repeat(64), displayTitle: "Captured Commercial Open", titleBrandId: null,
+    presentingBrandId: "GE03", officialPartnerIds: ["FB02", "TH04"] } };
+  render();
+  expect(host.querySelector('[aria-label="Tournament identity"]')?.textContent)
+    .toContain("Captured Commercial Open");
+  expect(host.textContent).toContain("Presented by Ashcombe Golf");
+  expect(host.querySelectorAll('ol[aria-label="Official partners"] li')).toHaveLength(2);
   expect(button("Finish event").disabled).toBe(false);
 });

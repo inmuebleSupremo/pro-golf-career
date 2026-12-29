@@ -3,3 +3,5 @@ backend/src/main/resources/commercial/catalogue.md text eol=lf
 backend/src/main/resources/commercial/asset-manifest.csv text eol=crlf
 frontend/src/lib/commercial/brands.generated.ts text eol=lf
 frontend/public/commercial-brands/assets/**/*.png -text
+backend/src/main/resources/commercial/tournament-assignments.json text eol=lf
+backend/src/test/resources/commercial/tournament-assignments-approved.md -text

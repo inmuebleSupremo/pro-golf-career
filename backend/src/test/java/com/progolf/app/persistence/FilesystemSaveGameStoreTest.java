@@ -106,7 +106,7 @@ class FilesystemSaveGameStoreTest {
 
         SaveEnvelope envelope = mapper.readValue(Files.readString(dir.resolve(OWNER).resolve("lineage.json")),
                 SaveEnvelope.class);
-        assertThat(envelope.formatVersion()).isEqualTo(9);
+        assertThat(envelope.formatVersion()).isEqualTo(10);
         var payload = mapper.readTree(envelope.payload());
         assertThat(payload.get("careerLineageId").asText()).isEqualTo("career-lineage-124");
         assertThat(payload.get("scheduleReviewAcknowledgedSeason").asInt()).isEqualTo(2);

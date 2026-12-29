@@ -115,6 +115,7 @@ export const CareerOverviewDocument = graphql(`
       courseGeneratorVersion
     }
     currentEvent(id: $id) {
+      commercialIdentity { catalogueId revision fingerprint displayTitle titleBrandId presentingBrandId officialPartnerIds }
       name
       location
       courseType
@@ -130,6 +131,7 @@ export const CareerOverviewDocument = graphql(`
       totalStrokes
     }
     playerSchedule(id: $id) {
+      commercialIdentity { catalogueId revision fingerprint displayTitle titleBrandId presentingBrandId officialPartnerIds }
       tournamentId
       week
       date
@@ -513,6 +515,7 @@ export const CareerRecordsDocument = graphql(`
         cutsMade
         bestFinish
         lowestRound {
+          commercialIdentity { catalogueId revision fingerprint displayTitle titleBrandId presentingBrandId officialPartnerIds }
           scoreToPar
           eventName
           location
@@ -521,6 +524,7 @@ export const CareerRecordsDocument = graphql(`
           round
         }
         lowestTournament {
+          commercialIdentity { catalogueId revision fingerprint displayTitle titleBrandId presentingBrandId officialPartnerIds }
           scoreToPar
           eventName
           location
@@ -541,6 +545,7 @@ export const CareerRecordsDocument = graphql(`
         wins
         bestPosition
         results {
+          commercialIdentity { catalogueId revision fingerprint displayTitle titleBrandId presentingBrandId officialPartnerIds }
           season
           date
           position
@@ -569,6 +574,7 @@ export const CareerRecordsDocument = graphql(`
 export const PlayerScheduleDocument = graphql(`
   query PlayerSchedule($id: ID!) {
     playerSchedule(id: $id) {
+      commercialIdentity { catalogueId revision fingerprint displayTitle titleBrandId presentingBrandId officialPartnerIds }
       tournamentId
       week
       tier
@@ -589,6 +595,7 @@ export const PlayerCalendarDocument = graphql(`
   query PlayerCalendar($id: ID!) {
     playerResting(id: $id)
     playerCalendar(id: $id) {
+      commercialIdentity { catalogueId revision fingerprint displayTitle titleBrandId presentingBrandId officialPartnerIds }
       tournamentId
       week
       date
@@ -920,6 +927,7 @@ export const PlayStateDocument = graphql(`
       }
     }
     currentEvent(id: $id) {
+      commercialIdentity { catalogueId revision fingerprint displayTitle titleBrandId presentingBrandId officialPartnerIds }
       name
       location
       courseType
@@ -949,6 +957,7 @@ export const PlayStateDocument = graphql(`
       }
     }
     finishedEvent(id: $id) {
+      commercialIdentity { catalogueId revision fingerprint displayTitle titleBrandId presentingBrandId officialPartnerIds }
       tournamentId catalogueId tournamentName location tourTier prestige courseType hostName hostRegion
       season week scheduledRounds playerGolferId playerName playerPosition tiedPosition won madeCut
       playerScore prize winnerGolferId winnerName winnerScore winningMargin shotsBehindWinner
@@ -957,6 +966,7 @@ export const PlayStateDocument = graphql(`
       standings { position golferId name nationality score roundsPlayed tied madeCut }
     }
     roundReview(id: $id) {
+      commercialIdentity { catalogueId revision fingerprint displayTitle titleBrandId presentingBrandId officialPartnerIds }
       tournamentId catalogueId tournamentName location tourTier prestige
       courseType hostName hostRegion formatRounds formatHasCut
       completedRound nextRound remainingRounds holesInNextRound totalRemainingHoles
@@ -972,6 +982,7 @@ export const PlayStateDocument = graphql(`
 export const RoundReviewDocument = graphql(`
   query RoundReview($id: ID!) {
     roundReview(id: $id) {
+      commercialIdentity { catalogueId revision fingerprint displayTitle titleBrandId presentingBrandId officialPartnerIds }
       tournamentId catalogueId tournamentName location tourTier prestige
       courseType hostName hostRegion formatRounds formatHasCut
       completedRound nextRound remainingRounds holesInNextRound totalRemainingHoles
@@ -1268,6 +1279,7 @@ export const GolferProfileDocument = graphql(`
 export const HistoricalResultsDocument = graphql(`
   query HistoricalResults($id: ID!, $season: Int!) {
     historicalResults(id: $id, season: $season) {
+      commercialIdentity { catalogueId revision fingerprint displayTitle titleBrandId presentingBrandId officialPartnerIds }
       tournamentId name season week
       result {
         winner { position golferId name nationality score madeCut earnings }
@@ -1303,4 +1315,10 @@ export const RetryCommercialCheckpointDocument = graphql(`
 
 export const CommercialCheckpointDocument = graphql(`
   query CommercialCheckpoint($id: ID!) { commercialCheckpoint(id: $id) { checkpointPending } }
+`);
+
+export const TournamentCommercialFields = graphql(`
+  fragment TournamentCommercialFields on TournamentCommercialIdentity {
+    catalogueId revision fingerprint displayTitle titleBrandId presentingBrandId officialPartnerIds
+  }
 `);

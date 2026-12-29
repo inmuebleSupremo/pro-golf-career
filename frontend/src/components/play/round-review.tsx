@@ -1,4 +1,6 @@
 "use client";
+import { eventPresentingCredit, eventDisplayName } from "@/components/app/event-commercial";
+
 import { GolferName } from "@/components/career/golfer-profile";
 
 import { useEffect, useRef, useState } from "react";
@@ -9,6 +11,7 @@ import { useQueryClient } from "@tanstack/react-query";
 
 import { AudioControls } from "@/components/play/audio-controls";
 import { TournamentEmblem } from "@/components/app/tournament-emblem";
+import { BrandLogo } from "@/components/app/brand-logo";
 import { ExitConfirmationDialog } from "@/components/play/exit-confirmation-dialog";
 import { Button } from "@/components/ui/button";
 import { formatScore, scoreToneClass } from "@/components/play/play-shared";
@@ -256,7 +259,7 @@ export function RoundReviewScreen({
     <div
       className={styles.root}
       role="region"
-      aria-label={`${review.tournamentName} round ${review.completedRound} review`}
+      aria-label={`${eventDisplayName(review.tournamentName, review.commercialIdentity)} round ${review.completedRound} review`}
     >
       <Image
         key={`${review.tournamentId}-${review.completedRound}`}
@@ -284,7 +287,7 @@ export function RoundReviewScreen({
           <ArrowLeft size={18} aria-hidden="true" />
           <span>Leave tournament</span>
         </button>
-        <span className={styles.headerTitle}>{review.tournamentName}</span>
+        <span className={styles.headerTitle}>{eventDisplayName(review.tournamentName, review.commercialIdentity)}</span>
         <div className={styles.headerStats}>
           <AudioControls />
           <span>R{review.completedRound}</span>
@@ -295,22 +298,7 @@ export function RoundReviewScreen({
 
       <main className={styles.main}>
         <div className={styles.masthead}>
-          <div className={styles.brand}>
-            <TournamentEmblem
-              catalogueId={review.catalogueId}
-              sizes="(max-height: 440px) 0px, (max-width: 600px) 56px, (max-width: 900px) 72px, (max-height: 620px) 80px, (max-height: 759px) 100px, 120px"
-              className={styles.brandEmblem}
-              loading="eager"
-              fallback={<Flag aria-hidden="true" className={styles.brandFlag} />}
-            />
-            <div className={styles.brandText}>
-              <strong>{review.tournamentName}</strong>
-              <span>
-                {review.tourTier === "DEVELOPMENT" ? "Development Tour" : "Pro Tour"} ·{" "}
-                {review.location}
-              </span>
-            </div>
-          </div>
+          <ReviewIdentity review={review} />
           <div className={styles.headlineBlock}>
             <p className={styles.eyebrow}>
               Round {review.completedRound} complete{cutLabel}
@@ -436,7 +424,7 @@ export function RoundReviewScreen({
       <ExitConfirmationDialog
         open={confirmLeave}
         title="Leave tournament?"
-        subtitle={review.tournamentName}
+        subtitle={eventDisplayName(review.tournamentName, review.commercialIdentity)}
         icon={Flag}
         resumeFrom="the Career Hub"
         keepLabel="Keep reviewing"
@@ -460,6 +448,62 @@ export function RoundReviewScreen({
     </div>
   );
 }
+
+/** Review-only identity composition; sponsor data and other event consumers are unchanged. */
+function ReviewIdentity({ review }: { review: Review }) {
+  const commercial = review.commercialIdentity;
+  const lead = commercial?.titleBrandId ?? commercial?.presentingBrandId;
+  const partners = commercial?.officialPartnerIds ?? [];
+  const contrastNeeded = (id: string) =>
+    ["FB01", "GE01", "GE03", "FB02", "TH03", "TH04", "SA03", "LG03", "SA01"].includes(id);
+
+  return (
+    <div className={styles.brand} data-review-identity>
+      <div className={styles.identityMarks}>
+        <TournamentEmblem
+          catalogueId={review.catalogueId}
+          sizes="(max-height: 440px) 0px, (max-width: 600px) 48px, (max-width: 900px) 72px, (max-height: 759px) 80px, 100px"
+          className={styles.brandEmblem}
+          loading="eager"
+          fallback={<Flag aria-hidden="true" className={styles.brandFlag} />}
+        />
+        {lead ? (
+          <BrandLogo
+            brandId={lead}
+            format={commercial?.titleBrandId ? "primary" : "horizontal"}
+            decorative={!commercial?.titleBrandId}
+            className={`${styles.brandEmblem} ${!commercial?.titleBrandId ? styles.presentingLogo : ""} ${contrastNeeded(lead) ? styles.logoContrast : ""}`}
+            loading="eager"
+          />
+        ) : null}
+      </div>
+      <div className={styles.brandText}>
+        <strong>{eventDisplayName(review.tournamentName, commercial)}</strong>
+        {commercial?.presentingBrandId ? (
+          <p className={styles.presentingCredit}>{eventPresentingCredit(commercial)}</p>
+        ) : null}
+        <span>
+          {review.tourTier === "DEVELOPMENT" ? "Development Tour" : "Pro Tour"} · {review.location}
+        </span>
+      </div>
+      {partners.length ? (
+        <ol aria-label="Official partners" className={styles.officialPartners}>
+          {partners.map((id) => (
+            <li key={id} title="Official partner">
+              <BrandLogo
+                brandId={id}
+                format="horizontal"
+                className={`${styles.partnerLogo} ${contrastNeeded(id) ? styles.logoContrast : ""}`}
+                loading="eager"
+              />
+            </li>
+          ))}
+        </ol>
+      ) : null}
+    </div>
+  );
+}
+
 
 function ReviewPanel({
   panel,

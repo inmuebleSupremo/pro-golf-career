@@ -1,4 +1,6 @@
 "use client";
+import { EventCommercialCredits, eventDisplayName } from "@/components/app/event-commercial";
+
 import { GolferName } from "@/components/career/golfer-profile";
 
 import { useEffect, useRef, useState } from "react";
@@ -196,7 +198,8 @@ export function EventComplete({ id, season, week, result }: { id: string; season
         <div className={styles.identityEmblem}><TournamentEmblem catalogueId={result?.catalogueId} className={styles.emblem} sizes="(max-width: 700px) 112px, (max-width: 1050px) 200px, 14vw" loading="eager" fallback={<Flag className={styles.emblemFallback} aria-hidden="true" />} /></div>
         <div className={styles.identityText}>
           <span className={styles.kicker}>{result ? eventClassification(result) : "Event complete"}</span>
-          <p className={styles.identityTitle}>{result?.tournamentName ?? "Tournament complete"}</p>
+          <p className={styles.identityTitle}>{result ? eventDisplayName(result.tournamentName, result.commercialIdentity) : "Tournament complete"}</p>
+          <EventCommercialCredits identity={result?.commercialIdentity} partners />
           {venue ? <p>{venue}</p> : null}
         </div>
       </section>

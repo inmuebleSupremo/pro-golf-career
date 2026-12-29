@@ -123,7 +123,7 @@ public final class ApiMapper {
     public static ScheduleEntryDto schedule(PlayerScheduleEntry e) {
         return new ScheduleEntryDto(e.tournamentId(), e.week(), e.tier().name(), e.prestige().name(), e.entered(),
                 e.name(), e.location(), e.courseType(), e.puttingPolicy().name(), e.hostName(), e.hostRegion(),
-                e.date(), e.catalogueId(), e.venueId());
+                e.date(), e.catalogueId(), e.venueId(), com.progolf.app.api.dto.TournamentCommercialDto.of(e.commercialIdentity()));
     }
 
     public static CareerGoalDto careerGoal(CareerGoalProgress p) {
@@ -331,7 +331,7 @@ public final class ApiMapper {
                 review.definition().format().hasCut(), completed, completed + 1, remaining, 18, remaining * 18,
                 "After R" + completed, review.playerGolferId(), latest.strokes(), latest.toPar(), player.score(),
                 player.position(), tied, Math.max(0, player.score() - leaderScore), leadMargin,
-                review.cutStatus().name(), checkpointState, rounds, mapList(board, ApiMapper::leaderboardRow));
+                review.cutStatus().name(), checkpointState, rounds, mapList(board, ApiMapper::leaderboardRow), com.progolf.app.api.dto.TournamentCommercialDto.of(event.commercialIdentity()));
     }
 
     /** Read-only projection of the settled sporting result, before World consumes it. */
@@ -366,7 +366,7 @@ public final class ApiMapper {
                 won, player.madeCut(), player.score(), player.prize(), winnerId,
                 result.winner().player().identity().fullName(), winnerScore, margin, behind,
                 result.cutResult().applied(), result.cutResult().applied() ? result.cutResult().cutLineScore() : null,
-                event.playerPlayoffOutcome(), milestone, standings);
+                event.playerPlayoffOutcome(), milestone, standings, com.progolf.app.api.dto.TournamentCommercialDto.of(scheduled.commercialIdentity()));
     }
 
     public static SaveDto save(SaveMetadata m) {

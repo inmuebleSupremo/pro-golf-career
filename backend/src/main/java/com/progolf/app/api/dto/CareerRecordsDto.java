@@ -35,7 +35,10 @@ public record CareerRecordsDto(Summary summary, List<EventHistory> events) {
      * @param round      the round number (1-based) for a single-round mark; null for a tournament total
      */
     public record ScoringHighlight(int scoreToPar, String eventName, String location, int season, String date,
-                                   Integer round) {
+                                   Integer round, TournamentCommercialDto commercialIdentity) {
+    public ScoringHighlight(int scoreToPar, String eventName, String location, int season, String date,
+                                   Integer round) { this(scoreToPar, eventName, location, season, date, round, null); }
+
     }
 
     /**
@@ -79,6 +82,11 @@ public record CareerRecordsDto(Summary summary, List<EventHistory> events) {
     public record Result(int season, String date, int position, int scoreToPar, boolean won, boolean madeCut,
                          String location, double prize, int fairwaysHit, int fairwaysPossible,
                          int greensInRegulation, int holesPlayed, int putts, List<Integer> roundScores,
-                         String hostName, String hostRegion) {
+                         String hostName, String hostRegion, TournamentCommercialDto commercialIdentity) {
+    public Result(int season, String date, int position, int scoreToPar, boolean won, boolean madeCut,
+                         String location, double prize, int fairwaysHit, int fairwaysPossible,
+                         int greensInRegulation, int holesPlayed, int putts, List<Integer> roundScores,
+                         String hostName, String hostRegion) { this(season, date, position, scoreToPar, won, madeCut, location, prize, fairwaysHit, fairwaysPossible, greensInRegulation, holesPlayed, putts, roundScores, hostName, hostRegion, null); }
+
     }
 }

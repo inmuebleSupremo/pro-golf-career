@@ -240,25 +240,25 @@ class WorldServiceRoundReviewCheckpointTest {
     }
 
     @Test
-    void v9RejectsMissingUnsupportedAndInconsistentReviewPreparation() throws Exception {
+    void v10RejectsMissingUnsupportedAndInconsistentReviewPreparation() throws Exception {
         WorldService service = service();
         String id = pendingReview(service);
         service.saveCareer(OWNER, id);
         SaveEnvelope original = reviewEnvelope();
         FilesystemSaveGameStore store = new FilesystemSaveGameStore(directory.toString());
 
-        writeReviewEnvelope(original, 9, review -> review.remove("preparation"));
+        writeReviewEnvelope(original, 10, review -> review.remove("preparation"));
         assertThatThrownBy(() -> store.load(OWNER, SAVE)).isInstanceOf(SaveCorruptedException.class);
 
-        writeReviewEnvelope(original, 9, review ->
+        writeReviewEnvelope(original, 10, review ->
                 ((ObjectNode) review.path("preparation")).put("mode", "UNSUPPORTED"));
         assertThatThrownBy(() -> store.load(OWNER, SAVE)).isInstanceOf(SaveCorruptedException.class);
 
-        writeReviewEnvelope(original, 9, review ->
+        writeReviewEnvelope(original, 10, review ->
                 ((ObjectNode) review.path("preparation").path("setup")).put("windScale", 1.484));
         assertThatThrownBy(() -> store.load(OWNER, SAVE)).isInstanceOf(SaveCorruptedException.class);
 
-        writeReviewEnvelope(original, 9, review ->
+        writeReviewEnvelope(original, 10, review ->
                 ((ObjectNode) review.path("preparation").path("setup")).put("pinAggression", 0.0));
         assertThatThrownBy(() -> store.load(OWNER, SAVE)).isInstanceOf(SaveCorruptedException.class);
     }

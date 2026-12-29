@@ -14,17 +14,31 @@ import java.util.Objects;
  */
 public record ScheduledTournament(int week, TourTier tier, int courseIndex, EventPrestige prestige,
                                    long tournamentId, PinPlacementVersion pinPlacementVersion, PuttingPolicy puttingPolicy,
-                                    String catalogueId, String venueId) {
+                                    String catalogueId, String venueId, TournamentCommercialIdentity commercialIdentity) {
 
     public ScheduledTournament {
         Objects.requireNonNull(tier, "tier");
         Objects.requireNonNull(prestige, "prestige");
+        if (commercialIdentity != null && !commercialIdentity.catalogueId().equals(catalogueId))
+            throw new IllegalArgumentException("Commercial identity does not match sporting catalogue ID");
         // Jackson supplies null for pre-policy save files; that is explicitly historical LEGACY_V1.
         pinPlacementVersion = pinPlacementVersion == null ? PinPlacementVersion.LEGACY_V1 : pinPlacementVersion;
         puttingPolicy = puttingPolicy == null ? PuttingPolicy.LEGACY : puttingPolicy;
         if (week < 1) {
             throw new IllegalArgumentException("week must be >= 1: " + week);
         }
+    }
+
+    public ScheduledTournament(int week, TourTier tier, int courseIndex, EventPrestige prestige,
+            long tournamentId, PinPlacementVersion pinPlacementVersion, PuttingPolicy puttingPolicy,
+            String catalogueId, String venueId) {
+        this(week, tier, courseIndex, prestige, tournamentId, pinPlacementVersion, puttingPolicy,
+                catalogueId, venueId, null);
+    }
+
+    public ScheduledTournament withCommercialIdentity(TournamentCommercialIdentity identity) {
+        return new ScheduledTournament(week, tier, courseIndex, prestige, tournamentId,
+                pinPlacementVersion, puttingPolicy, catalogueId, venueId, identity);
     }
 
     /** Historical schedules have no permanent catalogue or venue identity. */

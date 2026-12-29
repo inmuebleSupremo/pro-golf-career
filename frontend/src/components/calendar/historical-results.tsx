@@ -1,4 +1,6 @@
 "use client";
+import { EventCommercialCredits, eventDisplayName } from "@/components/app/event-commercial";
+
 import { useQuery } from "@tanstack/react-query";
 import { gqlRequest } from "@/lib/api/graphql-client";
 import { HistoricalResultsDocument } from "@/lib/graphql/operations";
@@ -37,7 +39,8 @@ export function HistoricalResults({ id, season }: { id: string; season: number }
           {events.map((event) => (
             <li key={event.tournamentId} className="grid gap-3 py-4 sm:grid-cols-2">
               <div className="min-w-0">
-                <h3 className="font-medium break-words">{event.name}</h3>
+                <h3 className="font-medium break-words">{eventDisplayName(event.name, event.commercialIdentity)}</h3>
+                <EventCommercialCredits identity={event.commercialIdentity} partners />
                 {event.week != null ? (
                   <p className="text-muted-foreground text-xs">Week {event.week}</p>
                 ) : null}

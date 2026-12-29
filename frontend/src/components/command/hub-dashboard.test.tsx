@@ -125,6 +125,25 @@ beforeEach(() => {
   ];
 });
 
+it("uses captured event text without breaking sporting-name pending matching", () => {
+  const commercialIdentity = { displayTitle: "Captured Commercial Open", titleBrandId: null,
+    presentingBrandId: "GE03", officialPartnerIds: [] };
+  state.overview = {
+    ...(state.overview as object),
+    world: { season: 1, week: 6, hasPendingEvent: true, pendingEventFinished: false },
+    currentEvent: { name: "West Bluff Open", location: "Sandbelt", courseType: "LINKS", commercialIdentity },
+    playerSchedule: [{ tournamentId: "1", name: "West Bluff Open", location: "Sandbelt",
+      tier: "DEVELOPMENT", entered: true, week: 6,
+      commercialIdentity }],
+  };
+  const html = renderToStaticMarkup(<HubDashboard id="career-1" />);
+  expect(html).toContain("Captured Commercial Open");
+  expect(html).toContain("Presented by Ashcombe Golf");
+  expect(html).toContain('data-progression="play"');
+  expect(html).toContain("Development Tour");
+  expect(html).not.toContain("No upcoming event");
+});
+
 it("shows real event, golfer, season and all four weekly summaries with existing destinations", () => {
   const html = renderToStaticMarkup(<HubDashboard id="career-1" />);
   expect(html).toContain("West Bluff Open");

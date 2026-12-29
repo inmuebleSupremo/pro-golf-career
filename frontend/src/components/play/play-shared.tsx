@@ -1,3 +1,4 @@
+import type { EventCommercialIdentity } from "@/components/app/event-commercial";
 import { GolferName } from "@/components/career/golfer-profile";
 import { humanize } from "../../lib/play/options";
 import { formatShotDistance } from "../../lib/play/distance";
@@ -130,7 +131,7 @@ export type Scorecard = {
   holes: HoleScore[];
 };
 
-export type CurrentEvent = { name: string; location: string; courseType: string; hostName?: string | null; hostRegion?: string | null };
+export type CurrentEvent = { commercialIdentity?: EventCommercialIdentity | null; name: string; location: string; courseType: string; hostName?: string | null; hostRegion?: string | null };
 
 export function formatScore(score: number): string {
   if (score === 0) return "E";

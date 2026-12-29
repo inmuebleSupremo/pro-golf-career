@@ -171,6 +171,7 @@ public class WorldService {
                 : CourseGenConstants.CURRENT_GENERATOR_VERSION;
         if (saveStore.exists(ownerId, AUTOSAVE_ID)) saveStore.loadVersioned(ownerId, AUTOSAVE_ID);
         World world = World.create(seed, config, version, identityResources);
+        world.tournamentCommercialAssignments(com.progolf.app.commercial.TournamentCommercialResources.bundled().assignments(), true);
         world.commercialCatalogue(new ArrayList<>(com.progolf.app.commercial.CommercialResources.bundled().brands().values()), true);
         return register(ownerId, seed, world);
     }
@@ -328,6 +329,7 @@ public class WorldService {
         VersionedSave loaded = saveStore.loadVersioned(ownerId, saveId);
         SaveGame game = loaded.game();
         World world = World.restore(game.seed(), game.config(), game.snapshot(), identityResources);
+        world.tournamentCommercialAssignments(com.progolf.app.commercial.TournamentCommercialResources.bundled().assignments(), false);
         world.commercialCatalogue(new ArrayList<>(com.progolf.app.commercial.CommercialResources.bundled().brands().values()), false);
         String sessionId = UUID.randomUUID().toString();
         String lineageId = game.careerLineageId();
@@ -897,7 +899,7 @@ public class WorldService {
             calendar.add(new CalendarEntryDto(entry.tournamentId(), entry.week(), entry.tier().name(),
                     entry.prestige().name(), entry.entered(), entry.name(), entry.location(), entry.puttingPolicy().name(),
                     result.isPresent(), resultDto, entry.hostName(), entry.hostRegion(), entry.date(),
-                    entry.catalogueId(), entry.venueId()));
+                    entry.catalogueId(), entry.venueId(), com.progolf.app.api.dto.TournamentCommercialDto.of(world.tournamentCommercialIdentity(entry.tournamentId()))));
         }
         return calendar;
     }
@@ -912,7 +914,7 @@ public class WorldService {
                 Map<Long, Integer> weeks = new LinkedHashMap<>();
                 archive.schedule().forEach(e -> weeks.put(e.tournamentId(), e.week()));
                 return archive.results().stream().map(result -> new com.progolf.app.api.dto.HistoricalResultDto(
-                        result.tournamentId(), result.tournamentName(), season, weeks.get(result.tournamentId()), eventResult(result, playerId)))
+                        result.tournamentId(), result.tournamentName(), season, weeks.get(result.tournamentId()), eventResult(result, playerId), com.progolf.app.api.dto.TournamentCommercialDto.of(world.tournamentCommercialIdentity(result.tournamentId()))))
                         .sorted(Comparator.comparing(com.progolf.app.api.dto.HistoricalResultDto::week, Comparator.nullsLast(Comparator.naturalOrder())))
                         .toList();
             }
@@ -1097,6 +1099,7 @@ public class WorldService {
         String id = requirePlayerId(world);
         CareerStatistics cs = world.careerOf(id).statistics();
         List<CareerEventRecord> ledger = world.playerCareerRecords();
+        var commercialHistory = tournamentCommercialHistory(world);
 
         Integer bestFinish = null;
         CareerEventRecord lowestRoundEvent = null; // the event holding the single best round
@@ -1122,14 +1125,14 @@ public class WorldService {
         CareerRecordsDto.Summary summary = new CareerRecordsDto.Summary(
                 cs.eventsPlayed(), cs.wins(), cs.majorsWon(), cs.runnerUps(), cs.topTens(), cs.cutsMade(),
                 bestFinish,
-                lowestRoundEvent == null ? null : highlight(lowestRoundEvent, lowestRoundToPar, lowestRoundNo),
-                lowestTournamentEvent == null ? null : highlight(lowestTournamentEvent, lowestTournamentToPar, null),
+                lowestRoundEvent == null ? null : highlight(lowestRoundEvent, lowestRoundToPar, lowestRoundNo, commercialHistory),
+                lowestTournamentEvent == null ? null : highlight(lowestTournamentEvent, lowestTournamentToPar, null, commercialHistory),
                 cs.totalEarnings());
 
         // Catalogue editions group by permanent identity; legacy records retain their original name grouping.
         Map<String, List<CareerEventRecord>> byEvent = groupCareerRecords(ledger);
         List<CareerRecordsDto.EventHistory> events = new ArrayList<>();
-        byEvent.forEach((key, group) -> events.add(toEventHistory(group.getLast().eventName(), group)));
+        byEvent.forEach((key, group) -> events.add(toEventHistory(group.getLast().eventName(), group, commercialHistory)));
         // Prestige first (majors â†’ championships â†’ signatures â†’ regular), then most-decorated within a band:
         // wins, then best finish, then name (stable). The UI splits by tour, preserving this order per section.
         events.sort(Comparator.comparingInt((CareerRecordsDto.EventHistory e) -> prestigeRank(e.prestige()))
@@ -1137,6 +1140,20 @@ public class WorldService {
                 .thenComparingInt(CareerRecordsDto.EventHistory::bestPosition)
                 .thenComparing(CareerRecordsDto.EventHistory::eventName));
         return new CareerRecordsDto(summary, events);
+    }
+
+    private static String commercialHistoryKey(CareerEventRecord r) {
+        return r.season() + "/" + r.catalogueId() + "/" + r.week();
+    }
+    private static Map<String, com.progolf.app.api.dto.TournamentCommercialDto> tournamentCommercialHistory(World world) {
+        var out = new java.util.HashMap<String, com.progolf.app.api.dto.TournamentCommercialDto>();
+        java.util.function.BiConsumer<Integer, List<com.progolf.sim.world.ScheduledTournament>> add = (season, events) -> {
+            for (var e : events) if (e.commercialIdentity() != null)
+                out.put(season + "/" + e.catalogueId() + "/" + e.week(), com.progolf.app.api.dto.TournamentCommercialDto.of(e.commercialIdentity()));
+        };
+        world.archives().forEach(a -> add.accept(a.season(), a.schedule()));
+        add.accept(world.currentSeason(), world.currentSchedule());
+        return out;
     }
 
     static Map<String, List<CareerEventRecord>> groupCareerRecords(List<CareerEventRecord> ledger) {
@@ -1160,13 +1177,13 @@ public class WorldService {
     }
 
     /** Builds a scoring highlight from the event it was set in, with a realistic calendar date. */
-    private static CareerRecordsDto.ScoringHighlight highlight(CareerEventRecord r, int scoreToPar, Integer round) {
+    private static CareerRecordsDto.ScoringHighlight highlight(CareerEventRecord r, int scoreToPar, Integer round, Map<String, com.progolf.app.api.dto.TournamentCommercialDto> commercialHistory) {
         return new CareerRecordsDto.ScoringHighlight(scoreToPar, r.eventName(), r.location(), r.season(),
-                displayDate(r.season(), r.week()), round);
+                displayDate(r.season(), r.week()), round, commercialHistory.get(commercialHistoryKey(r)));
     }
 
     /** Folds one event's grouped records into an {@link CareerRecordsDto.EventHistory} (results best-first). */
-    private static CareerRecordsDto.EventHistory toEventHistory(String name, List<CareerEventRecord> group) {
+    private static CareerRecordsDto.EventHistory toEventHistory(String name, List<CareerEventRecord> group, Map<String, com.progolf.app.api.dto.TournamentCommercialDto> commercialHistory) {
         int wins = 0;
         int bestPosition = Integer.MAX_VALUE;
         for (CareerEventRecord r : group) {
@@ -1177,7 +1194,7 @@ public class WorldService {
         }
         // The most recent appearance supplies the display location/prestige/tier (group is chronological).
         CareerEventRecord latest = group.get(group.size() - 1);
-        List<CareerRecordsDto.Result> results = new ArrayList<>(group.stream().map(WorldService::toResult).toList());
+        List<CareerRecordsDto.Result> results = new ArrayList<>(group.stream().map(r -> toResult(r, commercialHistory)).toList());
         results.sort(Comparator.comparingInt(CareerRecordsDto.Result::position)
                 .thenComparingInt(CareerRecordsDto.Result::scoreToPar));
         return new CareerRecordsDto.EventHistory(name, latest.catalogueId(), latest.location(), latest.prestige(), latest.tier(),
@@ -1185,11 +1202,11 @@ public class WorldService {
     }
 
     /** Projects one ledger record into its GraphQL result view (with a realistic calendar date). */
-    private static CareerRecordsDto.Result toResult(CareerEventRecord r) {
+    private static CareerRecordsDto.Result toResult(CareerEventRecord r, Map<String, com.progolf.app.api.dto.TournamentCommercialDto> commercialHistory) {
         return new CareerRecordsDto.Result(r.season(), displayDate(r.season(), r.week()), r.position(),
                 r.scoreToPar(), r.won(), r.madeCut(), r.location(), r.prize(), r.fairwaysHit(),
                 r.fairwaysPossible(), r.greensInRegulation(), r.holesPlayed(), r.putts(), r.roundScores(),
-                r.hostName(), r.hostRegion());
+                r.hostName(), r.hostRegion(), commercialHistory.get(commercialHistoryKey(r)));
     }
 
     /**
@@ -1558,7 +1575,7 @@ public class WorldService {
     public CurrentEventDto currentEvent(String ownerId, String sessionId) {
         return required(ownerId, sessionId).world().currentEventScene()
                 .map(s -> new CurrentEventDto(s.name(), s.location(), s.courseType(), s.hostName(), s.hostRegion(),
-                        s.date(), s.catalogueId(), s.venueId()))
+                        s.date(), s.catalogueId(), s.venueId(), com.progolf.app.api.dto.TournamentCommercialDto.of(s.commercialIdentity())))
                 .orElse(null);
     }
 

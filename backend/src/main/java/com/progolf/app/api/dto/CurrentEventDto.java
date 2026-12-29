@@ -6,5 +6,8 @@ package com.progolf.app.api.dto;
  * The course type drives the play screen's scene backdrop.
  */
 public record CurrentEventDto(String name, String location, String courseType, String hostName, String hostRegion,
-                              String date, String catalogueId, String venueId) {
+                              String date, String catalogueId, String venueId, TournamentCommercialDto commercialIdentity) {
+    public CurrentEventDto(String name, String location, String courseType, String hostName, String hostRegion,
+                              String date, String catalogueId, String venueId) { this(name, location, courseType, hostName, hostRegion, date, catalogueId, venueId, null); }
+
 }

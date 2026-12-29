@@ -14,7 +14,12 @@ import java.util.Objects;
 public record PlayerScheduleEntry(long tournamentId, int week, TourTier tier, EventPrestige prestige,
                                   boolean entered, String name, String location, String courseType,
                                   PuttingPolicy puttingPolicy, String hostName, String hostRegion,
-                                  String date, String catalogueId, String venueId) {
+                                  String date, String catalogueId, String venueId, TournamentCommercialIdentity commercialIdentity) {
+    public PlayerScheduleEntry(long tournamentId, int week, TourTier tier, EventPrestige prestige,
+                                  boolean entered, String name, String location, String courseType,
+                                  PuttingPolicy puttingPolicy, String hostName, String hostRegion,
+                                  String date, String catalogueId, String venueId) { this(tournamentId, week, tier, prestige, entered, name, location, courseType, puttingPolicy, hostName, hostRegion, date, catalogueId, venueId, null); }
+
 
     public PlayerScheduleEntry {
         Objects.requireNonNull(tier, "tier");

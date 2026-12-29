@@ -22,9 +22,10 @@ class PopulationPolicyPersistenceTest {
                 world.playerGolferId().orElse(null)), null, null);
     }
 
-    @Test void v9StandardPopulationIdentitiesAndPolicySurviveServiceReloadAndReview() throws Exception {
+    @Test void v10StandardPopulationIdentitiesAndPolicySurviveServiceReloadAndReview() throws Exception {
         var store = new FilesystemSaveGameStore(directory.toString());
         var world = World.create(42, WorldConfig.defaults(), 1, IdentityResources.bundled());
+        world.tournamentCommercialAssignments(com.progolf.app.commercial.TournamentCommercialResources.bundled().assignments(), true);
         world.createPlayer("Alex", "Example", Nationality.ENG, 19, Archetype.ALL_ROUNDER);
         store.save("owner", "new", game(world));
         var loaded = new WorldService(store).load("owner", "new").world();
@@ -37,7 +38,7 @@ class PopulationPolicyPersistenceTest {
         }
         var mapper = FilesystemSaveGameStore.persistenceMapper();
         var envelope = mapper.readValue(Files.readString(directory.resolve("owner/new.json")), SaveEnvelope.class);
-        assertThat(envelope.formatVersion()).isEqualTo(9);
+        assertThat(envelope.formatVersion()).isEqualTo(10);
         assertThat(mapper.readTree(envelope.payload()).path("config").path("proCardTarget").asInt()).isEqualTo(102);
     }
 
